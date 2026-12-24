@@ -1,0 +1,29 @@
+# Builds the app, uses it once and puts the disk image, the log and the pictures into the branch "sonuc".
+name: Finder Usta
+on:
+  push:
+    branches: [main]
+    paths: ['Kaynak/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/kur.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: kur
+  cancel-in-progress: true
+jobs:
+  kur:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          mkdir -p "$RUNNER_TEMP/s"
+          SDK=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$SDK" ] && export DEVELOPER_DIR="$SDK/Contents/Developer"
+          set -o pipefail
+          { bash kur.sh && bash Test/kullan.sh "$RUNNER_TEMP/s"; } 2>&1 | tee "$RUNNER_TEMP/s/gunluk.txt"
+      - if: always()
+        run: |
+          S="$RUNNER_TEMP/s"; P="$RUNNER_TEMP/paket"; mkdir -p "$P"; cp cikti/*.dmg "$S/gunluk.txt" "$P/" 2>/dev/null || cp "$S/gunluk.txt" "$P/"
+          for f in "$S"/*.png; do [ -f "$f" ] && sips -s format jpeg -s formatOptions 80 "$f" --out "$P/$(basename "${f%.png}").jpg" >/dev/null; done
+          cd "$P"; echo "$GITHUB_SHA $GITHUB_RUN_NUMBER" > surum.txt; git init -q -b sonuc; git add -A; git -c user.name=ci -c user.email=ci@local commit -qm "Sonuç $GITHUB_RUN_NUMBER"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sonuc

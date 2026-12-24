@@ -1,0 +1,33 @@
+# Finder Usta
+
+Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çalışır, menü çubuğunda simgesi yoktur. Ayar penceresi, uygulama Uygulamalar klasöründen tekrar açılınca gelir. Dil Türkçe, görünüm açık cam ve gruplu (taslak C), simge taslak 1.
+
+## Durum
+
+| Özellik | Durum |
+|---|---|
+| Klasör görünümünü hatırla (görünüm, simge boyutu) | 1.0'da var |
+| Yeni pencere orta boyda (ekranın yüzde 60'ı, ortada) | sırada |
+| Klasör boyutunu göster (sadece listede, dosya sayısı yok) | sırada |
+| Video önizlemesi (MKV, WebM, FLV, AVI, WMV, 3GP) | sırada, önce denenecek |
+| Kes ve taşı (⌘X, ⌘V) | sırada |
+| Sağ tıkla yeni TXT | sırada |
+| Çift tıkla, üst klasöre çık | sırada |
+| Klasörleri birleştir (aynı isimli dosyada sorar) | sırada |
+| USB'yi temiz tut (.DS_Store yazılmaz, ._ dosyaları hemen silinir) | sırada |
+
+Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`Kaynak/Ayarlar.swift`).
+
+## Nasıl çalışır
+
+- `Takip.swift`: Bir değişikliği kullanıcı mı yaptı, yoksa Finder önceki klasörden mi taşıdı, buna karar verir. `Defter` klasörlerin görünümünü `~/Library/Application Support/Finder Usta/klasorler.json` dosyasına yazar.
+- `Finder.swift`: Finder ile Apple Events üzerinden konuşur, izinleri sorar.
+- `Izci.swift`: Tıklama, tuş ve Finder'ın kendi haberlerinden sonra bakar. Sürekli çalışan bir saat yoktur.
+- `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
+- Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.
+
+## Kurma ve deneme
+
+`main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
+
+Ücretli Apple hesabı olmadan imzalanır. İzinler her yeni sürümde kaybolmasın diye imzadaki kural uygulamanın kimliğine (`local.finderusta.app`) bağlıdır.

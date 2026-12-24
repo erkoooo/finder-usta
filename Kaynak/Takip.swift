@@ -1,0 +1,87 @@
+import Foundation
+
+/// How a folder is shown.
+struct Gorunum: Codable, Equatable {
+  /// simge, liste, sutun or galeri
+  var bicim: String
+  /// Icon size in the icon view, in points
+  var simge: Int
+  /// Icon size in the list view: kucuk or buyuk
+  var listeSimge: String
+  /// Text size in the list view
+  var yazi: Int
+
+  /// Looks the same. Only what belongs to the current kind of view counts.
+  func ayni(_ o: Gorunum) -> Bool {
+    guard bicim == o.bicim else { return false }
+    switch bicim {
+    case "simge": return simge == o.simge
+    case "liste": return listeSimge == o.listeSimge && yazi == o.yazi
+    default: return true
+    }
+  }
+}
+
+/// Decides what a change in a Finder window means: did the person choose another view, or did Finder carry it over from the last folder?
+/// Knows neither Finder nor the disk, so that it can be tested alone.
+final class Takip {
+  enum Is: Equatable { case yok, uygula(Gorunum), kaydet(Gorunum) }
+  private struct Kare { var yol: String; var gorunum: Gorunum; var giris: TimeInterval }
+  private var pencereler = [Int: Kare]()
+  /// For this long after entering a folder, changes come from Finder, which is still loading it.
+  static let yerlesme = 0.7
+
+  /// - Parameter elle: the person has just pressed a key for a view, so the change is certainly wanted.
+  func bak(pencere: Int, yol: String, simdi: Gorunum, zaman: TimeInterval, kayit: Gorunum?, elle: Bool = false) -> Is {
+    guard var k = pencereler[pencere], k.yol == yol else {
+      if pencereler.count > 300 { pencereler.removeAll() }
+      pencereler[pencere] = Kare(yol: yol, gorunum: simdi, giris: zaman)
+      if let kayit = kayit, !kayit.ayni(simdi) { return .uygula(kayit) }
+      return .yok
+    }
+    if k.gorunum.ayni(simdi) { return .yok }
+    k.gorunum = simdi
+    pencereler[pencere] = k
+    if zaman - k.giris < Takip.yerlesme, !elle {
+      if let kayit = kayit, !kayit.ayni(simdi) { return .uygula(kayit) }
+      return .yok
+    }
+    return .kaydet(simdi)
+  }
+
+  /// What the window really shows after a view was applied.
+  func uygulandi(pencere: Int, gorunum: Gorunum) { pencereler[pencere]?.gorunum = gorunum }
+  func unut() { pencereler.removeAll() }
+}
+
+/// The views of all folders, in one small file.
+final class Defter {
+  private(set) var klasorler: [String: Gorunum]
+  private let dosya: URL
+  private var bekleyen: DispatchWorkItem?
+
+  init(_ dosya: URL) {
+    self.dosya = dosya
+    klasorler = (try? JSONDecoder().decode([String: Gorunum].self, from: Data(contentsOf: dosya))) ?? [:]
+  }
+
+  static func anahtar(_ yol: String) -> String { yol.count > 1 && yol.hasSuffix("/") ? String(yol.dropLast()) : yol }
+  subscript(yol: String) -> Gorunum? { klasorler[Defter.anahtar(yol)] }
+
+  func yaz(_ yol: String, _ g: Gorunum) {
+    klasorler[Defter.anahtar(yol)] = g
+    bekleyen?.cancel()
+    let is_ = DispatchWorkItem { [weak self] in self?.kaydet() }
+    bekleyen = is_
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: is_)
+  }
+
+  func kaydet() {
+    bekleyen?.cancel()
+    bekleyen = nil
+    try? FileManager.default.createDirectory(at: dosya.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let e = JSONEncoder()
+    e.outputFormatting = [.sortedKeys, .prettyPrinted, .withoutEscapingSlashes]
+    try? e.encode(klasorler).write(to: dosya, options: .atomic)
+  }
+}
