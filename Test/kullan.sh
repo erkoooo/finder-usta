@@ -8,6 +8,12 @@ sure() { perl -e 'alarm shift; exec @ARGV' "$@"; }
 se() { sure 15 osascript -e "tell application \"System Events\" to $1" 2>&1 | grep -v '^$'; }
 fi_() { sure 15 osascript -e "tell application \"Finder\" to $1" 2>&1; }
 resim() { screencapture -x "$S/$1.png"; }
+cat > /tmp/no.swift <<'P'
+import CoreGraphics
+for w in CGWindowListCopyWindowInfo([.optionAll], kCGNullWindowID) as? [[String: Any]] ?? [] where w["kCGWindowOwnerName"] as? String == "Finder Usta" && (w["kCGWindowBounds"] as? [String: Double])?["Height"] ?? 0 > 300 { print(w["kCGWindowNumber"]!, w["kCGWindowBounds"]!) }
+P
+xcrun swiftc /tmp/no.swift -o /tmp/no
+pencere() { /tmp/no; screencapture -x -l "$(/tmp/no | head -1 | cut -d' ' -f1)" "$S/$1.png"; }
 bicim() { fi_ 'get current view of front Finder window'; }
 boy() { fi_ 'get icon size of icon view options of front Finder window'; }
 yer() { fi_ 'get name of target of front Finder window'; }
@@ -25,9 +31,9 @@ echo "== Finder tek başına (karşılaştırma)"
 finder_ac "$HOME/Kiyas"; tus 1; gir Resimler; tus 2; cik; tus 1; gir Resimler; echo "Finder kendi başına Resimler'i böyle açıyor: $(bicim)"; cik
 
 echo "== İlk açılış, izinler yokken"
-open "$U"; sleep 4; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz
+open "$U"; sleep 4; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; sudo pkill tccd; sleep 1
-pkill -x "$E"; sleep 1; open "$U"; sleep 4; resim 2-izinli
+pkill -x "$E"; sleep 1; open "$U"; sleep 4; resim 2-izinli; pencere 2-pencere
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
@@ -45,6 +51,8 @@ fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 2; esit "yeni 
 
 echo "== Yeniden başlatınca"
 pkill -x "$E"; sleep 1; open "$U"; sleep 3; se "keystroke \"w\" using command down"; finder_ac "$T"; tus 1; gir Resimler; esit "yeniden başlatınca liste" "$(bicim)" "list view"
+sudo sfltool dumpbtm 2>/dev/null | grep -B4 -A6 'local.finderusta' | grep -E 'Name|Type|Disposition|Identifier' | head -8
+fi_ 'open (POSIX file "/Applications" as alias)' >/dev/null; sleep 2; fi_ 'set current view of front Finder window to icon view' >/dev/null; fi_ "select (POSIX file \"$U\" as alias)" >/dev/null; sleep 5; resim 5-simge
 echo "== Yük"; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"; sleep 12; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"
 sure 20 log show --last 6m --predicate 'eventMessage CONTAINS "FinderUsta "' --style compact 2>/dev/null | cut -c1-240 | tail -15
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"

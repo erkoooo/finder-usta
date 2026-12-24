@@ -49,13 +49,21 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSWindowDelegate {
       let ic = NSHostingController(rootView: AnaPencere(d: durum))
       ic.sizingOptions = [.preferredContentSize]
       p.contentViewController = ic
-      p.center()
+      p.setContentSize(ic.view.fittingSize)
+      ortala(p)
       pencere = p
     }
     durum.bak()
     durum.bekle(true)
     NSApp.activate(ignoringOtherApps: true)
     pencere?.makeKeyAndOrderFront(nil)
+  }
+
+  /// In the middle, and never with the title above the screen.
+  private func ortala(_ p: NSWindow) {
+    guard let e = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { p.center(); return }
+    let b = p.frame.size, alt = e.midY - b.height / 2 + max(0, e.height - b.height) * 0.08
+    p.setFrameOrigin(.init(x: e.midX - b.width / 2, y: min(alt, e.maxY - b.height)))
   }
 
   func windowWillClose(_ n: Notification) {
