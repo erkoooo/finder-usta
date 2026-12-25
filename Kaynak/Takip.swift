@@ -85,3 +85,42 @@ final class Defter {
     try? e.encode(klasorler).write(to: dosya, options: .atomic)
   }
 }
+
+/// Which folder was used last? Knows neither Finder nor the disk.
+struct SonKlasor {
+  private(set) var yol: String?
+  private var on: Int?, bilinen = Set<Int>(), aday: (id: Int, yol: String, zaman: TimeInterval)?
+  /// A window that only came to light because the one before it was closed counts after this long.
+  static let sabir = 1.5
+  var bekliyor: Bool { aday != nil }
+
+  init(_ yol: String? = nil) { self.yol = yol }
+
+  /// - Parameter acik: the numbers of all open windows. Is only asked for when another window is in front.
+  /// - Returns: true if the last folder is another one now.
+  mutating func bak(pencere: Int, yol y: String, zaman: TimeInterval, acik: () -> Set<Int>) -> Bool {
+    if pencere != on {
+      let a = acik()
+      let ortayaCikti = on.map { !a.contains($0) } ?? false
+      let yeni = !bilinen.contains(pencere)
+      bilinen = a.union([pencere])
+      on = pencere
+      aday = ortayaCikti && !yeni ? (pencere, y, zaman) : nil
+    }
+    if let k = aday, k.id == pencere, k.yol == y, zaman - k.zaman < SonKlasor.sabir { return false }
+    aday = nil
+    if yol == y { return false }
+    yol = y
+    return true
+  }
+}
+
+/// Where a new window goes: a part of the screen, in the middle, a little further down if one is already there. Everything counted from the top left.
+enum OrtaYer {
+  static func hesapla(ekran: CGRect, bos: CGRect, oran: Double = 0.6, dolu: [CGPoint] = []) -> CGRect {
+    let b = CGSize(width: min((ekran.width * oran).rounded(), bos.width), height: min((ekran.height * oran).rounded(), bos.height))
+    var k = CGRect(origin: .init(x: (bos.midX - b.width / 2).rounded(), y: (bos.midY - b.height / 2).rounded()), size: b)
+    for _ in 0..<8 where dolu.contains(where: { abs($0.x - k.minX) < 12 && abs($0.y - k.minY) < 12 }) && k.maxX + 26 <= bos.maxX && k.maxY + 26 <= bos.maxY { k = k.offsetBy(dx: 26, dy: 26) }
+    return k
+  }
+}

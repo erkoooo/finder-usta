@@ -3,6 +3,25 @@ import Foundation
 @main struct Deneme {
   static var hata = 0
   static func esit<T: Equatable>(_ ad: String, _ a: T, _ b: T) { if a == b { print("İYİ: \(ad)") } else { hata += 1; print("HATA: \(ad): \(a), olması gereken \(b)") } }
+  static func pencereler() {
+    var k = SonKlasor(), acik: Set<Int> = [1]
+    func bak(_ p: Int, _ y: String, _ t: Double) -> String? { _ = k.bak(pencere: p, yol: y, zaman: t, acik: { acik }); return k.yol }
+    esit("son klasör: ilk pencere", bak(1, "/a", 0), "/a")
+    esit("içeri girince hemen", bak(1, "/a/b", 0.1), "/a/b")
+    acik = [1, 2]; esit("yeni pencere hemen", bak(2, "/c", 1), "/c")
+    esit("öbür pencereye tıklayınca hemen", bak(1, "/a/b", 2), "/a/b"); _ = bak(2, "/c", 3)
+    acik = [1]; esit("öndeki kapandı, alttaki sayılmaz", bak(1, "/a/b", 4), "/c"); esit("bekliyor", k.bekliyor, true)
+    esit("alttaki kalırsa sayılır", bak(1, "/a/b", 5.6), "/a/b")
+    acik = [1, 2, 3]; _ = bak(3, "/x", 7); acik = [1, 2]; _ = bak(2, "/y", 8); acik = [1]; _ = bak(1, "/z", 8.1)
+    esit("hepsi birden kapandı: en öndeki", k.yol, "/x")
+    acik = [1]; esit("alttakinde gezinince hemen", bak(1, "/z/q", 8.3), "/z/q")
+    let e = CGRect(x: 0, y: 0, width: 1920, height: 1080), b = CGRect(x: 0, y: 30, width: 1920, height: 970)
+    let o = OrtaYer.hesapla(ekran: e, bos: b)
+    esit("orta pencere", o, CGRect(x: 384, y: 191, width: 1152, height: 648))
+    esit("ikincisi biraz aşağıda", OrtaYer.hesapla(ekran: e, bos: b, dolu: [o.origin]).origin, CGPoint(x: 410, y: 217))
+    esit("ikinci ekran", OrtaYer.hesapla(ekran: .init(x: 1920, y: -100, width: 1000, height: 1000), bos: .init(x: 1920, y: -100, width: 1000, height: 1000)), CGRect(x: 2120, y: 100, width: 600, height: 600))
+  }
+
   /// Four rows and three columns, 100 apart
   static func yilan() {
     func s(_ ad: String, _ c: Int, _ r: Int, disk: Bool = false) -> Simge { Simge(ad: ad, disk: disk, x: 934 - Double(c) * 124, y: 71 + Double(r) * 112) }
@@ -71,6 +90,7 @@ import Foundation
   }
 
   static func main() {
+    pencereler()
     let l = Gorunum(bicim: "liste", simge: 64, listeSimge: "kucuk", yazi: 12), s = Gorunum(bicim: "simge", simge: 64, listeSimge: "kucuk", yazi: 12), s96 = Gorunum(bicim: "simge", simge: 96, listeSimge: "kucuk", yazi: 12)
     let t = Takip()
     esit("yeni klasör olduğu gibi kalır", t.bak(pencere: 1, yol: "/A/", simdi: s, zaman: 0, kayit: nil), .yok)

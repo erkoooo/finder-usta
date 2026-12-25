@@ -94,7 +94,7 @@ struct AnaPencere: View {
       } else if !d.izinTamam {
         Kart {
           izin("Finder’ı yönetme", d.sorunca && !d.finder ? "Açılan ayarlarda Finder Usta’nın altındaki Finder’ı işaretle." : "Görünümü okuyup geri getirmek için.", d.finder) { d.finderIste() }
-          izin("Erişilebilirlik", "Finder’da klasör değiştirdiğini hemen fark etmek için.", d.erisim) { Izin.erisimIste() }
+          izin("Erişilebilirlik", "Tuşları, çift tıklamayı ve klasör değişimini fark etmek için.", d.erisim) { Izin.erisimIste() }
         }
         .padding(.bottom, 12)
       }

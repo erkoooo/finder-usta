@@ -32,7 +32,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSWindowDelegate {
   /// Opened again from the Applications folder
   func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { goster(); return false }
   func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
-  func applicationWillTerminate(_ n: Notification) { durum.izci.defter.kaydet() }
+  func applicationWillTerminate(_ n: Notification) { durum.izci.ayarla([]); durum.izci.defter.kaydet() }
 
   private func goster() {
     if pencere == nil {

@@ -31,14 +31,16 @@ defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults wri
 echo "== Finder tek başına (karşılaştırma)"
 finder_ac "$HOME/Kiyas"; tus 1; gir Resimler; tus 2; cik; tus 1; gir Resimler; echo "Finder kendi başına Resimler'i böyle açıyor: $(bicim)"; cik
 
+mkdir -p "$KENDI/dolu"; dd if=/dev/urandom of="$KENDI/dolu/x" bs=1m count=3 2>/dev/null; finder_ac "$KENDI"; fi_ 'set current view of front Finder window to list view'; fi_ 'set calculates folder sizes of list view options of front Finder window to true'; sleep .3; fi_ 'set calculates folder sizes of list view options of front Finder window to false'; sleep 3; fi_ 'close every window'
 echo "== İlk açılış, izinler yokken"
 open "$U"; sleep 4; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; sudo pkill tccd; sleep 1
-pkill -x "$E"; sleep 1; open "$U"; sleep 4; resim 2-izinli; pencere 2-pencere
+F1=$(pgrep -x Finder); pkill -x "$E"; sleep 1; open "$U"; sleep 9; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; resim 2-izinli; pencere 2-pencere
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
-if ! git log -1 --format=%s | grep -q "\[masa\]"; then
+AD=$(git log -1 --format=%s); KENDI="$HOME/Kendi"
+if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* ]]; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
 gir Resimler; tus 2; esit "Resimler liste yapıldı" "$(bicim)" "list view"; cik
@@ -56,6 +58,72 @@ pkill -x "$E"; sleep 1; open "$U"; sleep 3; se "keystroke \"w\" using command do
 sudo sfltool dumpbtm 2>/dev/null | grep -B4 -A6 'local.finderusta' | grep -E 'Name|Type|Disposition|Identifier' | head -8
 fi_ 'open (POSIX file "/Applications" as alias)' >/dev/null; sleep 2; fi_ 'set current view of front Finder window to icon view' >/dev/null; fi_ "select (POSIX file \"$U\" as alias)" >/dev/null; sleep 5; resim 5-simge
 fi
+if [[ $AD != *"[masa]"* ]]; then
+cat > /tmp/fare.swift <<'P'
+import AppKit
+let a = CommandLine.arguments, p = CGPoint(x: Double(a[1])!, y: Double(a[2])!), n = Int(a[3])!, q = a.count > 5 ? CGPoint(x: Double(a[4])!, y: Double(a[5])!) : p
+func at(_ t: CGEventType, _ y: CGPoint, _ i: Int) { let e = CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: y, mouseButton: .left)!; e.setIntegerValueField(.mouseEventClickState, value: Int64(i)); e.post(tap: .cghidEventTap); usleep(45000) }
+at(.mouseMoved, p, 0)
+for i in 1...n { at(.leftMouseDown, p, i); if i == n, q != p { for k in 1...5 { at(.leftMouseDragged, CGPoint(x: p.x + (q.x - p.x) * CGFloat(k) / 5, y: p.y + (q.y - p.y) * CGFloat(k) / 5), i) } }; at(.leftMouseUp, i == n ? q : p, i) }
+P
+xcrun swiftc /tmp/fare.swift -o /tmp/fare; fare() { /tmp/fare "$@"; sleep 1.4; }
+alan() { fi_ 'get bounds of front Finder window'; }
+kac() { fi_ 'get count of Finder windows'; }
+git_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.2; }
+kapat() { se 'keystroke "w" using {command down, option down}'; sleep 2.2; }
+gorunum() { fi_ "set current view of front Finder window to $1" >/dev/null; sleep 1; }
+echo "== Yeni pencere ortada"
+G=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); var s=$.NSScreen.screens.objectAtIndex(0), f=s.frame, v=s.visibleFrame; var w=Math.round(f.size.width*.6), h=Math.round(f.size.height*.6), x=Math.round(v.origin.x+v.size.width/2-w/2), y=Math.round(f.size.height-v.origin.y-v.size.height/2-h/2); [x,y,x+w,y+h].join(", ")'); echo "beklenen: $G"
+fi_ activate; fi_ 'close every window'; sleep 1; fi_ "open (POSIX file \"$T\" as alias)" >/dev/null; sleep 1.5; esit "açılan klasör ortada" "$(alan)" "$G"; resim 13-orta
+se 'keystroke "n" using command down'; sleep 1.5; X=$(alan); esit "ikincisi aynı boyda" "$(echo $X | awk -F', ' '{print $3-$1, $4-$2}')" "$(echo $G | awk -F', ' '{print $3-$1, $4-$2}')"; [ "$X" != "$G" ] && iyi "ve üst üste değil ($X)" || kotu "üst üste"
+fi_ 'set bounds of front Finder window to {60, 80, 900, 560}' >/dev/null; sleep 1; se 'keystroke "t" using command down'; sleep 1.6; esit "sekme açınca pencere boyu değişmez" "$(alan)" "60, 80, 900, 560"; resim 14-sekme
+gir_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1; }; gir_ "$T/Resimler"; esit "klasör değişince de" "$(alan)" "60, 80, 900, 560"
+fi_ "open information window of (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.2; resim 15-bilgi; esit "bilgi penceresi açılınca da" "$(alan)" "60, 80, 900, 560"; fi_ 'close every window'; sleep 1
+
+echo "== Son klasörden devam"
+fi_ "open (POSIX file \"$T\" as alias)" >/dev/null; sleep 1.5; git_ "$T/Yazilar"; se 'keystroke "n" using command down'; sleep 1.5; esit "yeni pencere son klasörde" "$(yer)" Yazilar
+git_ "$T/Resimler"; kapat; esit "hepsi kapandı" "$(kac)" 0; se 'keystroke "n" using command down'; sleep 1.5; esit "iki pencere birden kapandı: öndeki" "$(yer)" Resimler
+se 'keystroke "n" using command down'; sleep 1.5; git_ "$T/Ucuncu"; se 'keystroke "w" using command down'; sleep 3; se 'keystroke "w" using command down'; sleep 2; se 'keystroke "n" using command down'; sleep 1.5; esit "teker teker kapandı: son kapanan" "$(yer)" Resimler
+git_ "$T/Yazilar"; kapat; pkill -x "$E"; sleep 1; open "$U"; sleep 3; se 'keystroke "w" using command down'; fi_ activate; se 'keystroke "n" using command down'; sleep 1.5; esit "uygulama yeniden başlayınca da" "$(yer)" Yazilar
+mkdir -p "$T/Silinecek"; git_ "$T/Silinecek"; kapat; rm -rf "$T/Silinecek"; se 'keystroke "n" using command down'; sleep 1.8; esit "son klasör silinmişse yine pencere açılır" "$(kac)" 1; echo "silinmiş klasörden sonra: $(yer)"; resim 16-silinmis
+hdiutil create -size 20m -fs HFS+ -volname "GECICI" /tmp/g.dmg >/dev/null; hdiutil attach /tmp/g.dmg | tail -1; sleep 2; git_ /Volumes/GECICI; esit "diskte" "$(yer)" GECICI; kapat; hdiutil detach /Volumes/GECICI >/dev/null; sleep 2; se 'keystroke "n" using command down'; sleep 1.8; esit "disk çıkınca yine pencere açılır" "$(kac)" 1; echo "diskten sonra: $(yer)"; defaults read com.apple.finder NewWindowTarget 2>&1 | tail -1
+git_ "$T"; pkill -x "$E"; sleep 1; defaults write $ID son -bool false; open "$U"; sleep 3; defaults read com.apple.finder NewWindowTarget >/dev/null 2>&1 && kotu "eski ayar geri gelmedi" || iyi "kapatınca Finder'ın kendi ayarı geri gelir"
+pkill -x "$E"; sleep 1; defaults write $ID son -bool true; open "$U"; sleep 3; se 'keystroke "w" using command down'
+
+echo "== Klasör boyutu"
+B='tell application "System Events" to tell process "Finder" to get value of every static text of every UI element of every row of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of'
+boylar() { osascript -e "$B (first window whose name is \"$1\")" 2>&1 | tr ',' '\n' | grep -cE '[0-9] (MB|KB|bytes|Byte|Bytes|bayt)|Zero|Null|Sıfır'; }
+cat > /tmp/kes.txt < /dev/null; fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; gorunum "list view"; sleep 3; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
+finder_ac "$KENDI"; gorunum "list view"; sleep 3.5; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 1; osascript -e 'tell application "System Events" to tell process "Finder" to get subrole of every window' | grep -q Floating && kotu "ayar paneli açık kaldı" || iyi "ayar paneli kapandı"; esit "liste kaldı" "$(bicim)" "list view"; resim 18-boyut-kendi
+for d in de tr; do defaults write com.apple.finder AppleLanguages -array $d; killall Finder; sleep 8; K="$HOME/Dil $d"; mkdir -p "$K/dolu"; dd if=/dev/urandom of="$K/dolu/x" bs=1m count=3 2>/dev/null; fi_ activate; finder_ac "$K"; gorunum "list view"; fi_ 'set calculates folder sizes of list view options of front Finder window to false'; sleep .3; se 'key code 53'; sleep 3; esit "Finder dili $d: kutu işaretlendi" "$(fi_ 'get calculates folder sizes of list view options of front Finder window')" true; esit "Finder dili $d: boyut görünüyor" "$(boylar "Dil $d")" 1; resim 19-dil-$d; done
+defaults delete com.apple.finder AppleLanguages; killall Finder; sleep 8; fi_ activate
+
+echo "== Çift tıkla, üst klasöre çık"
+ust() { finder_ac "$T/Resimler"; gorunum "$1"; }
+ust "icon view"; fare 850 520 1; esit "tek tık: kalır" "$(yer)" Resimler; fare 850 520 2; esit "simge görünümünde boş yere çift tık" "$(yer)" Deneme; resim 20-ust; fare 850 520 2; esit "bir daha: bir üst daha" "$(yer)" "$(basename "$HOME")"
+ust "list view"; fare 600 500 2; esit "listede" "$(yer)" Deneme; ust "list view"; fare 600 147 2; esit "liste başlığında değil" "$(yer)" Resimler
+ust "column view"; fare 850 520 2; [ "$(yer)" != Resimler ] && iyi "sütunlarda ($(yer))" || kotu "sütunlarda"
+ust "icon view"; fare 850 520 2 700 430; esit "çerçeve çizince değil" "$(yer)" Resimler; fare 170 95 2; esit "başlıkta değil" "$(yer)" Resimler; fi_ 'set bounds of front Finder window to {60, 80, 900, 560}' >/dev/null
+git_ "$T"; gorunum "icon view"; P=$(osascript -e 'tell application "Finder" to get position of item "Yazilar" of target of front Finder window'); echo "Yazilar: $P"; read -r X Y < <(osascript -e 'tell application "System Events" to tell process "Finder" to get position of (first group of list 1 of list 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1 whose value of attribute "AXIdentifier" is "Yazilar")' | tr -d ','); echo "ekranda: $X $Y"
+[ -n "$Y" ] && { fare $((X+40)) $((Y+40)) 2; esit "klasöre çift tık yine içeri girer" "$(yer)" Yazilar; }
+W=$(kac); fare 512 650 2; esit "masaüstünde hiçbir şey" "$(yer) $(kac)" "$(yer) $W"
+
+echo "== Kes ve taşı"
+mkdir -p "$T"/{x1/kl,x2}; echo bir > "$T/x1/bir.txt"; echo iki > "$T/x1/iki.txt"; echo uc > "$T/x1/uc.txt"; echo ic > "$T/x1/kl/ic.txt"
+sec() { git_ "$(dirname "$1")"; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .5; }
+liste() { (cd "$T" && find x1 x2 -name '[!.]*' | sort | tr '\n' ' '); }
+finder_ac "$T/x1"; gorunum "icon view"; sec "$T/x1/bir.txt"; tus x; git_ "$T/x2"; tus v; esit "⌘X ⌘V taşır" "$(liste)" "x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt "
+tus v; echo "ikinci ⌘V: $(liste)"
+sec "$T/x1/iki.txt"; tus c; git_ "$T/x2"; tus v; esit "⌘C ⌘V yine kopyalar" "$(ls "$T/x1/iki.txt" "$T/x2/iki.txt" | wc -l | tr -d ' ')" 2
+sec "$T/x1/uc.txt"; tus x; sec "$T/x1/iki.txt"; tus c; rm "$T/x2/iki.txt"; git_ "$T/x2"; tus v; esit "sonra başka şey kopyalanınca kopyalar" "$(ls "$T/x1/uc.txt" "$T/x1/iki.txt" "$T/x2/iki.txt" | wc -l | tr -d ' ')" 3
+sec "$T/x1/kl"; tus x; git_ "$T/x2"; tus v; esit "klasör de taşınır" "$(ls "$T/x2/kl"; ls "$T/x1" | tr '\n' ' ')" "ic.txt
+iki.txt uc.txt "
+sec "$T/x1/uc.txt"; se 'key code 36'; sleep .6; tus x; se 'keystroke "a"'; tus v; se 'key code 36'; sleep 1; esit "ad yazarken ⌘X yazıyı keser" "$(ls "$T/x1" | tr '\n' ' ')" "auc.txt iki.txt "
+sec "$T/x1/auc.txt"; tus x; fi_ 'set selection to {}' >/dev/null; sleep .4; tus v; esit "aynı klasörde ⌘V: dosya durur" "$(ls "$T/x1" | tr '\n' ' ')" "auc.txt iki.txt "
+sec "$T/x1/auc.txt"; tus x; [ -f "$T/x1/auc.txt" ] && iyi "yapıştırana kadar dosya yerinde" || kotu "kesince kayboldu"; fi_ 'close every window'; se 'key code 53'
+fi_ "select (POSIX file \"$T/x1/iki.txt\" as alias)" >/dev/null; sleep 1; tus x; fi_ 'close every window'; sleep .5; fare 512 400 1; tus v; sleep 1; esit "masaüstüne taşınır" "$(ls "$T/x1" | tr '\n' ' ')$(ls "$HOME/Desktop" | tr '\n' ' ')" "auc.txt iki.txt "; rm -f "$HOME/Desktop/iki.txt"; sleep 1
+fi
+[[ $AD == *"[yeni]"* ]] && { echo "== Uygulamanın günlüğü"; cut -c12-400 ~/Library/Logs/"$E.log" | tail -80; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
 cat > /tmp/yer.sh <<'P'
 #!/bin/bash
 # The desktop as a table: column from the right, row from the top

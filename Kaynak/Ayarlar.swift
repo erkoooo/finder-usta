@@ -9,16 +9,16 @@ struct Ozellik: Identifiable {
   static let bolumler: [(String, [Ozellik])] = [
     ("Görünüm", [
       .init(id: "gorunum", ad: "Klasör görünümünü hatırla", aciklama: "Her klasör, seçtiğin görünüm ve simge boyutuyla açılır.", hazir: true),
-      .init(id: "pencere", ad: "Yeni pencere orta boyda", aciklama: "Yeni Finder pencereleri ekranın yüzde 60’ı kadar, ortada açılır."),
-      .init(id: "son", ad: "Son klasörden devam", aciklama: "Yeni Finder penceresi en son kullandığın klasörde açılır."),
-      .init(id: "boyut", ad: "Klasör boyutunu göster", aciklama: "Listede her klasörün boyutunu yazar."),
+      .init(id: "pencere", ad: "Yeni pencere orta boyda", aciklama: "Yeni Finder pencereleri ekranın yüzde 60’ı kadar, ortada açılır.", hazir: true),
+      .init(id: "son", ad: "Son klasörden devam", aciklama: "Yeni Finder penceresi en son kullandığın klasörde açılır.", hazir: true),
+      .init(id: "boyut", ad: "Klasör boyutunu göster", aciklama: "Listede her klasörün boyutunu yazar.", hazir: true),
       .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV, AVI, WMV ve 3GP videoların önizlemesini gösterir.")]),
     ("Masaüstü", [
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
-      .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır."),
+      .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır.", hazir: true),
       .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Sağ tık menüsünden boş bir metin dosyası oluşturur."),
-      .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer."),
+      .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
       .init(id: "birlestir", ad: "Klasörleri birleştir", aciklama: "Aynı isimli klasörlerin içi birleşir. Aynı isimli dosya çıkarsa sana sorar.")]),
     ("USB", [
       .init(id: "usb", ad: "USB’yi temiz tut", aciklama: "USB’ye gizli Mac dosyası bırakmaz, oluşanları hemen siler.")])
@@ -37,11 +37,11 @@ final class Durum: ObservableObject {
   @Published private(set) var ekran = Durum.ekranBoyu
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   let izci: Izci
-  private let masaustu = Masaustu()
+  private let masaustu = Masaustu(), kes = Kes(), ust = Ust()
   private var saat: Timer?
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "pencere": true, "son": true, "boyut": true, "kes": true, "ust": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -59,8 +59,12 @@ final class Durum: ObservableObject {
   }
 
   func uygula() {
-    let olsun = etkin && finder && acik.contains("gorunum")
-    if olsun != izci.calisiyor { if olsun { izci.basla() } else { izci.dur() } }
+    izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "pencere", "son", "boyut"]) : [])
+    // Not with the main switch: Finder has to start anew for this one.
+    if etkin && finder { Boyut.genel(acik.contains("boyut"), finder: izci.finder) }
+    let tus = etkin && erisim
+    if (tus && acik.contains("kes")) != kes.calisiyor { if kes.calisiyor { kes.dur() } else { kes.basla() } }
+    if (tus && acik.contains("ust")) != ust.calisiyor { if ust.calisiyor { ust.dur() } else { ust.basla() } }
     let yilan = etkin && finder && acik.contains("yilan")
     if yilan != masaustu.calisiyor { if yilan { masaustu.basla() } else { masaustu.dur() } }
   }
@@ -83,7 +87,7 @@ final class Durum: ObservableObject {
         if yeni { self.erisim = e }
         if f != self.finder { self.finder = f }
         // Keys can only be heard by a listener that was made after the permission.
-        if yeni, self.izci.calisiyor { self.izci.dur() }
+        if yeni { self.izci.ayarla([]) }
         self.uygula()
         sonra?()
       }

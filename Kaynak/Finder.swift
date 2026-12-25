@@ -28,7 +28,8 @@ final class Betik {
 
 /// Asks Finder things and tells it things, through Apple Events. Only on the main thread.
 final class FinderBag {
-  struct Pencere { var id: Int; var yol: String; var gorunum: Gorunum }
+  struct Pencere { var id: Int; var yol: String; var gorunum: Gorunum; var boyutlar: Bool }
+  struct Yer { var id: Int; var alan: CGRect }
 
   private static let metin = """
   on oku()
@@ -54,6 +55,7 @@ final class FinderBag {
         set s to 64
         set l to "kucuk"
         set t to 12
+        set h to true
         if b is "simge" then
           try
             set s to icon size of icon view options of w
@@ -63,11 +65,55 @@ final class FinderBag {
             if icon size of list view options of w is large icon then set l to "buyuk"
             set t to text size of list view options of w
           end try
+          try
+            set h to calculates folder sizes of list view options of w
+          end try
         end if
-        return {id of w, y, b, s, l, t}
+        return {id of w, y, b, s, l, t, h}
       end tell
     end timeout
   end oku
+
+  on pencereler()
+    with timeout of 3 seconds
+      tell application id "com.apple.finder"
+        set r to {}
+        repeat with n in (get id of every Finder window)
+          try
+            set k to bounds of Finder window id n
+            set r to r & {contents of n, item 1 of k, item 2 of k, item 3 of k, item 4 of k}
+          end try
+        end repeat
+        return r
+      end tell
+    end timeout
+  end pencereler
+
+  on yerlestir(n, a, b, c, d)
+    with timeout of 3 seconds
+      tell application id "com.apple.finder" to set bounds of Finder window id n to {a, b, c, d}
+    end timeout
+  end yerlestir
+
+  on klasorvar(n)
+    with timeout of 3 seconds
+      tell application id "com.apple.finder" to return exists folder 1 of (target of Finder window id n)
+    end timeout
+  end klasorvar
+
+  on yollar()
+    with timeout of 3 seconds
+      tell application id "com.apple.finder"
+        set r to {}
+        repeat with n in (get id of every Finder window)
+          try
+            set r to r & {POSIX path of (target of Finder window id n as alias)}
+          end try
+        end repeat
+        return r
+      end tell
+    end timeout
+  end yollar
 
   on uygula(n, b, s, l, t)
     with timeout of 3 seconds
@@ -98,9 +144,22 @@ final class FinderBag {
 
   /// The front window, unless it shows something that is not a folder, such as a search.
   func onPencere() -> Pencere? {
-    guard let d = betik.cagir("oku", []), d.numberOfItems == 6, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
+    guard let d = betik.cagir("oku", []), d.numberOfItems == 7, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
     let g = Gorunum(bicim: bicim, simge: Int(d.atIndex(4)?.int32Value ?? 64), listeSimge: d.atIndex(5)?.stringValue ?? "kucuk", yazi: Int(d.atIndex(6)?.int32Value ?? 12))
-    return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g)
+    return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g, boyutlar: d.atIndex(7)?.booleanValue ?? true)
+  }
+
+  func pencereler() -> [Yer] {
+    guard let d = betik.cagir("pencereler", []) else { return [] }
+    let s = d.numberOfItems > 0 ? (1...d.numberOfItems).map { Int(d.atIndex($0)?.int32Value ?? 0) } : []
+    return stride(from: 0, to: s.count - s.count % 5, by: 5).map { Yer(id: s[$0], alan: CGRect(x: s[$0 + 1], y: s[$0 + 2], width: s[$0 + 3] - s[$0 + 1], height: s[$0 + 4] - s[$0 + 2])) }
+  }
+
+  func yerlestir(_ n: Int, _ k: CGRect) { _ = betik.cagir("yerlestir", ([n, Int(k.minX), Int(k.minY), Int(k.maxX), Int(k.maxY)]).map { .init(int32: Int32($0)) }) }
+  func klasorVar(_ n: Int) -> Bool { betik.cagir("klasorvar", [.init(int32: Int32(n))])?.booleanValue ?? false }
+  func yollar() -> [String] {
+    guard let d = betik.cagir("yollar", []), d.numberOfItems > 0 else { return [] }
+    return (1...d.numberOfItems).compactMap { d.atIndex($0)?.stringValue }
   }
 
   func uygula(_ g: Gorunum, pencere: Int) {
