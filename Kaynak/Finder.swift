@@ -151,11 +151,19 @@ final class FinderBag {
 
   func pencereler() -> [Yer] {
     guard let d = betik.cagir("pencereler", []) else { return [] }
-    let s = d.numberOfItems > 0 ? (1...d.numberOfItems).map { Int(d.atIndex($0)?.int32Value ?? 0) } : []
-    return stride(from: 0, to: s.count - s.count % 5, by: 5).map { Yer(id: s[$0], alan: CGRect(x: s[$0 + 1], y: s[$0 + 2], width: s[$0 + 3] - s[$0 + 1], height: s[$0 + 4] - s[$0 + 2])) }
+    // Five numbers each: the window, then left, top, right and bottom
+    var r = [Yer]()
+    for i in 0..<d.numberOfItems / 5 {
+      let s: [Int] = (1...5).map { (k: Int) -> Int in Int(d.atIndex(i * 5 + k)?.int32Value ?? 0) }
+      r.append(Yer(id: s[0], alan: CGRect(x: s[1], y: s[2], width: s[3] - s[1], height: s[4] - s[2])))
+    }
+    return r
   }
 
-  func yerlestir(_ n: Int, _ k: CGRect) { _ = betik.cagir("yerlestir", ([n, Int(k.minX), Int(k.minY), Int(k.maxX), Int(k.maxY)]).map { .init(int32: Int32($0)) }) }
+  func yerlestir(_ n: Int, _ k: CGRect) {
+    let s: [Int] = [n, Int(k.minX), Int(k.minY), Int(k.maxX), Int(k.maxY)]
+    _ = betik.cagir("yerlestir", s.map { NSAppleEventDescriptor(int32: Int32($0)) })
+  }
   func klasorVar(_ n: Int) -> Bool { betik.cagir("klasorvar", [.init(int32: Int32(n))])?.booleanValue ?? false }
   func yollar() -> [String] {
     guard let d = betik.cagir("yollar", []), d.numberOfItems > 0 else { return [] }
