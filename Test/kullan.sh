@@ -117,6 +117,11 @@ b() { grep "^$2|" "$1" | cut -d'|' -f"$3"; }
 esit "HD yerinde" "$(b /tmp/b2.txt "Macintosh HD" 2,3)" "$(b /tmp/b1.txt "Macintosh HD" 2,3)"; esit "Gemini, d01'in eski yerinde" "$(b /tmp/b2.txt Gemini.png 2,3)" "$(b /tmp/b1.txt d01.txt 2,3)"; esit "d01, d02'nin eski yerinde" "$(b /tmp/b2.txt d01.txt 2,3)" "$(b /tmp/b1.txt d02.txt 2,3)"
 [ "$(b /tmp/b2.txt Gemini.png 3)" -gt "$(b /tmp/b2.txt "2TB SSD" 3)" ] && iyi "Gemini diskin altında" || kotu "Gemini diskin altında değil"
 awk -F'|' '{for(i in x) if(($2-x[i])^2<900 && ($3-y[i])^2<900) print "üst üste: " n[i] " ve " $1; x[NR]=$2; y[NR]=$3; n[NR]=$1}' /tmp/b2.txt | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"
+hepsi > /tmp/b3.txt; hdiutil create -size 20m -fs HFS+ -volname "Solid-state drive" /tmp/c.dmg >/dev/null; hdiutil attach /tmp/c.dmg | tail -1; sleep 5; hepsi > /tmp/b4.txt
+esit "ikinci harici disk, dosyalardan önce" "$(b /tmp/b4.txt "Solid-state drive" 2,3)" "$(b /tmp/b3.txt Gemini.png 2,3)"
+hdiutil create -size 20m -fs HFS+ -volname "UCUNCU" /tmp/d.dmg >/dev/null; hdiutil attach /tmp/d.dmg | tail -1; sleep 5; hepsi > /tmp/b5.txt; resim 12-baran-ucuncu-disk
+esit "üçüncü harici disk hemen onun altında" "$(b /tmp/b5.txt UCUNCU 2,3)" "$(b /tmp/b4.txt Gemini.png 2,3)"; esit "öbür diskler yerinde" "$(b /tmp/b5.txt "Solid-state drive" 2,3) $(b /tmp/b5.txt "2TB SSD" 2,3)" "$(b /tmp/b4.txt "Solid-state drive" 2,3) $(b /tmp/b4.txt "2TB SSD" 2,3)"
+awk -F'|' '{for(i in x) if(($2-x[i])^2<900 && ($3-y[i])^2<900) print "üst üste: " n[i] " ve " $1; x[NR]=$2; y[NR]=$3; n[NR]=$1}' /tmp/b5.txt | grep . && kotu "disklerden sonra üst üste binen var" || iyi "disklerden sonra üst üste binen yok"
 echo "== Yük"; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"; sleep 12; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"
 echo "== Uygulamanın günlüğü"; cut -c12-1500 ~/Library/Logs/"$E.log" | grep -v ' bak$' | tail -45
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"
