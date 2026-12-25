@@ -32,6 +32,8 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 
 ## Kurma ve deneme
 
+Commit adında `[masa]` varsa sadece masaüstü denenir, bu daha hızlıdır.
+
 `main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
 
 Ücretli Apple hesabı olmadan imzalanır. İzinler her yeni sürümde kaybolmasın diye imzadaki kural uygulamanın kimliğine (`local.finderusta.app`) bağlıdır.

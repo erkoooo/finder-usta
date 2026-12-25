@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs the finished app and uses Finder like a person, with real keys. $1: folder for the results
+# Installs the finished app (all tests run before a version goes out) and uses Finder like a person, with real keys. $1: folder for the results
 cd "$(dirname "$0")/.."; S="$1"; mkdir -p "$S"; E="Finder Usta"; ID=local.finderusta.app; U="/Applications/$E.app"
 D="$HOME/Library/Application Support/$E/klasorler.json"; T="$HOME/Deneme"; H=0
 iyi() { echo "İYİ: $1"; }; kotu() { echo "HATA: $1"; H=1; }
