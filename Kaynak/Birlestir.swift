@@ -41,6 +41,7 @@ final class Birlestir {
       if let d = NSEvent.addGlobalMonitorForEvents(matching: m, handler: f) { self.dinleyiciler.append(d) }
     }
     ekle([.leftMouseUp]) { [weak self] e in self?.birakildi(e) }
+    ekle([.leftMouseDown]) { [weak self] _ in if let self = self { self.sonTik = self.saat } }
     ekle([.keyDown]) { [weak self] e in
       let t = e.modifierFlags.intersection([.command, .option, .control, .shift])
       guard let self = self, e.charactersIgnoringModifiers?.lowercased() == "v", t == .command || t == [.command, .option], NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Izci.finderKimligi else { return }
@@ -74,7 +75,7 @@ final class Birlestir {
   /// The mouse was let go. Was something carried, and where to?
   private func birakildi(_ e: NSEvent) {
     let p = NSPasteboard(name: .drag)
-    guard p.changeCount != panoSayisi, let yer = e.cgEvent?.location else { sonTik = saat; return }
+    guard p.changeCount != panoSayisi, let yer = e.cgEvent?.location else { return }
     panoSayisi = p.changeCount
     let n = Birlestir.dosyalar(p)
     guard n.contains(where: { Birlesme.klasorMu(Yol($0)) }) else { return }
@@ -141,7 +142,8 @@ final class Birlestir {
     guard NSPasteboard(name: .drag).changeCount == panoSayisi else { return nil }
     let a = bul(suruklenen), b = bul(yapistirilan)
     guard let x = a.map({ x in b.map { $0.zaman > x.zaman ? $0 : x } ?? x }) ?? b else {
-      // Neither carried nor pasted by key, so it was the menu.
+      // Neither carried nor pasted by key. Then it was the menu, but only if a click was the last thing.
+      guard sonTik > max(suruklenen?.zaman ?? 0, yapistirilan?.zaman ?? 0) + 0.2 else { return nil }
       return bul(panodan(tasima: false)).map { ($0.kaynak, $0.hedef, false) }
     }
     // Clicked since then? Then it may as well have been the menu. If that would mean other folders, nobody can tell, and it stays Finder's question.
