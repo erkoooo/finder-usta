@@ -25,6 +25,9 @@ tcc() { for db in "/Library/Application Support/com.apple.TCC/TCC.db" "$HOME/Lib
 klasorler() { mkdir -p "$1"/{Resimler,Yazilar,Ucuncu}; for k in Resimler Yazilar Ucuncu; do for i in 1 2 3 4; do echo x > "$1/$k/$k $i.txt"; done; done; }
 finder_ac() { fi_ 'close every window' >/dev/null; fi_ "activate" >/dev/null; fi_ "open (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.5; fi_ 'set bounds of front Finder window to {60, 80, 900, 560}' >/dev/null; }
 AD=$(git log -1 --format=%s); KENDI="$HOME/Kendi"
+B='tell application "System Events" to tell process "Finder" to get value of every static text of every UI element of every row of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of'
+boylar() { osascript -e "$B (first window whose name is \"$1\")" 2>&1 | tr ',' '\n' | grep -cE '[0-9] (MB|KB|bytes|Byte|Bytes|bayt)|Zero|Null|Sıfır'; }
+TN=0; taze() { TN=$((TN+1)); local k="$HOME/taze$TN"; mkdir -p "$k/a"; dd if=/dev/urandom of="$k/a/x" bs=1m count=3 2>/dev/null; finder_ac "$k"; tus 2; sleep 2.5; esit "$1: hiç açılmamış klasörde boyut" "$(boylar "taze$TN")" 1; echo "  genel: $(defaults read com.apple.finder StandardViewSettings | grep calc | tr -d '\n') $(grep "boyut .*taze$TN" ~/Library/Logs/"$E.log")"; fi_ 'close every window' >/dev/null; }
 sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu cikti/*.dmg >/dev/null; ls /tmp/fu; ditto "/tmp/fu/$E.app" "$U"; hdiutil detach /tmp/fu >/dev/null
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
@@ -41,6 +44,7 @@ pkill -x "$E"; sleep 1; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/nu
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
+[[ $AD == *"[masa]"* ]] || taze "ilk açılış"
 if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* && $AD != *"[ara]"* ]]; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
@@ -54,6 +58,7 @@ gir Resimler .9; esit "hızlı girişte de liste" "$(bicim)" "list view"; resim 
 for i in 1 2 3; do gir Yazilar; [ "$(bicim)" = "icon view" ] || kotu "tur $i Yazilar"; cik; gir Resimler; [ "$(bicim)" = "list view" ] || kotu "tur $i Resimler"; cik; done
 fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 2; esit "yeni pencerede de simge" "$(bicim)" "icon view"; resim 4-simge
 
+taze "görünümden sonra"
 echo "== Yeniden başlatınca"
 pkill -x "$E"; sleep 1; open "$U"; sleep 3; se "keystroke \"w\" using command down"; finder_ac "$T"; tus 1; gir Resimler; esit "yeniden başlatınca liste" "$(bicim)" "list view"
 sudo sfltool dumpbtm 2>/dev/null | grep -B4 -A6 'local.finderusta' | grep -E 'Name|Type|Disposition|Identifier' | head -8
@@ -73,6 +78,7 @@ kac() { fi_ 'get count of Finder windows'; }
 git_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.2; }
 kapat() { se 'keystroke "w" using {command down, option down}'; sleep 2.2; }
 gorunum() { fi_ "set current view of front Finder window to $1" >/dev/null; sleep 1; }
+taze "yeniden başlayınca"
 if [[ $AD != *"[ara]"* ]]; then
 echo "== Yeni pencere ortada"
 G=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); var s=$.NSScreen.screens.objectAtIndex(0), f=s.frame, v=s.visibleFrame; var w=Math.round(f.size.width*.6), h=Math.round(f.size.height*.6), x=Math.round(v.origin.x+v.size.width/2-w/2), y=Math.round(f.size.height-v.origin.y-v.size.height/2-h/2); [x,y,x+w,y+h].join(", ")'); echo "beklenen: $G"
@@ -82,6 +88,7 @@ fi_ 'set bounds of front Finder window to {60, 80, 900, 560}' >/dev/null; sleep 
 gir_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1; }; gir_ "$T/Resimler"; esit "klasör değişince de" "$(alan)" "60, 80, 900, 560"
 fi_ "open information window of (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.2; resim 15-bilgi; esit "bilgi penceresi açılınca da" "$(alan)" "60, 80, 900, 560"; fi_ 'close every window'; sleep 1
 
+taze "pencerelerden sonra"
 echo "== Son klasörden devam"
 fi_ "open (POSIX file \"$T\" as alias)" >/dev/null; sleep 1.5; git_ "$T/Yazilar"; se 'keystroke "n" using command down'; sleep 1.5; esit "yeni pencere son klasörde" "$(yer)" Yazilar
 git_ "$T/Resimler"; kapat; esit "hepsi kapandı" "$(kac)" 0; se 'keystroke "n" using command down'; sleep 1.5; esit "iki pencere birden kapandı: öndeki" "$(yer)" Resimler
@@ -93,9 +100,8 @@ git_ "$T"; pkill -x "$E"; sleep 1; defaults write $ID son -bool false; open "$U"
 pkill -x "$E"; sleep 1; defaults write $ID son -bool true; open "$U"; sleep 3; se 'keystroke "w" using command down'
 
 fi
+[[ $AD == *"[gor]"* ]] && { grep boyut ~/Library/Logs/"$E.log" | cut -c1-300; exit; }
 echo "== Klasör boyutu"
-B='tell application "System Events" to tell process "Finder" to get value of every static text of every UI element of every row of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of'
-boylar() { osascript -e "$B (first window whose name is \"$1\")" 2>&1 | tr ',' '\n' | grep -cE '[0-9] (MB|KB|bytes|Byte|Bytes|bayt)|Zero|Null|Sıfır'; }
 fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 2; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
 finder_ac "$KENDI"; tus 2; sleep 3; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 7; resim 18-boyut-kendi
 osascript -e 'tell application "System Events" to tell process "Finder" to get {role, value} of every UI element of every UI element of row 2 of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1'
