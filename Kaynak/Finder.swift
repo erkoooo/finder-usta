@@ -135,6 +135,9 @@ final class FinderBag {
     return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g)
   }
 
+  /// Does Finder answer? Not right after its start.
+  func hazir() -> Bool { betik.cagir("pencereler", []) != nil }
+
   /// The numbers of all open windows
   func pencereler() -> Set<Int> {
     guard let d = betik.cagir("pencereler", []), d.numberOfItems > 0 else { return [] }

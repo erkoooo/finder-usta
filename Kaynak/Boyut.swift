@@ -78,27 +78,38 @@ final class Boyut {
     guard let f = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first, let u = f.bundleURL else { return }
     suruyor = true
     let yollar = finder.yollar()
-    f.terminate()
     DispatchQueue.global().async {
-      // While it copies something, Finder doesn't end. Then this waits for the next time.
-      for _ in 0..<50 where !f.isTerminated { usleep(100_000) }
-      let bitti = f.isTerminated
-      if bitti, var d = oku() {
+      var eski = f, bitti = false
+      for _ in 0..<3 where !bitti {
+        eski.terminate()
+        // While it copies something, Finder doesn't end. Then this waits for the next time.
+        for _ in 0..<250 where !eski.isTerminated { usleep(20_000) }
+        guard eski.isTerminated, var d = oku() else { break }
         for b in var_(d) { var x = d[b] as! [String: Any]; x[k] = acik; d[b] = x }
         CFPreferencesSetAppValue(ad, d as CFDictionary, id)
         CFPreferencesAppSynchronize(id)
-        UserDefaults.standard.set(acik, forKey: "boyutGenel")
-      } else { gunluk("boyut: Finder kapanmadı") }
+        let yazildi = Date()
+        bitti = true
+        // macOS sometimes starts Finder by itself, before this was written. Then once more.
+        usleep(200_000)
+        if let y = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first, y.processIdentifier != eski.processIdentifier, (y.launchDate ?? .distantPast) < yazildi { (eski, bitti) = (y, false); usleep(1_500_000) }
+      }
+      if bitti { UserDefaults.standard.set(acik, forKey: "boyutGenel") } else { gunluk("boyut: Finder kapanmadı") }
       let a = NSWorkspace.OpenConfiguration()
       a.activates = false
       UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "finderAcildi")
-      if bitti { NSWorkspace.shared.openApplication(at: u, configuration: a) }
-      DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-        suruyor = false
-        guard bitti else { return }
-        let geri = Set(finder.yollar())
-        for y in yollar.reversed() where !geri.contains(y) { NSWorkspace.shared.open(URL(fileURLWithPath: y, isDirectory: true)) }
-      }
+      if NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).isEmpty { NSWorkspace.shared.openApplication(at: u, configuration: a) }
+      DispatchQueue.main.async { geriAc(yollar, finder, 12) }
+    }
+  }
+
+  /// Opens the windows again that were there before, as soon as Finder listens.
+  private static func geriAc(_ yollar: [String], _ finder: FinderBag, _ kalan: Int) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+      guard finder.hazir() else { if kalan > 0 { geriAc(yollar, finder, kalan - 1) } else { suruyor = false }; return }
+      suruyor = false
+      let geri = Set(finder.yollar())
+      for y in yollar.reversed() where !geri.contains(y) { NSWorkspace.shared.open(URL(fileURLWithPath: y, isDirectory: true)) }
     }
   }
 }
