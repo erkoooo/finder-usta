@@ -28,7 +28,7 @@ final class Betik {
 
 /// Asks Finder things and tells it things, through Apple Events. Only on the main thread.
 final class FinderBag {
-  struct Pencere { var id: Int; var yol: String; var gorunum: Gorunum; var boyutlar: Bool }
+  struct Pencere { var id: Int; var yol: String; var gorunum: Gorunum }
   struct Yer { var id: Int; var alan: CGRect }
 
   private static let metin = """
@@ -53,23 +53,13 @@ final class FinderBag {
           set b to "galeri"
         end if
         set s to 64
-        set l to "kucuk"
-        set t to 12
-        set h to true
+        -- Never the options of a list here: after that, Finder shows the wrong page in its own view options (⌘J).
         if b is "simge" then
           try
             set s to icon size of icon view options of w
           end try
-        else if b is "liste" then
-          try
-            if icon size of list view options of w is large icon then set l to "buyuk"
-            set t to text size of list view options of w
-          end try
-          try
-            set h to calculates folder sizes of list view options of w
-          end try
         end if
-        return {id of w, y, b, s, l, t, h}
+        return {id of w, y, b, s}
       end tell
     end timeout
   end oku
@@ -95,11 +85,26 @@ final class FinderBag {
     end timeout
   end yerlestir
 
-  on klasorvar(n)
-    with timeout of 3 seconds
-      tell application id "com.apple.finder" to return exists folder 1 of (target of Finder window id n)
+  -- 0: was so already, 1: shows when the folder is entered again, 2: shows now
+  on boyutlar(n, olsun)
+    with timeout of 5 seconds
+      tell application id "com.apple.finder"
+        set w to Finder window id n
+        if calculates folder sizes of list view options of w is olsun then return 0
+        set calculates folder sizes of list view options of w to olsun
+        if (count of (get selection)) > 0 then return 1
+        try
+          set k to target of w
+          set target of w to container of k
+          set target of w to k
+          if current view of w is not list view then set current view of w to list view
+        on error
+          return 1
+        end try
+        return 2
+      end tell
     end timeout
-  end klasorvar
+  end boyutlar
 
   on yollar()
     with timeout of 3 seconds
@@ -115,7 +120,7 @@ final class FinderBag {
     end timeout
   end yollar
 
-  on uygula(n, b, s, l, t)
+  on uygula(n, b, s)
     with timeout of 3 seconds
       tell application id "com.apple.finder"
         set w to Finder window id n
@@ -124,12 +129,6 @@ final class FinderBag {
           if icon size of icon view options of w is not s then set icon size of icon view options of w to s
         else if b is "liste" then
           if current view of w is not list view then set current view of w to list view
-          if l is "buyuk" then
-            if icon size of list view options of w is not large icon then set icon size of list view options of w to large icon
-          else
-            if icon size of list view options of w is not small icon then set icon size of list view options of w to small icon
-          end if
-          if text size of list view options of w is not t then set text size of list view options of w to t
         else if b is "sutun" then
           set current view of w to column view
         else
@@ -144,9 +143,9 @@ final class FinderBag {
 
   /// The front window, unless it shows something that is not a folder, such as a search.
   func onPencere() -> Pencere? {
-    guard let d = betik.cagir("oku", []), d.numberOfItems == 7, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
-    let g = Gorunum(bicim: bicim, simge: Int(d.atIndex(4)?.int32Value ?? 64), listeSimge: d.atIndex(5)?.stringValue ?? "kucuk", yazi: Int(d.atIndex(6)?.int32Value ?? 12))
-    return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g, boyutlar: d.atIndex(7)?.booleanValue ?? true)
+    guard let d = betik.cagir("oku", []), d.numberOfItems == 4, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
+    let g = Gorunum(bicim: bicim, simge: Int(d.atIndex(4)?.int32Value ?? 64))
+    return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g)
   }
 
   func pencereler() -> [Yer] {
@@ -164,14 +163,15 @@ final class FinderBag {
     let s: [Int] = [n, Int(k.minX), Int(k.minY), Int(k.maxX), Int(k.maxY)]
     _ = betik.cagir("yerlestir", s.map { NSAppleEventDescriptor(int32: Int32($0)) })
   }
-  func klasorVar(_ n: Int) -> Bool { betik.cagir("klasorvar", [.init(int32: Int32(n))])?.booleanValue ?? false }
+  /// Folder sizes in the list of this window. A folder with list settings of its own doesn't follow the general setting.
+  func boyutlar(_ n: Int, _ olsun: Bool) -> Int? { (betik.cagir("boyutlar", [.init(int32: Int32(n)), .init(boolean: olsun)])?.int32Value).map { Int($0) } }
   func yollar() -> [String] {
     guard let d = betik.cagir("yollar", []), d.numberOfItems > 0 else { return [] }
     return (1...d.numberOfItems).compactMap { d.atIndex($0)?.stringValue }
   }
 
   func uygula(_ g: Gorunum, pencere: Int) {
-    _ = betik.cagir("uygula", [.init(int32: Int32(pencere)), .init(string: g.bicim), .init(int32: Int32(g.simge)), .init(string: g.listeSimge), .init(int32: Int32(g.yazi))])
+    _ = betik.cagir("uygula", [.init(int32: Int32(pencere)), .init(string: g.bicim), .init(int32: Int32(g.simge))])
   }
 }
 

@@ -7,17 +7,12 @@ struct Gorunum: Codable, Equatable {
   var bicim: String
   /// Icon size in the icon view, in points
   var simge: Int
-  /// Icon size in the list view: kucuk or buyuk
-  var listeSimge: String
-  /// Text size in the list view
-  var yazi: Int
 
-  /// Looks the same. Only what belongs to the current kind of view counts.
+  /// Looks the same. The size only counts for icons. Finder itself remembers the settings of a list.
   func ayni(_ o: Gorunum) -> Bool {
     guard bicim == o.bicim else { return false }
     switch bicim {
     case "simge": return simge == o.simge
-    case "liste": return listeSimge == o.listeSimge && yazi == o.yazi
     default: return true
     }
   }

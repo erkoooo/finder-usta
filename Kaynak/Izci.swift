@@ -7,7 +7,7 @@ final class Izci {
   private let takip = Takip()
   let defter: Defter
   private var dinleyiciler = [Any](), uyarilar = [NSObjectProtocol]()
-  private var gozlem: AXObserver?, bekleyen = [DispatchWorkItem](), sonTus = 0.0, son = 0.0
+  private var gozlem: AXObserver?, bekleyen = [DispatchWorkItem](), sonraki: DispatchWorkItem?, sonTus = 0.0, son = 0.0
   private var sonKlasor = SonKlasor(), bilinen = Set<Int>(), acilis = 0.0, boyut = Boyut()
   /// What is switched on: gorunum, pencere, son, boyut
   private(set) var isler = Set<String>()
@@ -139,6 +139,14 @@ final class Izci {
     }
   }
 
+  /// One more look, later than the others, which don't replace this one.
+  private func yineBak(_ s: Double) {
+    sonraki?.cancel()
+    let is_ = DispatchWorkItem { [weak self] in self?.simdi() }
+    sonraki = is_
+    DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: is_)
+  }
+
   private func simdi() {
     guard calisiyor, finderOnde, saat - son > 0.03 else { return }
     guard let p = finder.onPencere() else { son = saat; return }
@@ -158,9 +166,9 @@ final class Izci {
         UserDefaults.standard.set(p.yol, forKey: "sonKlasor")
         YeniPencereHedefi.yaz(p.yol)
       }
-      if sonKlasor.bekliyor { DispatchQueue.main.asyncAfter(deadline: .now() + SonKlasor.sabir + 0.1) { [weak self] in self?.simdi() } }
+      if sonKlasor.bekliyor { yineBak(SonKlasor.sabir + 0.1) }
     }
-    if isler.contains("boyut") { boyut.bak(p, finder) { [weak self] in self?.sirala([$0]) } }
+    if let s = boyut.bak(p, finder, acik: isler.contains("boyut")) { yineBak(s) }
     son = saat
   }
 }

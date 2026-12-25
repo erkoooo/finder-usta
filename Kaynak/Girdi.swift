@@ -8,7 +8,7 @@ private var finderPid: pid_t? { NSRunningApplication.runningApplications(withBun
 final class Kes {
   private var musluk: CFMachPort?, dongu: CFRunLoop?, uyarilar = [NSObjectProtocol]()
   /// The clipboard as it was right before the cut, and what it was right after it
-  private var once: Int?, kesik: Int?
+  private var once: Int?, kesik: Int?, tasindi: Int?
   private(set) var calisiyor = false
 
   func basla() {
@@ -41,7 +41,7 @@ final class Kes {
     uyarilar = []
     if let m = musluk { CGEvent.tapEnable(tap: m, enable: false); CFMachPortInvalidate(m) }
     if let d = dongu { CFRunLoopStop(d) }
-    (musluk, dongu, once, kesik, calisiyor) = (nil, nil, nil, nil, false)
+    (musluk, dongu, once, kesik, tasindi, calisiyor) = (nil, nil, nil, nil, nil, false)
   }
 
   /// Is the person writing, for instance a new name? Or is another window on top, such as Spotlight? Then the keys stay as they are.
@@ -67,7 +67,7 @@ final class Kes {
       // Still held
       if e.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return (0, []) }
       let o = pano.changeCount
-      (once, kesik) = (o, nil)
+      (once, kesik, tasindi) = (o, nil, nil)
       CFRunLoopAddTimer(CFRunLoopGetCurrent(), CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + 0.5, 0, 0, 0) { [weak self] _ in
         if self?.once == o { self?.kesildiMi() }
       }, .commonModes)
@@ -76,8 +76,11 @@ final class Kes {
     if harf == "v" {
       kesildiMi()
       // Something else was copied since? Then it is an ordinary paste.
-      guard let k = kesik, k == pano.changeCount, !yaziyor else { return nil }
-      kesik = nil
+      let n = pano.changeCount
+      guard n == kesik || n == tasindi, !yaziyor else { return nil }
+      // These files have moved already. There is nothing left to paste.
+      if n == tasindi { return (0, []) }
+      (kesik, tasindi) = (nil, n)
       return (9, [.maskCommand, .maskAlternate])
     }
     return nil

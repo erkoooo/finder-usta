@@ -1,67 +1,66 @@
 import AppKit
 
-/// Has Finder write the size of every folder in its lists. Finder counts itself, this only ticks its own box "Calculate all sizes".
+/// Has Finder write the size of every folder in its lists. Finder counts itself, this only switches its own "Calculate all sizes" on.
 final class Boyut {
-  private var denenen = [String: Int](), giris = (yol: "", zaman: 0.0), mesgul = false
+  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0)
   private static var suruyor = false
+  /// Folders with list settings of their own where this app switched the sizes on
+  private static var acilan: [String] {
+    get { UserDefaults.standard.stringArray(forKey: "boyutAcilan") ?? [] }
+    set { UserDefaults.standard.set(newValue, forKey: "boyutAcilan") }
+  }
 
   // MARK: One folder
 
-  /// A folder with list settings of its own doesn't follow the general one. There the box is ticked in the view options, once.
-  func bak(_ p: FinderBag.Pencere, _ finder: FinderBag, yine: @escaping (Double) -> Void) {
+  /// Most folders follow the general setting. If a list shows no sizes a moment later, the folder has settings of its own.
+  /// - Returns: when to look again, in seconds
+  func bak(_ p: FinderBag.Pencere, _ finder: FinderBag, acik: Bool) -> Double? {
     let t = ProcessInfo.processInfo.systemUptime
-    guard p.gorunum.bicim == "liste", !p.boyutlar else { return }
-    if giris.yol != p.yol { giris = (p.yol, t) }
-    // Not while the person is still on the way or holds something.
-    guard t - giris.zaman > 0.3, NSEvent.pressedMouseButtons == 0, !mesgul, !Boyut.suruyor else { return yine(0.35) }
-    guard denenen[p.yol, default: 0] < 2, finder.klasorVar(p.id) else { return }
-    denenen[p.yol, default: 0] += 1
-    mesgul = true
-    DispatchQueue.global(qos: .userInitiated).async {
-      let basti = Boyut.isaretle(birak: false)
-      DispatchQueue.main.async {
-        let tamam = finder.onPencere().map { $0.id != p.id || $0.yol != p.yol || $0.boyutlar } ?? true
-        iz("boyut \(p.yol): \(basti) \(tamam)")
-        self.mesgul = false
-        // It was another box. Undo it and leave this folder alone.
-        if !basti { yine(1.2) } else if !tamam { self.denenen[p.yol] = 9; gunluk("boyut: kutu bulunamadı"); DispatchQueue.global().async { _ = Boyut.isaretle(birak: true) } }
-      }
+    if giris.id != p.id || giris.yol != p.yol { giris = (p.id, p.yol, t) }
+    guard p.gorunum.bicim == "liste", !Boyut.suruyor else { return nil }
+    if !acik {
+      // Switched off again: put back what this app has changed.
+      if Boyut.acilan.contains(p.yol) { Boyut.acilan.removeAll { $0 == p.yol }; _ = finder.boyutlar(p.id, false) }
+      return nil
     }
+    guard !tamam.contains(p.yol) else { return nil }
+    if t - giris.zaman < 1 { return 1.1 - (t - giris.zaman) }
+    if NSEvent.pressedMouseButtons != 0 { return 1 }
+    if Boyut.gorunuyor() == false {
+      let r = finder.boyutlar(p.id, true)
+      iz("boyut \(p.yol): \(r ?? -1)")
+      if let r = r, r > 0 { Boyut.acilan.append(p.yol) }
+    }
+    tamam.insert(p.yol)
+    return nil
   }
 
   private static func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; AXUIElementCopyAttributeValue(e, k as CFString, &v); return v }
+  private static func ara(_ e: AXUIElement, _ id: String, _ d: Int = 0) -> AXUIElement? {
+    if al(e, kAXIdentifierAttribute) as? String == id { return e }
+    guard d < 5 else { return nil }
+    for c in al(e, kAXChildrenAttribute) as? [AXUIElement] ?? [] { if let x = ara(c, id, d + 1) { return x } }
+    return nil
+  }
 
-  /// Opens the view options, presses the box and closes them again. Takes about a quarter of a second.
-  /// The box is found by its place, second from the end, because its name depends on the language.
-  /// - Returns: whether a box was there to press
-  private static func isaretle(birak: Bool) -> Bool {
-    guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return false }
+  /// Do the folders in the front list have a size? Nothing if there are no folders or it can't be seen.
+  /// Asking Finder by script would spoil its view options (⌘J), so this only looks at what is on the screen.
+  private static func gorunuyor() -> Bool? {
+    guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return nil }
     let f = AXUIElementCreateApplication(pid)
-    let panel = { (al(f, "AXWindows") as? [AXUIElement] ?? []).first { al($0, "AXSubrole") as? String == "AXSystemFloatingWindow" } }
-    let tus = { for basili in [true, false] { let e = CGEvent(keyboardEventSource: nil, virtualKey: 38, keyDown: basili); e?.flags = .maskCommand; e?.postToPid(pid) } }
-    func hepsi(_ e: AXUIElement, _ d: Int = 0) -> [AXUIElement] { d > 6 ? [] : [e] + (al(e, "AXChildren") as? [AXUIElement] ?? []).flatMap { hepsi($0, d + 1) } }
-    let acikti = panel() != nil
-    var basti = false, ilk: Int?, sayi = 0
-    if !acikti { tus() }
-    for i in 0..<35 {
-      if let p = panel() {
-        if ilk == nil { ilk = i }
-        let k = hepsi(p).filter { al($0, "AXRole") as? String == "AXCheckBox" }
-        sayi = k.count
-        // The list has many boxes, one per column. The other views have few.
-        if k.count > 8 {
-          let x = k[k.count - 2], dolu = (al(x, "AXValue") as? Int ?? 0) != 0
-          if dolu == birak { AXUIElementPerformAction(x, kAXPressAction as CFString) }
-          basti = true
-          usleep(60_000)
-          break
-        }
-      }
-      usleep(20_000)
+    AXUIElementSetMessagingTimeout(f, 0.5)
+    guard let w = al(f, kAXFocusedWindowAttribute) ?? al(f, kAXMainWindowAttribute), let l = ara(w as! AXUIElement, "ListView") else { return nil }
+    let satirlar = (al(l, kAXVisibleRowsAttribute) ?? al(l, kAXRowsAttribute)) as? [AXUIElement] ?? []
+    var bos = false
+    for r in satirlar.prefix(40) {
+      let yazilar = (al(r, kAXChildrenAttribute) as? [AXUIElement] ?? []).flatMap { al($0, kAXChildrenAttribute) as? [AXUIElement] ?? [] }
+      // Only folders can be unfolded.
+      guard yazilar.contains(where: { al($0, kAXRoleAttribute) as? String == "AXDisclosureTriangle" }) else { continue }
+      let d = yazilar.compactMap { al($0, kAXValueAttribute) as? String }
+      if d.contains(where: { $0.range(of: #"^\S+ ([KMGT]?B|bytes?|Bytes?|bayt|Bayt)$"#, options: .regularExpression) != nil }) { return true }
+      if d.contains("--") { bos = true }
     }
-    if !acikti, panel() != nil { tus() }
-    iz("boyut paneli: önceden açık \(acikti), göründü \(ilk ?? -1), kutu \(sayi), bastı \(basti)")
-    return basti
+    return bos ? false : nil
   }
 
   // MARK: All folders

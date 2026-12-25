@@ -92,7 +92,7 @@ import Foundation
 
   static func main() {
     pencereler()
-    let l = Gorunum(bicim: "liste", simge: 64, listeSimge: "kucuk", yazi: 12), s = Gorunum(bicim: "simge", simge: 64, listeSimge: "kucuk", yazi: 12), s96 = Gorunum(bicim: "simge", simge: 96, listeSimge: "kucuk", yazi: 12)
+    let l = Gorunum(bicim: "liste", simge: 64), s = Gorunum(bicim: "simge", simge: 64), s96 = Gorunum(bicim: "simge", simge: 96)
     let t = Takip()
     esit("yeni klasör olduğu gibi kalır", t.bak(pencere: 1, yol: "/A/", simdi: s, zaman: 0, kayit: nil), .yok)
     esit("sonradan değişen kaydedilir", t.bak(pencere: 1, yol: "/A/", simdi: l, zaman: 5, kayit: nil), .kaydet(l))
