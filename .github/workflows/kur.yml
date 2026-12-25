@@ -3,7 +3,7 @@ name: Finder Usta
 on:
   push:
     branches: [main]
-    paths: ['Kaynak/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/kur.yml']
+    paths: ['Kaynak/**', 'Ek/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/kur.yml']
   workflow_dispatch:
 permissions:
   contents: write

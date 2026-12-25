@@ -7,8 +7,10 @@ final class Izci {
   private let takip = Takip()
   let defter: Defter
   private var dinleyiciler = [Any](), uyarilar = [NSObjectProtocol]()
-  private var gozlem: AXObserver?, bekleyen = [DispatchWorkItem](), sonraki: DispatchWorkItem?, sonTus = 0.0, son = 0.0
+  private var bekleyen = [DispatchWorkItem](), sonraki: DispatchWorkItem?, sonTus = 0.0, son = 0.0
   private var sonKlasor = SonKlasor(), boyut = Boyut()
+  /// Finder says when a window opens, comes to the front or shows another folder.
+  private lazy var gozu = FinderGozu([kAXWindowCreatedNotification, kAXFocusedWindowChangedNotification, kAXMainWindowChangedNotification, kAXTitleChangedNotification]) { [weak self] _ in self?.sirala([0, 0.25, 0.68]) }
   /// What is switched on: gorunum, son, boyut
   private(set) var isler = Set<String>()
   var calisiyor: Bool { !isler.isEmpty }
@@ -54,9 +56,7 @@ final class Izci {
       if (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi { self?.sirala([0, 0.3]) }
     })
     uyarilar.append(m.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
-      guard let self = self, (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi else { return }
-      self.takip.unut()
-      self.gozle()
+      if (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi { self?.takip.unut() }
     })
     uyarilar.append(m.addObserver(forName: NSWorkspace.didUnmountNotification, object: nil, queue: .main) { [weak self] n in
       guard let self = self, self.isler.contains("son"), let u = n.userInfo?[NSWorkspace.volumeURLUserInfoKey] as? URL, let y = self.sonKlasor.yol, (y + "/").hasPrefix(u.path + "/") else { return }
@@ -64,7 +64,7 @@ final class Izci {
       self.sonKlasor = SonKlasor()
       YeniPencereHedefi.geriAl()
     })
-    gozle()
+    gozu.basla()
     sirala([0])
   }
 
@@ -74,34 +74,7 @@ final class Izci {
     (dinleyiciler, uyarilar) = ([], [])
     bekleyen.forEach { $0.cancel() }
     bekleyen = []
-    birak()
-  }
-
-  private func birak() {
-    if let g = gozlem { CFRunLoopRemoveSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(g), .defaultMode) }
-    gozlem = nil
-  }
-
-  /// Finder says when a window opens, comes to the front or shows another folder.
-  private func gozle(_ deneme: Int = 0) {
-    birak()
-    guard calisiyor, Izin.erisim, let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return }
-    var g: AXObserver?
-    let geri: AXObserverCallback = { _, _, _, ben in
-      guard let ben = ben else { return }
-      Unmanaged<Izci>.fromOpaque(ben).takeUnretainedValue().sirala([0, 0.25, 0.68])
-    }
-    let uyg = AXUIElementCreateApplication(pid), ben = Unmanaged.passUnretained(self).toOpaque()
-    var tamam = AXObserverCreate(pid, geri, &g) == .success
-    if tamam, let gozlem = g {
-      for ad in [kAXWindowCreatedNotification, kAXFocusedWindowChangedNotification, kAXMainWindowChangedNotification, kAXTitleChangedNotification] {
-        if AXObserverAddNotification(gozlem, uyg, ad as CFString, ben) != .success { tamam = false }
-      }
-      CFRunLoopAddSource(CFRunLoopGetMain(), AXObserverGetRunLoopSource(gozlem), .defaultMode)
-      self.gozlem = gozlem
-    }
-    // Right after its start Finder doesn't answer yet.
-    if !tamam, deneme < 10 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.gozle(deneme + 1) } }
+    gozu.dur()
   }
 
   /// Looks at these times from now. New ones replace the ones still waiting.

@@ -39,13 +39,13 @@ for k in 1 2 3 4 5 _de _tr; do mkdir -p "$KENDI/k$k/dolu"; dd if=/dev/urandom of
 for k in /k1 /k2 /k3 /k4 /k5 /k_de /k_tr ""; do fi_ "set target of front Finder window to (POSIX file \"$KENDI$k\" as alias)" >/dev/null; sleep .8; fi_ 'set text size of list view options of front Finder window to 12' >/dev/null; sleep .5; done; sleep 3; fi_ 'close every window'; F1=$(pgrep -x Finder)
 echo "== İlk açılış, izinler yokken"
 open "$U"; sleep 9; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
-tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; sudo pkill tccd; sleep 1
+tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
 pkill -x "$E"; sleep 1; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 10; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
-[[ $AD == *"[masa]"* ]] || taze "ilk açılış"
-if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* && $AD != *"[ara]"* ]]; then
+[[ $AD == *"[masa]"* || $AD == *"[uc]"* ]] || taze "ilk açılış"
+if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* && $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
 gir Resimler; tus 2; esit "Resimler liste yapıldı" "$(bicim)" "list view"; cik
@@ -79,7 +79,7 @@ git_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)"
 kapat() { se 'keystroke "w" using {command down, option down}'; sleep 2.2; }
 gorunum() { fi_ "set current view of front Finder window to $1" >/dev/null; sleep 1; }
 taze "yeniden başlayınca"
-if [[ $AD != *"[ara]"* ]]; then
+if [[ $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
 echo "== Pencereyi Finder kendisi hatırlar"
 fi_ activate; fi_ 'close every window'; sleep 1; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.5; fi_ 'set bounds of front Finder window to {140, 120, 760, 540}' >/dev/null; sleep 1; fi_ 'close every window'; sleep 1.5
 fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.5; esit "klasör bırakıldığı yerde ve boyda açılır" "$(alan)" "140, 120, 760, 540"; fi_ 'close every window'; sleep 1.5; se 'keystroke "n" using command down'; sleep 1.5; esit "yeni pencere de" "$(yer) $(alan)" "Yazilar 140, 120, 760, 540"; fi_ 'close every window'
@@ -96,6 +96,7 @@ pkill -x "$E"; sleep 1; defaults write $ID son -bool true; open "$U"; sleep 3; s
 
 fi
 [[ $AD == *"[gor]"* ]] && { grep boyut ~/Library/Logs/"$E.log" | cut -c1-300; exit; }
+if [[ $AD != *"[uc]"* ]]; then
 echo "== Klasör boyutu"
 fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 4; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
 finder_ac "$KENDI"; tus 2; sleep 4; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 7; resim 18-boyut-kendi
@@ -113,8 +114,9 @@ xcrun swiftc /tmp/p.swift -o /tmp/p
 se 'keystroke "j" using command down'; sleep 1.5; esit "⌘J listede doğru sayfayı gösterir" "$(/tmp/p)" 17; resim 18-panel; se 'keystroke "j" using command down'; sleep .8; gir k3; se 'keystroke "j" using command down'; sleep 1.5; esit "bir klasör içeride de" "$(/tmp/p)" 17; se 'keystroke "j" using command down'; sleep .8
 for d in de tr; do defaults write com.apple.finder AppleLanguages -array $d; killall Finder; sleep 8; fi_ activate; finder_ac "$KENDI/k_$d"; tus 2; sleep 3; esit "Finder dili $d" "$(boylar k_$d)" 1; resim 19-dil-$d; done
 defaults delete com.apple.finder AppleLanguages; killall Finder; sleep 8; fi_ activate
+fi
 
-if [[ $AD != *"[ara]"* ]]; then
+if [[ $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
 echo "== Çift tıkla, üst klasöre çık"
 ust() { finder_ac "$T/Resimler"; gorunum "$1"; }
 ust "icon view"; fare 850 520 1; esit "tek tık: kalır" "$(yer)" Resimler; fare 850 520 2; esit "simge görünümünde boş yere çift tık" "$(yer)" Deneme; resim 20-ust; fare 850 520 2; esit "bir daha: bir üst daha" "$(yer)" "$(basename "$HOME")"
@@ -126,6 +128,7 @@ git_ "$T"; gorunum "icon view"; P=$(osascript -e 'tell application "Finder" to g
 W=$(kac); fare 512 650 2; esit "masaüstünde hiçbir şey" "$(yer) $(kac)" "$(yer) $W"
 
 fi
+if [[ $AD != *"[uc]"* ]]; then
 echo "== Kes ve taşı"
 mkdir -p "$T"/{x1/kl,x2}; echo bir > "$T/x1/bir.txt"; echo iki > "$T/x1/iki.txt"; echo uc > "$T/x1/uc.txt"; echo ic > "$T/x1/kl/ic.txt"
 sec() { git_ "$(dirname "$1")"; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .5; }
@@ -142,7 +145,70 @@ sec "$T/x1/auc.txt"; tus x; fi_ 'set selection to {}' >/dev/null; sleep .4; tus 
 sec "$T/x1/auc.txt"; tus x; [ -f "$T/x1/auc.txt" ] && iyi "yapıştırana kadar dosya yerinde" || kotu "kesince kayboldu"; fi_ 'close every window'; se 'key code 53'
 fi_ "select (POSIX file \"$T/x1/iki.txt\" as alias)" >/dev/null; sleep 1; tus x; fi_ 'close every window'; sleep .5; fare 512 400 1; tus v; sleep 1; esit "masaüstüne taşınır" "$(ls "$T/x1" | tr '\n' ' ')$(ls "$HOME/Desktop" | tr '\n' ' ')" "auc.txt iki.txt "; rm -f "$HOME/Desktop/iki.txt"; sleep 1
 fi
-[[ $AD == *"[yeni]"* || $AD == *"[ara]"* ]] && { echo "== Uygulamanın günlüğü"; cut -c12-400 ~/Library/Logs/"$E.log" | tail -80; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
+if [[ $AD != *"[ara]"* ]]; then
+sed 's/\.leftMouseDown/.rightMouseDown/; s/\.leftMouseUp/.rightMouseUp/; s/mouseButton: .left/mouseButton: .right/' /tmp/fare.swift > /tmp/sag.swift; xcrun swiftc /tmp/sag.swift -o /tmp/sag
+sagtik() { /tmp/sag "$1" "$2" 1; sleep 1.5; }
+menuden() { se 'keystroke "Yeni TXT"'; sleep .4; se 'key code 36'; sleep "${1:-1.6}"; }
+echo "== Sağ tıkla yeni TXT"
+pluginkit -m -i $ID.menu; [[ "$(pluginkit -m -i $ID.menu)" == +* ]] && iyi "menü eki açık" || kotu "menü eki kapalı"
+mkdir -p "$T/t"; fi_ activate; finder_ac "$T/t"; tus 1; sagtik 700 450; resim 23-sagtik; menuden; ls -la "$T/t" | tail -1; esit "boş dosya oluştu" "$(ls "$T/t") $(stat -f %z "$T/t/Yeni metin.txt")" "Yeni metin.txt 0"; resim 24-yeni-txt
+se 'keystroke "liste"'; se 'key code 36'; sleep 1; esit "adı hemen yazılabiliyor" "$(ls "$T/t")" liste.txt
+for i in 1 2; do sagtik 700 450; menuden; se 'key code 53'; sleep .5; done; esit "ikincisi numaralı" "$(ls "$T/t" | tr '\n' ' ')" "Yeni metin 2.txt Yeni metin.txt liste.txt "
+tus 2; sagtik 400 180; menuden; se 'key code 53'; esit "dosyanın üstünde de" "$(ls "$T/t" | wc -l | tr -d ' ')" 4
+fi_ 'close every window'; sleep 1; sagtik 400 600; menuden 3; se 'keystroke "masada"'; se 'key code 36'; sleep 1.5; esit "masaüstünde" "$(ls "$HOME/Desktop")" masada.txt; tail -3 ~/Library/Logs/"$E.log" | cut -c1-200; resim 25-masada; rm -f "$HOME/Desktop"/*.txt
+
+echo "== Aynı isimli klasörleri birleştir"
+hazir() { rm -rf "$T/b1" "$T/b2"; mkdir -p "$T"/{b1/Ayni/alt,b2/Ayni/alt,b2/hedef/Ayni}; echo 1 > "$T/b1/Ayni/bir.txt"; echo 2 > "$T/b2/Ayni/iki.txt"; echo a > "$T/b1/Ayni/alt/a.txt"; echo b > "$T/b2/Ayni/alt/b.txt"; }
+ayni() { echo gelen > "$T/b1/Ayni/$1"; echo duran > "$T/b2/Ayni/$1"; }
+ic() { (cd "$1" 2>/dev/null && find . -type f ! -name '.*' | sort | while read -r f; do echo -n "${f#./}=$(cat "$f") "; done); }
+iki() { fi_ activate; fi_ 'close every window' >/dev/null; sleep .4; for x in b1 b2; do fi_ "open (POSIX file \"$T/$x\" as alias)" >/dev/null; sleep 1; [ $x = b1 ] && b="{20, 40, 510, 420}" || b="{514, 40, 1010, 420}"; fi_ "set bounds of front Finder window to $b" >/dev/null; fi_ 'set sidebar width of front Finder window to 0' >/dev/null; fi_ "set current view of front Finder window to icon view" >/dev/null; sleep .5; done; }
+nere() { osascript -e "tell application \"System Events\" to tell process \"Finder\"" -e "repeat with g in (every group of list 1 of list 1 of scroll area 1 of splitter group 1 of splitter group 1 of (first window whose name is \"$2\"))" -e "if value of attribute \"AXIdentifier\" of g is \"$1\" then return position of g" -e "end repeat" -e "end tell" 2>&1 | tr -d ','; }
+cat > /tmp/tasi.swift <<'P'
+import AppKit
+let a = CommandLine.arguments, p = CGPoint(x: Double(a[1])!, y: Double(a[2])!), q = CGPoint(x: Double(a[3])!, y: Double(a[4])!)
+func at(_ t: CGEventType, _ y: CGPoint) { let e = CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: y, mouseButton: .left)!; e.setIntegerValueField(.mouseEventClickState, value: 1); if a.count > 5 { e.flags = .maskAlternate }; e.post(tap: .cghidEventTap); usleep(40000) }
+at(.mouseMoved, p); at(.leftMouseDown, p); usleep(300000)
+for k in 1...20 { at(.leftMouseDragged, CGPoint(x: p.x + (q.x - p.x) * CGFloat(k) / 20, y: p.y + (q.y - p.y) * CGFloat(k) / 20)) }
+usleep(400000); at(.leftMouseUp, q)
+P
+xcrun swiftc /tmp/tasi.swift -o /tmp/tasi
+sur() { local X Y; read -r X Y < <(nere "$1" b1); /tmp/tasi $((X+45)) $((Y+40)) "${2:-800}" "${3:-380}" $4; sleep 2.5; }
+soru() { osascript -e 'tell application "System Events" to tell process "Finder" to get value of static text 1 of scroll area 1 of (first window whose value of attribute "AXIdentifier" is "Progress")' 2>/dev/null; }
+sorusuz() { [ -z "$(soru)" ] && iyi "$1: Finder'ın sorusu kalmadı" || { kotu "$1: soru duruyor: $(soru)"; resim "soru-$RANDOM"; fi_ 'activate'; osascript -e 'tell application "System Events" to tell process "Finder" to click button "Stop" of scroll area 1 of (first window whose value of attribute "AXIdentifier" is "Progress")' >/dev/null 2>&1; sleep 1; }; }
+bizim() { osascript -e "tell application \"System Events\" to tell process \"$E\" to get {name of every button, value of every static text} of window 1" 2>&1 | cut -c1-400; }
+bas() { osascript -e "tell application \"System Events\" to tell process \"$E\" to click button \"$1\" of window 1" >/dev/null 2>&1 || kotu "$1 düğmesi yok: $(bizim)"; sleep 1.5; }
+hepsine() { osascript -e "tell application \"System Events\" to tell process \"$E\" to click checkbox 1 of window 1" >/dev/null 2>&1; sleep .3; }
+BR="alt/a.txt=a alt/b.txt=b bir.txt=1 iki.txt=2 "
+hazir; iki; sur Ayni; sorusuz "taşı"; esit "içleri birleşti" "$(ic "$T/b2/Ayni")" "$BR"; [ -e "$T/b1/Ayni" ] && kotu "eski klasör duruyor" || iyi "eski klasör gitti"; resim 26-birlesti
+hazir; ayni ayni.txt; iki; sur Ayni; resim 27-soru; bizim; bas "İkisini de tut"; esit "ikisini de tut" "$(ic "$T/b2/Ayni")" "alt/a.txt=a alt/b.txt=b ayni 2.txt=gelen ayni.txt=duran bir.txt=1 iki.txt=2 "; sorusuz "ikisi"
+hazir; ayni ayni.txt; iki; sur Ayni; bas "Atla"; esit "atla" "$(ic "$T/b2/Ayni")| $(ic "$T/b1")" "alt/a.txt=a alt/b.txt=b ayni.txt=duran bir.txt=1 iki.txt=2 | Ayni/ayni.txt=gelen "
+hazir; ayni ayni.txt; ayni "başka.txt"; ayni alt/c.txt; iki; sur Ayni; hepsine; bas "Değiştir"; esit "değiştir, hepsine" "$(ic "$T/b2/Ayni")" "alt/a.txt=a alt/b.txt=b alt/c.txt=gelen ayni.txt=gelen başka.txt=gelen bir.txt=1 iki.txt=2 "; ls ~/.Trash | grep -c 'ayni\|başka\|c.txt'
+hazir; mkdir "$T"/b{1,2}/İkinci; echo i > "$T/b1/İkinci/i"; echo j > "$T/b2/İkinci/j"; echo tek > "$T/b1/tek.txt"; iki; fi_ 'set index of Finder window "b1" to 1' >/dev/null; sleep .5; tus a; sur Ayni; sleep 2; sorusuz "üç şey birden"; esit "iki klasör ve bir dosya" "$(ic "$T/b2") | $(ic "$T/b1")" "Ayni/alt/a.txt=a Ayni/alt/b.txt=b Ayni/bir.txt=1 Ayni/iki.txt=2 tek.txt=tek İkinci/i=i İkinci/j=j  | "
+hazir; iki; sur Ayni 800 380 alt; sorusuz "⌥ ile kopyala"; esit "kopyalayınca birleşti" "$(ic "$T/b2/Ayni")| $(ic "$T/b1/Ayni")" "$BR| alt/a.txt=a bir.txt=1 "
+hazir; ayni ayni.txt; touch -t 202001010101 "$T/b2/Ayni/ayni.txt"; iki; sur Ayni 800 380 alt; resim 28-kopya-soru; bas "Atla"; esit "kopyada atla: eskisi ezilmedi" "$(ic "$T/b2/Ayni")| $(ic "$T/b1/Ayni")" "alt/a.txt=a alt/b.txt=b ayni.txt=duran bir.txt=1 iki.txt=2 | alt/a.txt=a ayni.txt=gelen bir.txt=1 "; sorusuz "kopyada atla"
+hazir; ayni ayni.txt; iki; sur Ayni 800 380 alt; bas "İkisini de tut"; esit "kopyada ikisi" "$(ic "$T/b2/Ayni")| $(ic "$T/b1/Ayni")" "alt/a.txt=a alt/b.txt=b ayni 2.txt=gelen ayni.txt=duran bir.txt=1 iki.txt=2 | alt/a.txt=a ayni.txt=gelen bir.txt=1 "
+hazir; iki; read -r X Y < <(nere hedef b2); sur Ayni $((X+45)) $((Y+40)); sorusuz "klasör simgesine bırak"; esit "o klasörün içinde birleşti" "$(ic "$T/b2/hedef/Ayni")" "alt/a.txt=a bir.txt=1 "
+hazir; mkdir "$HOME/Desktop/Ayni"; echo m > "$HOME/Desktop/Ayni/m"; sleep 2; iki; sur Ayni 400 600; sorusuz "masaüstüne bırak"; esit "masaüstünde birleşti" "$(ic "$HOME/Desktop/Ayni")" "alt/a.txt=a bir.txt=1 m=m "; rm -rf "$HOME/Desktop/Ayni"
+secb() { fi_ "set target of front Finder window to (POSIX file \"$(dirname "$1")\" as alias)" >/dev/null; sleep 1; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .6; }
+hed() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.2; }
+hazir; finder_ac "$T/b1"; secb "$T/b1/Ayni"; tus x; hed "$T/b2"; tus v; sleep 1.5; sorusuz "⌘X ⌘V"; esit "kes yapıştır birleşti" "$(ic "$T/b2/Ayni")| $(ic "$T/b1")" "$BR| "
+hdiutil create -size 60m -fs HFS+ -volname "OBUR" /tmp/o.dmg >/dev/null; hdiutil attach /tmp/o.dmg >/dev/null; sleep 1; obur() { rm -rf /Volumes/OBUR/Ayni; mkdir -p /Volumes/OBUR/Ayni; echo o > /Volumes/OBUR/Ayni/o; echo duran > /Volumes/OBUR/Ayni/ayni.txt; }
+obur; hazir; secb "$T/b1/Ayni"; tus c; hed /Volumes/OBUR; tus v; sleep 2; sorusuz "başka diske kopyala"; esit "başka diskte birleşti" "$(ic /Volumes/OBUR/Ayni)| $(ic "$T/b1/Ayni")" "alt/a.txt=a ayni.txt=duran bir.txt=1 o=o | alt/a.txt=a bir.txt=1 "
+obur; hazir; echo gelen > "$T/b1/Ayni/ayni.txt"; secb "$T/b1/Ayni"; tus x; hed /Volumes/OBUR; tus v; sleep 1.5; bas "Atla"; sleep 2; esit "başka diske taşı, atlanan kaybolmaz" "$(ic /Volumes/OBUR/Ayni)| $(ic "$T/b1")" "alt/a.txt=a ayni.txt=duran bir.txt=1 o=o | Ayni/ayni.txt=gelen "; hdiutil detach /Volumes/OBUR >/dev/null
+hazir; for x in b1 b2; do mkdir -p "$T/$x/Dene.app/Contents/MacOS"; echo $x > "$T/$x/Dene.app/Contents/MacOS/Dene"; done; iki; sur Dene.app; [ -n "$(soru)" ] && iyi "uygulamalara karışmaz" || kotu "uygulama paketi: $(ic "$T/b2")"; osascript -e 'tell application "System Events" to tell process "Finder" to click button "Stop" of scroll area 1 of (first window whose value of attribute "AXIdentifier" is "Progress")' >/dev/null 2>&1; sleep 1
+rm -rf "$T"/b?/Dene.app; echo gelen > "$T/b1/ayni.txt"; echo duran > "$T/b2/ayni.txt"; iki; sur ayni.txt; [ -n "$(soru)" ] && iyi "tek dosyada Finder kendisi sorar" || kotu "tek dosyada soru yok"; osascript -e 'tell application "System Events" to tell process "Finder" to click button "Stop" of scroll area 1 of (first window whose value of attribute "AXIdentifier" is "Progress")' >/dev/null 2>&1; sleep 1
+defaults write com.apple.finder AppleLanguages -array de; killall Finder; sleep 8; hazir; iki; sur Ayni; sorusuz "Almanca Finder"; esit "Almanca Finder'da da" "$(ic "$T/b2/Ayni")" "$BR"; defaults delete com.apple.finder AppleLanguages; killall Finder; sleep 8
+
+echo "== USB'yi temiz tut"
+hdiutil create -size 200m -fs "MS-DOS" -volname "CUBUK" /tmp/f.dmg >/dev/null; pkill -x "$E"; sleep 1; hdiutil attach /tmp/f.dmg | tail -1; U1=/Volumes/CUBUK; mkdir -p $U1/film/ic; echo x > $U1/film/a.mp4; xattr -w com.apple.metadata:d 1 $U1/film/a.mp4; echo y > $U1/film/ic/b; xattr -w com.apple.metadata:d 1 $U1/film/ic/b; echo "bu bir not" > "$U1/._benim"; sleep 3; echo "önce: $(cd $U1; find . -name '._*' | tr '\n' ' ')"
+open "$U"; sleep 5; se 'keystroke "w" using command down'; kalan() { (cd $U1 && find . \( -name '._*' -o -name .DS_Store \) | sort | tr '\n' ' '); }; esit "açılışta eskiler silindi, not kaldı" "$(kalan)" "./._benim "
+dd if=/dev/urandom of="$T/buyuk.mkv" bs=1m count=120 2>/dev/null; xattr -w com.apple.metadata:d 1 "$T/buyuk.mkv"; echo k > "$T/kucuk.txt"; xattr -w com.apple.metadata:d 1 "$T/kucuk.txt"; fi_ activate; finder_ac $U1; tus 1; osascript -e "tell application \"Finder\" to duplicate {POSIX file \"$T/buyuk.mkv\" as alias, POSIX file \"$T/kucuk.txt\" as alias} to disk \"CUBUK\"" >/dev/null; ls -A $U1 | tr '\n' ' '; echo; sleep 5; ls -A $U1 | tr '\n' ' '; echo; esit "kopyalayınca iz kalmadı" "$(kalan)" "./._benim "; cmp "$T/buyuk.mkv" $U1/buyuk.mkv && iyi "büyük dosya sağlam" || kotu "büyük dosya bozuk"
+fi_ 'eject disk "CUBUK"'; sleep 3; [ -d $U1 ] && kotu "çıkmadı" || iyi "disk çıktı"; pkill -x "$E"; sleep 1; hdiutil attach /tmp/f.dmg >/dev/null; sleep 1; esit "çıkarınca da temiz" "$(kalan)" "./._benim "; ls -A $U1 | tr '\n' ' '; echo; open "$U"; sleep 4; se 'keystroke "w" using command down'
+hdiutil create -size 20m -fs HFS+ -volname "MACDISK" /tmp/m.dmg >/dev/null; hdiutil attach /tmp/m.dmg >/dev/null; printf '\0\0\0\1Bud1xxxx' > /Volumes/MACDISK/.DS_Store; sleep 4; [ -f /Volumes/MACDISK/.DS_Store ] && iyi "Mac biçimindeki diske dokunmaz" || kotu "Mac diskinden sildi"
+fi_ 'close every window'; hdiutil detach /Volumes/MACDISK >/dev/null; hdiutil detach $U1 >/dev/null; sleep 2; pkill -x "$E"; sleep 1; defaults write $ID txt -bool false; open "$U"; sleep 4; [[ "$(pluginkit -m -i $ID.menu)" == +* ]] && kotu "ek kapanmadı" || iyi "kapatınca menüden gider"; pkill -x "$E"; sleep 1; defaults write $ID txt -bool true; open "$U"; sleep 4; se 'keystroke "w" using command down'
+fi
+fi
+[[ $AD == *"[yeni]"* || $AD == *"[ara]"* || $AD == *"[uc]"* ]] && { echo "== Uygulamanın günlüğü"; cut -c12-400 ~/Library/Logs/"$E.log" | tail -80; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
 cat > /tmp/yer.sh <<'P'
 #!/bin/bash
 # The desktop as a table: column from the right, row from the top

@@ -37,25 +37,24 @@ final class Boyut {
     return nil
   }
 
-  private static func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; AXUIElementCopyAttributeValue(e, k as CFString, &v); return v }
   private static func ara(_ e: AXUIElement, _ id: String, _ d: Int = 0) -> AXUIElement? {
-    if al(e, kAXIdentifierAttribute) as? String == id { return e }
+    if Ekranda.yazi(e, kAXIdentifierAttribute) == id { return e }
     guard d < 5 else { return nil }
-    for c in al(e, kAXChildrenAttribute) as? [AXUIElement] ?? [] { if let x = ara(c, id, d + 1) { return x } }
+    for c in Ekranda.cocuklar(e) { if let x = ara(c, id, d + 1) { return x } }
     return nil
   }
 
   /// Do the folders in the front list have a size? Nothing if there are no folders or it can't be seen.
   /// Asking Finder by script would spoil its view options (⌘J), so this only looks at what is on the screen.
   private static func gorunuyor() -> Bool? {
-    guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return nil }
-    let f = AXUIElementCreateApplication(pid)
+    guard let pid = FinderGozu.pid else { return nil }
+    let f = AXUIElementCreateApplication(pid), al = Ekranda.al
     AXUIElementSetMessagingTimeout(f, 0.5)
     guard let w = al(f, kAXFocusedWindowAttribute) ?? al(f, kAXMainWindowAttribute), let l = ara(w as! AXUIElement, "ListView") else { return nil }
     let satirlar = (al(l, kAXVisibleRowsAttribute) ?? al(l, kAXRowsAttribute)) as? [AXUIElement] ?? []
     var bos = false
     for r in satirlar.prefix(40) {
-      let yazilar = (al(r, kAXChildrenAttribute) as? [AXUIElement] ?? []).flatMap { al($0, kAXChildrenAttribute) as? [AXUIElement] ?? [] }
+      let yazilar = Ekranda.cocuklar(r).flatMap { Ekranda.cocuklar($0) }
       // Only folders can be unfolded.
       guard yazilar.contains(where: { al($0, kAXRoleAttribute) as? String == "AXDisclosureTriangle" }) else { continue }
       let d = yazilar.compactMap { al($0, kAXValueAttribute) as? String }

@@ -16,11 +16,11 @@ struct Ozellik: Identifiable {
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
       .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır.", hazir: true),
-      .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Sağ tık menüsünden boş bir metin dosyası oluşturur."),
+      .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Sağ tık menüsünden boş bir metin dosyası oluşturur.", hazir: true),
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
-      .init(id: "birlestir", ad: "Klasörleri birleştir", aciklama: "Aynı isimli klasörlerin içi birleşir. Aynı isimli dosya çıkarsa sana sorar.")]),
+      .init(id: "birlestir", ad: "Klasörleri birleştir", aciklama: "Aynı isimli klasörlerin içi birleşir. Aynı isimli dosya çıkarsa sana sorar.", hazir: true)]),
     ("USB", [
-      .init(id: "usb", ad: "USB’yi temiz tut", aciklama: "USB’ye gizli Mac dosyası bırakmaz, oluşanları hemen siler.")])
+      .init(id: "usb", ad: "USB’yi temiz tut", aciklama: "USB belleklerdeki gizli .DS_Store ve ._ dosyalarını hemen siler. Mac biçimindeki disklere dokunmaz.", hazir: true)])
   ]
 }
 
@@ -36,11 +36,11 @@ final class Durum: ObservableObject {
   @Published private(set) var ekran = Durum.ekranBoyu
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   let izci: Izci
-  private let masaustu = Masaustu(), kes = Kes(), ust = Ust()
+  private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
   private var saat: Timer?
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -61,11 +61,16 @@ final class Durum: ObservableObject {
     izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "son", "boyut"]) : [])
     // Not with the main switch: Finder has to start anew for this one.
     if etkin && finder { Boyut.genel(acik.contains("boyut"), finder: izci.finder) }
+    let cevir = { (olsun: Bool, acikMi: Bool, ac: () -> Void, kapat: () -> Void) in if olsun != acikMi { if olsun { ac() } else { kapat() } } }
     let tus = etkin && erisim
-    if (tus && acik.contains("kes")) != kes.calisiyor { if kes.calisiyor { kes.dur() } else { kes.basla() } }
-    if (tus && acik.contains("ust")) != ust.calisiyor { if ust.calisiyor { ust.dur() } else { ust.basla() } }
+    cevir(tus && acik.contains("kes"), kes.calisiyor, kes.basla, kes.dur)
+    cevir(tus && acik.contains("ust"), ust.calisiyor, ust.basla, ust.dur)
+    cevir(tus && finder && acik.contains("birlestir"), birlestir.calisiyor, birlestir.basla, birlestir.dur)
+    cevir(etkin && finder && acik.contains("txt"), txt.calisiyor, txt.basla, txt.dur)
+    cevir(etkin && acik.contains("usb"), usb.calisiyor, usb.basla, usb.dur)
+    txt.yilan = etkin && acik.contains("yilan")
     let yilan = etkin && finder && acik.contains("yilan")
-    if yilan != masaustu.calisiyor { if yilan { masaustu.basla() } else { masaustu.dur() } }
+    cevir(yilan, masaustu.calisiyor, masaustu.basla, masaustu.dur)
   }
 
   /// Starts with the Mac, as long as the main switch is on.

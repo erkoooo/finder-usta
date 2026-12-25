@@ -17,6 +17,46 @@ import Foundation
     acik = [1]; esit("alttakinde gezinince hemen", bak(1, "/z/q", 8.3), "/z/q")
   }
 
+  static func birlesme() throws {
+    let m = FileManager.default, t = m.temporaryDirectory.appendingPathComponent("birlesme-\(UUID().uuidString)")
+    func yaz(_ y: String, _ s: String) throws { let u = t.appendingPathComponent(y); try m.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try s.write(to: u, atomically: false, encoding: .utf8) }
+    func hepsi(_ y: String) -> [String] { (m.subpaths(atPath: t.appendingPathComponent(y).path) ?? []).filter { var d: ObjCBool = false; return m.fileExists(atPath: t.appendingPathComponent(y + "/" + $0).path, isDirectory: &d) && !d.boolValue }.sorted().map { "\($0)=\((try? String(contentsOf: t.appendingPathComponent(y + "/" + $0), encoding: .utf8)) ?? "")" } }
+    func kur() throws -> Birlesme {
+      try? m.removeItem(at: t)
+      for (y, s) in ["a/F/bir": "1", "a/F/alt/iki": "2", "a/F/alt/ayni.txt": "gelen", "a/F/Resim.JPG": "gelen", "a/F/.gizli": "g", "a/F/.DS_Store": "x", "a/F/P.app/x": "gelen", "a/F/derin/daha/z": "z", "b/F/uc": "3", "b/F/alt/dort": "4", "b/F/alt/ayni.txt": "duran", "b/F/resim.jpg": "duran", "b/F/.DS_Store": "y", "b/F/P.app/x": "duran"] { try yaz(y, s) }
+      return try Birlesme(kaynak: t.appendingPathComponent("a/F"), hedef: t.appendingPathComponent("b/F"))
+    }
+    let sabit = [".DS_Store=y", ".gizli=g"], son = ["bir=1", "derin/daha/z=z"]
+    var b = try kur()
+    esit("birleştir: çakışanlar", b.cakisan.map { $0.gelen.lastPathComponent }.sorted(), ["P.app", "Resim.JPG", "ayni.txt"])
+    esit("birleştir: atla", b.tasi(b.cakisan.map { _ in .atla }), [])
+    esit("birleştir: hedefte hepsi", hepsi("b/F").sorted(), (sabit + ["P.app/x=duran", "alt/ayni.txt=duran", "alt/dort=4", "alt/iki=2", "resim.jpg=duran", "uc=3"] + son).sorted())
+    esit("birleştir: atlanan eski yerinde", hepsi("a").sorted(), [".DS_Store=x", "P.app/x=gelen", "Resim.JPG=gelen", "alt/ayni.txt=gelen"].map { "F/" + $0 }.sorted())
+    b = try kur()
+    esit("birleştir: ikisini de tut", b.tasi(b.cakisan.map { _ in .ikisi }), [])
+    esit("birleştir: numaralı adlar", hepsi("b/F").sorted(), (sabit + ["P 2.app/x=gelen", "P.app/x=duran", "Resim 2.JPG=gelen", "alt/ayni 2.txt=gelen", "alt/ayni.txt=duran", "alt/dort=4", "alt/iki=2", "resim.jpg=duran", "uc=3"] + son).sorted())
+    esit("birleştir: boşalan klasör gitti", m.fileExists(atPath: t.appendingPathComponent("a/F").path), false)
+    b = try kur()
+    esit("birleştir: değiştir", b.tasi(b.cakisan.map { _ in .degistir }), [])
+    esit("birleştir: yenileri yerinde", hepsi("b/F").sorted(), (sabit + ["P.app/x=gelen", "Resim.JPG=gelen", "alt/ayni.txt=gelen", "alt/dort=4", "alt/iki=2", "uc=3"] + son).sorted())
+    let kopya = { (n: [URL], y: URL) throws in for u in n { try m.copyItem(at: u, to: y.appendingPathComponent(u.lastPathComponent)) } }
+    b = try kur()
+    let once = hepsi("a")
+    esit("birleştir: kopyala, ikisini de tut", b.kopyala(b.cakisan.map { _ in .ikisi }, tasima: false, finder: kopya), [])
+    esit("birleştir: yeni kopyalar numaralı", hepsi("b/F").filter { $0.contains("ayni") || $0.lowercased().contains("resim") }, ["Resim 2.JPG=gelen", "alt/ayni 2.txt=gelen", "alt/ayni.txt=duran", "resim.jpg=duran"])
+    esit("birleştir: kopyalayınca kaynak aynen durur", hepsi("a"), once)
+    b = try kur()
+    esit("birleştir: başka diske taşı", b.kopyala(b.cakisan.map { $0.gelen.lastPathComponent == "ayni.txt" ? .atla : .degistir }, tasima: true, finder: kopya), [])
+    esit("birleştir: sadece atlanan kaldı", hepsi("a"), [".DS_Store=x", "alt/ayni.txt=gelen"].map { "F/" + $0 })
+    b = try kur()
+    struct Durdu: Error {}
+    esit("birleştir: Finder durdurulursa hata gelir", b.kopyala(b.cakisan.map { $0.gelen.lastPathComponent == "ayni.txt" ? .ikisi : .degistir }, tasima: true, finder: { _, _ in throw Durdu() }).count, 1)
+    esit("birleştir: ve her şey eskisi gibi", hepsi("b/F"), [".DS_Store=y", "P.app/x=duran", "alt/ayni.txt=duran", "alt/dort=4", "resim.jpg=duran", "uc=3"])
+    esit("birleştir: kaynak da", hepsi("a"), once)
+    do { try Birlesme.adDegistir(t.appendingPathComponent("a/F/bir"), t.appendingPathComponent("b/F/uc")); esit("üstüne yazmaz", true, false) } catch { esit("üstüne yazmaz", hepsi("b/F").contains("uc=3"), true) }
+    try? m.removeItem(at: t)
+  }
+
   /// Four rows and three columns, 100 apart
   static func yilan() {
     func s(_ ad: String, _ c: Int, _ r: Int, disk: Bool = false) -> Simge { Simge(ad: ad, disk: disk, x: 934 - Double(c) * 124, y: 71 + Double(r) * 112) }
@@ -86,6 +126,7 @@ import Foundation
 
   static func main() {
     pencereler()
+    do { try birlesme() } catch { esit("birleştir: \(error)", true, false) }
     let l = Gorunum(bicim: "liste", simge: 64), s = Gorunum(bicim: "simge", simge: 64), s96 = Gorunum(bicim: "simge", simge: 96)
     let t = Takip()
     esit("yeni klasör olduğu gibi kalır", t.bak(pencere: 1, yol: "/A/", simdi: s, zaman: 0, kayit: nil), .yok)

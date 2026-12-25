@@ -1,9 +1,5 @@
 import AppKit
 
-private func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; AXUIElementCopyAttributeValue(e, k as CFString, &v); return v }
-private func yazi(_ e: AXUIElement, _ k: String) -> String { al(e, k) as? String ?? "" }
-private var finderPid: pid_t? { NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier }
-
 /// ⌘X cuts files, ⌘V moves them. Finder can do both itself, only with other keys: ⌘C and ⌥⌘V. This passes other keys on, and only while Finder is in front.
 final class Kes {
   private var musluk: CFMachPort?, dongu: CFRunLoop?, uyarilar = [NSObjectProtocol]()
@@ -48,11 +44,11 @@ final class Kes {
   private var yaziyor: Bool {
     let s = AXUIElementCreateSystemWide()
     AXUIElementSetMessagingTimeout(s, 0.3)
-    guard let v = al(s, kAXFocusedUIElementAttribute) else { return false }
+    guard let v = Ekranda.al(s, kAXFocusedUIElementAttribute) else { return false }
     let e = v as! AXUIElement
     var pid: pid_t = 0
     AXUIElementGetPid(e, &pid)
-    return pid != finderPid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(yazi(e, kAXRoleAttribute))
+    return pid != FinderGozu.pid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(Ekranda.yazi(e, kAXRoleAttribute))
   }
 
   /// - Returns: the key that goes to Finder instead, or nothing if this one stays as it is
@@ -119,7 +115,7 @@ final class Ust {
     } else if let y = ikinci {
       ikinci = nil
       // Not when a frame was drawn around files
-      guard hypot(yer.x - y.x, yer.y - y.y) < 4, let pid = finderPid else { return }
+      guard hypot(yer.x - y.x, yer.y - y.y) < 4, let pid = FinderGozu.pid else { return }
       iz("üst klasör")
       for basili in [true, false] { let t = CGEvent(keyboardEventSource: nil, virtualKey: 126, keyDown: basili); t?.flags = [.maskCommand, .maskSecondaryFn, .maskNumericPad]; t?.postToPid(pid) }
     }
@@ -127,13 +123,8 @@ final class Ust {
 
   /// Is this an empty place among the files of a Finder window? Not on the desktop, not in the sidebar, not in the head of a list.
   static func bos(_ yer: CGPoint) -> Bool {
-    let s = AXUIElementCreateSystemWide()
-    AXUIElementSetMessagingTimeout(s, 0.3)
-    var bulunan: AXUIElement?, pid: pid_t = 0
-    guard AXUIElementCopyElementAtPosition(s, Float(yer.x), Float(yer.y), &bulunan) == .success, let e = bulunan, AXUIElementGetPid(e, &pid) == .success, pid == finderPid else { return false }
-    // The element and what it lies in, from the inside out
-    var yol = [e]
-    while yol.count < 9, let u = al(yol.last!, kAXParentAttribute) { yol.append(u as! AXUIElement) }
+    let yol = Ekranda.noktada(yer), yazi = Ekranda.yazi
+    guard let e = yol.first else { return false }
     guard yol.contains(where: { yazi($0, kAXRoleAttribute) == kAXWindowRole && yazi($0, kAXIdentifierAttribute) == "FinderWindow" }) else { return false }
     let rol = yazi(e, kAXRoleAttribute), no = yazi(e, kAXIdentifierAttribute)
     if ["IconView", "GalleryView", "ListView", "ColumnView"].contains(no) { return true }
@@ -143,6 +134,6 @@ final class Ust {
     // A column
     if rol == kAXListRole, yol.dropFirst().prefix(4).contains(where: { yazi($0, kAXIdentifierAttribute) == "ColumnView" }) { return true }
     // The part of the window an icon view doesn't fill
-    return rol == kAXScrollAreaRole && (al(e, kAXChildrenAttribute) as? [AXUIElement] ?? []).contains { yazi($0, kAXIdentifierAttribute) == "IconView" }
+    return rol == kAXScrollAreaRole && Ekranda.cocuklar(e).contains { yazi($0, kAXIdentifierAttribute) == "IconView" }
   }
 }
