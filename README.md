@@ -27,6 +27,7 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `Izci.swift`: Tıklama, tuş ve Finder'ın kendi haberlerinden sonra bakar. Sürekli çalışan bir saat yoktur.
 - `Yilan.swift`: Masaüstündeki yolu hesaplar: sağ sütundan aşağı, bir sola, yukarı, bir sola, aşağı. Önce diskler, sonra yeni gelen. Yolda duranlar ilk boşluğa kadar birer adım kayar. Kilit yoktur, yolun yanına konan simgeye dokunulmaz.
   Simge aralığı ve satırlar, kullanıcının kendi simgelerinden okunur. Ekran boyutu her seferinde Sistem Ayarları'ndaki değerdir (HiDPI dahil), elle yazılmaz.
+  Sadece eklenen kaydırır. Ad, içerik, etiket ya da yer değişikliği kaydırmaz: dosyalar diskteki numarasından tanınır (`Fark`), bir an kaybolup dönen dosya da yeni sayılmaz.
 - `Masaustu.swift`: Masaüstüne bir şey gelince ya da disk takılınca bakar ve simgeleri Finder'a taşıtır. Mac ayarlarını değiştirmez. Finder'da sıralama ya da yığınlar açıksa hiçbir şey yapmaz.
 - `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
 - Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.

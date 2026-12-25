@@ -105,26 +105,69 @@ struct Yilan {
   }
 }
 
-/// Finds out what is new on the desktop.
+/// Finds out what was added to the desktop. Only that counts: a new name, new contents or a new place are not an addition.
 struct Fark {
+  private struct Giden { var simge: Simge, zaman: TimeInterval }
   private var once: [String: Simge]?
-  static let yarim: Set<String> = ["download", "crdownload", "part", "partial", "opdownload", "aria2", "ytdl"]
-  static func yarimMi(_ ad: String) -> Bool { yarim.contains((ad as NSString).pathExtension.lowercased()) }
+  /// What is gone, for a while. Programs often save by taking a file away and putting it back.
+  private var gidenler = [String: Giden]()
+  /// Seen once. Whatever is gone again at the next look was only a helper file.
+  private var adaylar = [String: TimeInterval]()
+  /// The number the disk gives every file. It stays when the name changes.
+  private var kimlik = [String: UInt64]()
+  private var genisSure = -1.0
+  static let onay = 0.3, sabir = 20.0
 
-  mutating func unut() { once = nil }
+  static let yarim: Set<String> = ["download", "crdownload", "part", "partial", "opdownload", "aria2", "ytdl", "tmp", "temp"]
+  static func yarimMi(_ ad: String) -> Bool { yarim.contains((ad as NSString).pathExtension.lowercased()) || ad.contains(".sb-") || ad.hasPrefix("~$") }
+  private static func anahtar(_ s: Simge) -> String { (s.disk ? "d" : "f") + s.ad }
 
-  /// What came since the last look. A download that is still running is left for later, a new name for an old file is not new.
-  mutating func bak(_ simdi: [Simge]) -> [Simge] {
-    let harita = Dictionary(simdi.map { (($0.disk ? "d" : "f") + $0.ad, $0) }, uniquingKeysWith: { a, _ in a })
-    defer { once = harita }
-    guard let once = once else { return [] }
-    let giden = once.filter { harita[$0.key] == nil }.map { $0.value }
-    return simdi.filter { s in
-      guard once[(s.disk ? "d" : "f") + s.ad] == nil, s.disk || !Fark.yarimMi(s.ad) else { return false }
-      return s.disk || !giden.contains { !$0.disk && !Fark.yarimMi($0.ad) && abs($0.x - s.x) < 2 && abs($0.y - s.y) < 2 }
+  mutating func unut() { (once, gidenler, adaylar) = (nil, [:], [:]) }
+  /// Finder starts again and fills the desktop bit by bit: what comes back is not new.
+  mutating func finderYeniden(_ zaman: TimeInterval) { genisSure = zaman + 120 }
+  /// The disk tells which file carries this name.
+  mutating func tani(_ ad: String, _ no: UInt64) { kimlik["f" + ad] = no }
+  var bekleyenVar: Bool { !adaylar.isEmpty }
+  /// Nearly everything gone at once? Then Finder is busy, and the list is worth nothing.
+  func supheli(_ simdi: [Simge]) -> Bool {
+    let e = (once ?? [:]).values.filter { !$0.disk }.count
+    return e >= 4 && simdi.filter { !$0.disk }.count * 3 < e
+  }
+
+  mutating func bak(_ simdi: [Simge], zaman: TimeInterval) -> [Simge] {
+    let harita = Dictionary(simdi.map { (Fark.anahtar($0), $0) }, uniquingKeysWith: { a, _ in a })
+    guard let eski = once else { once = harita; return [] }
+    for (k, s) in eski where harita[k] == nil { gidenler[k] = Giden(simge: s, zaman: zaman) }
+    gidenler = gidenler.filter { zaman - $0.value.zaman < (zaman < genisSure ? 120 : 60) }
+    adaylar = adaylar.filter { harita[$0.key] != nil }
+    var yeni = [Simge](), tutulan = harita
+    for s in simdi {
+      let k = Fark.anahtar(s)
+      guard eski[k] == nil else { continue }
+      if tanidik(s, k, harita, zaman) { adaylar[k] = nil; continue }
+      if !s.disk, Fark.yarimMi(s.ad) { continue }
+      if let ilk = adaylar[k], zaman - ilk >= Fark.onay { adaylar[k] = nil; yeni.append(s); continue }
+      if adaylar[k] == nil { adaylar[k] = zaman }
+      tutulan[k] = nil
     }
+    for k in harita.keys { gidenler[k] = nil }
+    once = tutulan
+    return yeni
+  }
+
+  /// Was it on the desktop before, under this name or another one?
+  private func tanidik(_ s: Simge, _ k: String, _ harita: [String: Simge], _ zaman: TimeInterval) -> Bool {
+    if let g = gidenler[k], zaman - g.zaman < (zaman < genisSure ? 120 : s.disk ? 60 : Fark.sabir) {
+      // A disk that comes back needs a free place, otherwise it has to push again.
+      return !s.disk || !harita.contains { $0.key != k && abs($0.value.x - s.x) < 40 && abs($0.value.y - s.y) < 40 }
+    }
+    let adini = gidenler.filter { $0.value.simge.disk == s.disk && harita[$0.key] == nil && (s.disk || !Fark.yarimMi($0.value.simge.ad)) }
+    let ayniYer = { (g: Giden) in zaman - g.zaman < 5 && abs(g.simge.x - s.x) < 3 && abs(g.simge.y - s.y) < 3 }
+    guard !s.disk, let no = kimlik[k] else { return adini.contains { ayniYer($0.value) } }
+    // The number decides. Only where it is missing for the old name, the place does.
+    return adini.contains { kimlik[$0.key] == no || (kimlik[$0.key] == nil && ayniYer($0.value)) }
   }
 
   /// Where the icons are after they were moved.
-  mutating func tasindi(_ s: [Simge]) { for x in s { once?[(x.disk ? "d" : "f") + x.ad] = x } }
+  mutating func tasindi(_ s: [Simge]) { for x in s { once?[Fark.anahtar(x)] = x } }
 }

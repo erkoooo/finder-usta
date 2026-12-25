@@ -86,6 +86,25 @@ koy 'item "kerzen.mp4" of desktop' 0 4; koy 'item "Ucuncu" of desktop' 6 2; slee
 hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo x > "$M/çoklu $i.txt"; done; sleep 3; echo "üç dosya birden:"; bash /tmp/yer.sh; esit "USB'nin yeri boş, dosyalar ondan sonra" "$(nerede "çoklu 1.txt") $(nerede "çoklu 2.txt") $(nerede "çoklu 3.txt")" "0,2 0,3 0,4"; bash /tmp/yer.sh | cut -d= -f2 | grep -v serbest | sort | uniq -d | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"; resim 9-masa-son
 [ "$(ls "$M" | wc -l | tr -d ' ')" = 18 ] && iyi "hiçbir dosya kaybolmadı" || kotu "dosya sayısı $(ls "$M" | wc -l)"
 defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
+echo "== Yılan: değiştirmek kaydırmaz"
+tablo() { osascript -e 'tell application "Finder" to set {n, p} to {name, desktop position} of every item of desktop' -e 'set o to ""' -e 'repeat with i from 1 to count n' -e 'set o to o & item i of n & "|" & item 1 of item i of p & "|" & item 2 of item i of p & linefeed' -e 'end repeat' -e 'return o' | grep . | sort; }
+# $1 what is tried, $2 old name, $3 new name. All icons have to stay where they are.
+ayniMi() { sleep 3.2; tablo | sed "s/^$3|/$2|/" | sort > /tmp/t2.txt; if cmp -s /tmp/t1.txt /tmp/t2.txt; then iyi "$1: hiçbir şey kaymadı"; else kotu "$1: kaydı"; diff /tmp/t1.txt /tmp/t2.txt; fi; tablo > /tmp/t1.txt; }
+# Every file is first moved by hand. That is how the mistake of 1.1.1 came about.
+koy 'item "film.mkv" of desktop' 6 3; koy 'item "kerzen.mp4" of desktop' 5 0; koy 'item "stuffs" of desktop' 6 0; sleep 1; tablo > /tmp/t1.txt
+mv "$M/film.mkv" "$M/film 2.mkv"; ayniMi "elle taşınan dosyanın adı değişti" film.mkv "film 2.mkv"
+fi_ 'set name of item "kerzen.mp4" of desktop to "mum.mp4"' >/dev/null; ayniMi "Finder'da ad değişti" kerzen.mp4 mum.mp4
+fi_ 'set name of item "stuffs" of desktop to "seyler"' >/dev/null; ayniMi "klasörün adı değişti" stuffs seyler
+koy 'item "mum.mp4" of desktop' 5 2; sleep 1; tablo > /tmp/t1.txt; mv "$M/mum.mp4" "$M/mum.mov"; ayniMi "uzantı değişti" mum.mp4 mum.mov
+echo yeni >> "$M/test1.mp4"; ayniMi "içi değişti" x x
+echo a > "$M/test1.mp4.sb-1234-abc"; sleep .7; mv "$M/test1.mp4.sb-1234-abc" "$M/test1.mp4"; ayniMi "program üstüne kaydetti" x x
+mv "$M/test1.mp4" /tmp/t1.bak; sleep 1; echo b > "$M/test1.mp4"; ayniMi "silip yeniden kaydetti" x x
+echo c > "$M/ara dosya"; sleep .15; mv "$M/ara dosya" /tmp/ara; ayniMi "bir anlık yardımcı dosya" x x
+echo d > "$M/seyler/icerde.txt"; mkdir "$M/seyler/alt"; ayniMi "klasörün içine dosya kondu" x x
+fi_ 'set label index of item "schrift.webp" of desktop to 2' >/dev/null; ayniMi "etiket kondu" x x
+fi_ 'set comment of item "schrift.webp" of desktop to "not"' >/dev/null; ayniMi "yorum yazıldı" x x
+killall Finder; sleep 11; ayniMi "Finder yeniden başladı" x x
+ILK=$(tablo | wc -l); echo e > "$M/gercekten yeni.txt"; sleep 3; esit "gerçekten yeni olan yine başta" "$(nerede "gercekten yeni.txt")" 0,2
 echo "== Yılan, Baran'ın ayarlarıyla: büyük simgeler, en dar aralık, simge bilgisi açık"
 pkill -x "$E"; sleep 1; mkdir -p ~/Eski; mv "$M"/* ~/Eski/; P=~/Library/Preferences/com.apple.finder.plist
 ayar() { /usr/libexec/PlistBuddy -c "Set :DesktopViewSettings:IconViewSettings:$1 $3" $P 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :DesktopViewSettings:IconViewSettings:$1 $2 $3" $P; }

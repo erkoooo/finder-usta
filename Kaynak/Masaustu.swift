@@ -33,7 +33,8 @@ final class Masaustu {
   end tasi
   """
   private let betik = Betik(Masaustu.metin)
-  private var fark = Fark(), akis: FSEventStreamRef?, uyarilar = [NSObjectProtocol](), bekleyen = [DispatchWorkItem](), sabir = 0, deneme = 0
+  private var fark = Fark(), akis: FSEventStreamRef?, uyarilar = [NSObjectProtocol](), bekleyen = [DispatchWorkItem](), sabir = 0, deneme = 0, baslamaSaati = 0.0
+  private var saat: TimeInterval { ProcessInfo.processInfo.systemUptime }
   private(set) var calisiyor = false
 
   func basla() {
@@ -45,22 +46,40 @@ final class Masaustu {
       uyarilar.append(m.addObserver(forName: ad, object: nil, queue: .main) { [weak self] _ in self?.sirala([0.4, 1.2, 3]) })
     }
     // Finder starts with an empty desktop and fills it. Nothing of that is new.
+    baslamaSaati = 0
     uyarilar.append(m.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
       guard (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi else { return }
-      self?.fark.unut()
-      self?.sirala([5])
+      guard let self = self else { return }
+      self.fark.finderYeniden(self.saat)
+      self.baslamaSaati = self.saat + 6
+      self.sirala([6])
     })
     let yol = NSHomeDirectory() + "/Desktop"
     var c = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil, copyDescription: nil)
-    let geri: FSEventStreamCallback = { _, ben, n, yollar, _, _ in
-      guard let ben = ben, let y = unsafeBitCast(yollar, to: NSArray.self) as? [String] else { return }
-      // Finder's own notes about the desktop are written after every move.
-      if y.prefix(n).allSatisfy({ ($0 as NSString).lastPathComponent == ".DS_Store" }) { return }
-      Unmanaged<Masaustu>.fromOpaque(ben).takeUnretainedValue().sirala([0.1, 0.6, 1.8])
+    let geri: FSEventStreamCallback = { _, ben, n, olaylar, _, _ in
+      guard let ben = ben, let o = unsafeBitCast(olaylar, to: NSArray.self) as? [[String: Any]] else { return }
+      Unmanaged<Masaustu>.fromOpaque(ben).takeUnretainedValue().duy(o)
     }
-    akis = FSEventStreamCreate(nil, geri, &c, [yol] as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.1, FSEventStreamCreateFlags(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer))
+    akis = FSEventStreamCreate(nil, geri, &c, [yol] as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.1, FSEventStreamCreateFlags(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagUseExtendedData | kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer))
     if let a = akis { FSEventStreamSetDispatchQueue(a, .main); if !FSEventStreamStart(a) { gunluk("masaüstü dinlenemiyor") } }
     sirala([0])
+  }
+
+  /// The disk reports what happened, with the number of the file. Only things lying directly on the desktop count, nothing inside folders.
+  private func duy(_ olaylar: [[String: Any]]) {
+    let masa = (NSHomeDirectory() as NSString).appendingPathComponent("Desktop")
+    var ilgili = false
+    for o in olaylar {
+      guard let yol = o["path"] as? String else { continue }
+      let ad = (yol as NSString).lastPathComponent
+      if (yol as NSString).deletingLastPathComponent.hasSuffix(masa), ad != ".DS_Store" {
+        ilgili = true
+        // On the disk ":" stands for the "/" that Finder shows.
+        if let no = (o["fileID"] as? NSNumber)?.uint64Value, no != 0 { fark.tani(ad.replacingOccurrences(of: ":", with: "/"), no) }
+        iz("olay: \(ad) no \(o["fileID"] ?? "-")")
+      }
+    }
+    if ilgili { sirala([0.1, 0.6, 1.8]) }
   }
 
   func dur() {
@@ -104,7 +123,7 @@ final class Masaustu {
   }
 
   private func simdi() {
-    guard calisiyor else { return }
+    guard calisiyor, saat >= baslamaSaati else { return }
     iz("bak")
     if adYaziliyor, sabir < 60 { sabir += 1; sirala([0.5]); return }
     sabir = 0
@@ -118,14 +137,15 @@ final class Masaustu {
       }
     }
     // For a moment after something came, Finder mixes up names and places, and the new icon has no place yet. Then nothing may be decided.
-    if d.atIndex(7)?.booleanValue != true || liste.contains(where: { !$0.disk && $0.x == -1 && $0.y == -1 }), deneme < 20 {
+    if d.atIndex(7)?.booleanValue != true || liste.contains(where: { !$0.disk && $0.x == -1 && $0.y == -1 }) || fark.supheli(liste), deneme < 20 {
       deneme += 1
       iz("Finder daha hazır değil")
       sirala([0.12])
       return
     }
     deneme = 0
-    let yeni = fark.bak(liste)
+    let yeni = fark.bak(liste, zaman: saat)
+    if fark.bekleyenVar { sirala([0.32, 0.8, 1.8]) }
     iz("masaüstü: \(liste.count) simge, \(adlar.numberOfItems) ad, yeni: \(yeni.map { $0.ad })")
     guard !yeni.isEmpty else { return }
     // When the person lets Finder sort the desktop or stack it, Finder decides.

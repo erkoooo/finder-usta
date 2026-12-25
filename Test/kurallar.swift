@@ -37,12 +37,37 @@ import Foundation
     esit("kayık diskte de aynı sıralar", [k.x0.rounded(), k.y0.rounded(), k.dx.rounded(), k.dy.rounded()], [1853, 92, 126, 156])
     esit("Baran: diskler yerinde", g.contains { $0.disk }, false)
     esit("Baran: yeni resim ve ilk boşluğa kadar 13 simge", g.count, 14)
-    var f = Fark()
-    esit("ilk bakışta yeni yok", f.bak([hd, s("a", 1, 1)]).count, 0)
-    esit("yarım inen beklenir", f.bak([hd, s("a", 1, 1), s("v.mp4.crdownload", 1, 2)]).count, 0)
-    esit("bitince yeni sayılır", f.bak([hd, s("a", 1, 1), s("v.mp4", 1, 2)]).map { $0.ad }, ["v.mp4"])
-    esit("ad değişince yeni sayılmaz", f.bak([hd, s("başka", 1, 1), s("v.mp4", 1, 2)]).count, 0)
-    esit("takılan disk yeni", f.bak([hd, ssd, s("başka", 1, 1), s("v.mp4", 1, 2)]).map { $0.ad }, ["SSD"])
+    var f = Fark(), z0 = 0.0
+    // Two looks, half a second apart, as in the app
+    func iki(_ l: [Simge], sonra: Double = 3) -> [String] { z0 += sonra; let a = f.bak(l, zaman: z0); z0 += 0.5; return (a + f.bak(l, zaman: z0)).map { $0.ad } }
+    let a1 = s("a", 1, 1), b1 = s("b", 2, 2)
+    esit("ilk bakışta yeni yok", iki([hd, a1, b1]), [])
+    esit("eklenen yeni sayılır", iki([hd, a1, b1, s("v.mp4", 1, 2)]), ["v.mp4"])
+    esit("aynı liste, yeni yok", iki([hd, a1, b1, s("v.mp4", 1, 2)]), [])
+    f.tani("b", 7); f.tani("b yeni", 7)
+    esit("taşınmış ve adı değişmiş: yeni değil", iki([hd, a1, s("b yeni", 4, 0), s("v.mp4", 1, 2)]), [])
+    esit("numarasız ad değişikliği, aynı yer: yeni değil", iki([hd, s("a2", 1, 1), s("b yeni", 4, 0), s("v.mp4", 1, 2)]), [])
+    f.tani("a2", 8); f.tani("başka dosya", 9)
+    esit("silinenin yerine gelen başka dosya: yeni", iki([hd, s("başka dosya", 1, 1), s("b yeni", 4, 0), s("v.mp4", 1, 2)]), ["başka dosya"])
+    let dolu = [hd, s("başka dosya", 1, 1), s("b yeni", 4, 0), s("v.mp4", 1, 2)]
+    esit("kaydederken bir an kaybolur", iki([hd, s("başka dosya", 1, 1), s("b yeni", 4, 0)]), [])
+    esit("ve geri gelir: yeni değil", iki(dolu), [])
+    esit("yardımcı kayıt dosyası", iki(dolu + [s("v.mp4.sb-1a2b-x", 3, 3)]), [])
+    z0 += 1; _ = f.bak(dolu + [s("gecici", 3, 3)], zaman: z0)
+    esit("bir an görünüp giden", iki(dolu, sonra: 0.2), [])
+    esit("yarım inen beklenir", iki(dolu + [s("w.mp4.crdownload", 3, 0)]), [])
+    f.tani("w.mp4.crdownload", 11); f.tani("w.mp4", 11)
+    esit("inince yeni sayılır", iki(dolu + [s("w.mp4", 3, 0)]), ["w.mp4"])
+    let son = dolu + [s("w.mp4", 3, 0)]
+    esit("Finder bir an boş gösterirse", f.supheli([hd]), true)
+    f.finderYeniden(z0)
+    esit("Finder yeniden başlar, yarısı var", iki(Array(son.prefix(3))), [])
+    esit("kalanı sonra gelir: yeni değil", iki(son, sonra: 60), [])
+    esit("takılan disk yeni", iki(son + [ssd]), ["SSD"])
+    _ = iki(son)
+    esit("uykudan dönen disk yerinde", iki(son + [ssd]), [])
+    _ = iki(son)
+    esit("yeri dolduysa disk yine iter", iki(son + [ssd, s("w2", 0, 1)]).contains("SSD"), true)
   }
 
   static func main() {
