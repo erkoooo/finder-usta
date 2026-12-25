@@ -80,14 +80,9 @@ kapat() { se 'keystroke "w" using {command down, option down}'; sleep 2.2; }
 gorunum() { fi_ "set current view of front Finder window to $1" >/dev/null; sleep 1; }
 taze "yeniden başlayınca"
 if [[ $AD != *"[ara]"* ]]; then
-echo "== Yeni pencere ortada"
-G=$(osascript -l JavaScript -e 'ObjC.import("AppKit"); var s=$.NSScreen.screens.objectAtIndex(0), f=s.frame, v=s.visibleFrame; var w=Math.round(f.size.width*.6), h=Math.round(f.size.height*.6), x=Math.round(v.origin.x+v.size.width/2-w/2), y=Math.round(f.size.height-v.origin.y-v.size.height/2-h/2); [x,y,x+w,y+h].join(", ")'); echo "beklenen: $G"
-fi_ activate; fi_ 'close every window'; sleep 1; fi_ "open (POSIX file \"$T\" as alias)" >/dev/null; sleep 1.5; esit "açılan klasör ortada" "$(alan)" "$G"; resim 13-orta
-se 'keystroke "n" using command down'; sleep 1.5; X=$(alan); esit "ikincisi aynı boyda" "$(echo $X | awk -F', ' '{print $3-$1, $4-$2}')" "$(echo $G | awk -F', ' '{print $3-$1, $4-$2}')"; [ "$X" != "$G" ] && iyi "ve üst üste değil ($X)" || kotu "üst üste"
-fi_ 'set bounds of front Finder window to {60, 80, 900, 560}' >/dev/null; sleep 1; se 'keystroke "t" using command down'; sleep 1.6; esit "sekme açınca pencere boyu değişmez" "$(alan)" "60, 80, 900, 560"; resim 14-sekme
-gir_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1; }; gir_ "$T/Resimler"; esit "klasör değişince de" "$(alan)" "60, 80, 900, 560"
-fi_ "open information window of (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.2; resim 15-bilgi; esit "bilgi penceresi açılınca da" "$(alan)" "60, 80, 900, 560"; fi_ 'close every window'; sleep 1
-
+echo "== Pencereyi Finder kendisi hatırlar"
+fi_ activate; fi_ 'close every window'; sleep 1; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.5; fi_ 'set bounds of front Finder window to {140, 120, 760, 540}' >/dev/null; sleep 1; fi_ 'close every window'; sleep 1.5
+fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.5; esit "klasör bırakıldığı yerde ve boyda açılır" "$(alan)" "140, 120, 760, 540"; fi_ 'close every window'; sleep 1.5; se 'keystroke "n" using command down'; sleep 1.5; esit "yeni pencere de" "$(yer) $(alan)" "Yazilar 140, 120, 760, 540"; fi_ 'close every window'
 taze "pencerelerden sonra"
 echo "== Son klasörden devam"
 fi_ "open (POSIX file \"$T\" as alias)" >/dev/null; sleep 1.5; git_ "$T/Yazilar"; se 'keystroke "n" using command down'; sleep 1.5; esit "yeni pencere son klasörde" "$(yer)" Yazilar

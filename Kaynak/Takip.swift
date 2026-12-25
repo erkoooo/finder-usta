@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 /// How a folder is shown.
@@ -108,15 +107,5 @@ struct SonKlasor {
     if yol == y { return false }
     yol = y
     return true
-  }
-}
-
-/// Where a new window goes: a part of the screen, in the middle, a little further down if one is already there. Everything counted from the top left.
-enum OrtaYer {
-  static func hesapla(ekran: CGRect, bos: CGRect, oran: Double = 0.6, dolu: [CGPoint] = []) -> CGRect {
-    let b = CGSize(width: min((ekran.width * oran).rounded(), bos.width), height: min((ekran.height * oran).rounded(), bos.height))
-    var k = CGRect(origin: .init(x: (bos.midX - b.width / 2).rounded(), y: (bos.midY - b.height / 2).rounded()), size: b)
-    for _ in 0..<8 where dolu.contains(where: { abs($0.x - k.minX) < 12 && abs($0.y - k.minY) < 12 }) && k.maxX + 26 <= bos.maxX && k.maxY + 26 <= bos.maxY { k = k.offsetBy(dx: 26, dy: 26) }
-    return k
   }
 }

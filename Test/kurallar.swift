@@ -1,4 +1,3 @@
-import CoreGraphics
 import Foundation
 
 @main struct Deneme {
@@ -16,11 +15,6 @@ import Foundation
     acik = [1, 2, 3]; _ = bak(3, "/x", 7); acik = [1, 2]; _ = bak(2, "/y", 8); acik = [1]; _ = bak(1, "/z", 8.1)
     esit("hepsi birden kapandı: en öndeki", k.yol, "/x")
     acik = [1]; esit("alttakinde gezinince hemen", bak(1, "/z/q", 8.3), "/z/q")
-    let e = CGRect(x: 0, y: 0, width: 1920, height: 1080), b = CGRect(x: 0, y: 30, width: 1920, height: 970)
-    let o = OrtaYer.hesapla(ekran: e, bos: b)
-    esit("orta pencere", o, CGRect(x: 384, y: 191, width: 1152, height: 648))
-    esit("ikincisi biraz aşağıda", OrtaYer.hesapla(ekran: e, bos: b, dolu: [o.origin]).origin, CGPoint(x: 410, y: 217))
-    esit("ikinci ekran", OrtaYer.hesapla(ekran: .init(x: 1920, y: -100, width: 1000, height: 1000), bos: .init(x: 1920, y: -100, width: 1000, height: 1000)), CGRect(x: 2120, y: 100, width: 600, height: 600))
   }
 
   /// Four rows and three columns, 100 apart

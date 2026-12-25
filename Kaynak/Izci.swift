@@ -1,6 +1,6 @@
 import AppKit
 
-/// Watches the windows of Finder: keeps the view of every folder, puts new windows in the middle, knows the last folder and has folder sizes shown.
+/// Watches the windows of Finder: keeps the view of every folder, knows the last folder and has folder sizes shown.
 /// Nothing runs on a timer. It only looks after a click, a key or a message from Finder.
 final class Izci {
   let finder = FinderBag()
@@ -8,8 +8,8 @@ final class Izci {
   let defter: Defter
   private var dinleyiciler = [Any](), uyarilar = [NSObjectProtocol]()
   private var gozlem: AXObserver?, bekleyen = [DispatchWorkItem](), sonraki: DispatchWorkItem?, sonTus = 0.0, son = 0.0
-  private var sonKlasor = SonKlasor(), bilinen = Set<Int>(), acilis = 0.0, boyut = Boyut()
-  /// What is switched on: gorunum, pencere, son, boyut
+  private var sonKlasor = SonKlasor(), boyut = Boyut()
+  /// What is switched on: gorunum, son, boyut
   private(set) var isler = Set<String>()
   var calisiyor: Bool { !isler.isEmpty }
   static let finderKimligi = "com.apple.finder"
@@ -38,7 +38,6 @@ final class Izci {
 
   private func basla() {
     takip.unut()
-    bilinen = Set(finder.pencereler().map { $0.id })
     let ekle = { (m: NSEvent.EventTypeMask, f: @escaping (NSEvent) -> Void) in
       if let d = NSEvent.addGlobalMonitorForEvents(matching: m, handler: f) { self.dinleyiciler.append(d) }
     }
@@ -56,8 +55,6 @@ final class Izci {
     })
     uyarilar.append(m.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
       guard let self = self, (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi else { return }
-      // Finder brings its old windows back. They stay where they were.
-      self.acilis = self.saat
       self.takip.unut()
       self.gozle()
     })
@@ -90,11 +87,9 @@ final class Izci {
     birak()
     guard calisiyor, Izin.erisim, let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return }
     var g: AXObserver?
-    let geri: AXObserverCallback = { _, _, ad, ben in
+    let geri: AXObserverCallback = { _, _, _, ben in
       guard let ben = ben else { return }
-      let i = Unmanaged<Izci>.fromOpaque(ben).takeUnretainedValue()
-      if ad as String == kAXWindowCreatedNotification { i.yeniPencere() }
-      i.sirala([0, 0.25, 0.68])
+      Unmanaged<Izci>.fromOpaque(ben).takeUnretainedValue().sirala([0, 0.25, 0.68])
     }
     let uyg = AXUIElementCreateApplication(pid), ben = Unmanaged.passUnretained(self).toOpaque()
     var tamam = AXObserverCreate(pid, geri, &g) == .success
@@ -107,25 +102,6 @@ final class Izci {
     }
     // Right after its start Finder doesn't answer yet.
     if !tamam, deneme < 10 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.gozle(deneme + 1) } }
-  }
-
-  /// A window has just opened. If it is one for folders and not a tab, it goes to the middle.
-  private func yeniPencere() {
-    guard isler.contains("pencere") else { return }
-    let hepsi = finder.pencereler(), yeniler = hepsi.filter { !bilinen.contains($0.id) }
-    bilinen = Set(hepsi.map { $0.id })
-    guard saat - acilis > 6 else { return }
-    for y in yeniler {
-      let obur = hepsi.filter { $0.id != y.id }
-      // Tabs share the place of their window.
-      if obur.contains(where: { $0.alan == y.alan }) { iz("sekme \(y.id)"); continue }
-      guard let ana = NSScreen.screens.first else { continue }
-      let cevir = { (r: CGRect) in CGRect(x: r.minX, y: ana.frame.maxY - r.maxY, width: r.width, height: r.height) }
-      let e = NSScreen.screens.first { cevir($0.frame).contains(CGPoint(x: y.alan.midX, y: y.alan.minY + 10)) } ?? ana
-      let k = OrtaYer.hesapla(ekran: cevir(e.frame), bos: cevir(e.visibleFrame), dolu: obur.map { $0.alan.origin })
-      iz("yeni pencere \(y.id) \(y.alan) -> \(k)")
-      finder.yerlestir(y.id, k)
-    }
   }
 
   /// Looks at these times from now. New ones replace the ones still waiting.
@@ -161,7 +137,7 @@ final class Izci {
       }
     }
     if isler.contains("son") {
-      if sonKlasor.bak(pencere: p.id, yol: p.yol, zaman: t, acik: { Set(self.finder.pencereler().map { $0.id }) }) {
+      if sonKlasor.bak(pencere: p.id, yol: p.yol, zaman: t, acik: { self.finder.pencereler() }) {
         iz("son klasör \(p.yol)")
         UserDefaults.standard.set(p.yol, forKey: "sonKlasor")
         YeniPencereHedefi.yaz(p.yol)

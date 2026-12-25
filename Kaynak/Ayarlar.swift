@@ -9,7 +9,6 @@ struct Ozellik: Identifiable {
   static let bolumler: [(String, [Ozellik])] = [
     ("Görünüm", [
       .init(id: "gorunum", ad: "Klasör görünümünü hatırla", aciklama: "Her klasör, seçtiğin görünüm ve simge boyutuyla açılır.", hazir: true),
-      .init(id: "pencere", ad: "Yeni pencere orta boyda", aciklama: "Yeni Finder pencereleri ekranın yüzde 60’ı kadar, ortada açılır.", hazir: true),
       .init(id: "son", ad: "Son klasörden devam", aciklama: "Yeni Finder penceresi en son kullandığın klasörde açılır.", hazir: true),
       .init(id: "boyut", ad: "Klasör boyutunu göster", aciklama: "Listede her klasörün boyutunu yazar.", hazir: true),
       .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV, AVI, WMV ve 3GP videoların önizlemesini gösterir.")]),
@@ -41,7 +40,7 @@ final class Durum: ObservableObject {
   private var saat: Timer?
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "pencere": true, "son": true, "boyut": true, "kes": true, "ust": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -59,7 +58,7 @@ final class Durum: ObservableObject {
   }
 
   func uygula() {
-    izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "pencere", "son", "boyut"]) : [])
+    izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "son", "boyut"]) : [])
     // Not with the main switch: Finder has to start anew for this one.
     if etkin && finder { Boyut.genel(acik.contains("boyut"), finder: izci.finder) }
     let tus = etkin && erisim

@@ -29,7 +29,6 @@ final class Betik {
 /// Asks Finder things and tells it things, through Apple Events. Only on the main thread.
 final class FinderBag {
   struct Pencere { var id: Int; var yol: String; var gorunum: Gorunum }
-  struct Yer { var id: Int; var alan: CGRect }
 
   private static let metin = """
   on oku()
@@ -66,24 +65,9 @@ final class FinderBag {
 
   on pencereler()
     with timeout of 3 seconds
-      tell application id "com.apple.finder"
-        set r to {}
-        repeat with n in (get id of every Finder window)
-          try
-            set k to bounds of Finder window id n
-            set r to r & {contents of n, item 1 of k, item 2 of k, item 3 of k, item 4 of k}
-          end try
-        end repeat
-        return r
-      end tell
+      tell application id "com.apple.finder" to return id of every Finder window
     end timeout
   end pencereler
-
-  on yerlestir(n, a, b, c, d)
-    with timeout of 3 seconds
-      tell application id "com.apple.finder" to set bounds of Finder window id n to {a, b, c, d}
-    end timeout
-  end yerlestir
 
   -- 0: was so already, 1: shows when the folder is entered again, 2: shows now
   on boyutlar(n, olsun, yenile)
@@ -151,21 +135,12 @@ final class FinderBag {
     return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g)
   }
 
-  func pencereler() -> [Yer] {
-    guard let d = betik.cagir("pencereler", []) else { return [] }
-    // Five numbers each: the window, then left, top, right and bottom
-    var r = [Yer]()
-    for i in 0..<d.numberOfItems / 5 {
-      let s: [Int] = (1...5).map { (k: Int) -> Int in Int(d.atIndex(i * 5 + k)?.int32Value ?? 0) }
-      r.append(Yer(id: s[0], alan: CGRect(x: s[1], y: s[2], width: s[3] - s[1], height: s[4] - s[2])))
-    }
-    return r
+  /// The numbers of all open windows
+  func pencereler() -> Set<Int> {
+    guard let d = betik.cagir("pencereler", []), d.numberOfItems > 0 else { return [] }
+    return Set((1...d.numberOfItems).compactMap { d.atIndex($0).map { Int($0.int32Value) } })
   }
 
-  func yerlestir(_ n: Int, _ k: CGRect) {
-    let s: [Int] = [n, Int(k.minX), Int(k.minY), Int(k.maxX), Int(k.maxY)]
-    _ = betik.cagir("yerlestir", s.map { NSAppleEventDescriptor(int32: Int32($0)) })
-  }
   /// Folder sizes in the list of this window. A folder with list settings of its own doesn't follow the general setting.
   func boyutlar(_ n: Int, _ olsun: Bool, yenile: Bool = false) -> Int? { (betik.cagir("boyutlar", [.init(int32: Int32(n)), .init(boolean: olsun), .init(boolean: yenile)])?.int32Value).map { Int($0) } }
   func yollar() -> [String] {
