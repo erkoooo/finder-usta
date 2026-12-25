@@ -115,7 +115,7 @@ struct Birlesme {
       do {
         if k == .degistir { copte.append((c.duran, try Birlesme.cope(c.duran))) } else {
           // The old one steps aside under a good name. Afterwards the two change names, so that the new one has the number.
-          let y = klasor.appendingPathComponent(Birlesme.bosAd(c.duran, [klasor]))
+          let y = klasor.appendingPathComponent(Birlesme.bosAd(c.gelen, [klasor]))
           try Birlesme.adDegistir(c.duran, y)
           kenara.append((c.duran, y))
         }
