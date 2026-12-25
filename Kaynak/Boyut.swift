@@ -90,6 +90,7 @@ final class Boyut {
       } else { gunluk("boyut: Finder kapanmadı") }
       let a = NSWorkspace.OpenConfiguration()
       a.activates = false
+      UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "finderAcildi")
       if bitti { NSWorkspace.shared.openApplication(at: u, configuration: a) }
       DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
         suruyor = false

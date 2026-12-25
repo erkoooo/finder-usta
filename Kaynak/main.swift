@@ -26,7 +26,8 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let kod = { (s: String) -> UInt32 in s.utf8.reduce(0) { $0 << 8 | UInt32($1) } }
     if NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: kod("prdt"))?.enumCodeValue == kod("lgit") { return true }
     guard let f = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.launchDate else { return false }
-    return Date().timeIntervalSince(f) < 25
+    // Not when this app itself has just started Finder anew
+    return Date().timeIntervalSince(f) < 25 && abs(UserDefaults.standard.double(forKey: "finderAcildi") - f.timeIntervalSince1970) > 10
   }
 
   /// Opened again from the Applications folder

@@ -8,13 +8,13 @@ Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çal
 |---|---|
 | Klasör görünümünü hatırla (görünüm, simge boyutu) | 1.0'da var |
 | Yılan düzeni (masaüstü) | 1.1'de var, 1.1.1'de her simge aralığında |
-| Son klasörden devam (yeni pencere son kullanılan klasörde açılır) | sırada |
-| Yeni pencere orta boyda (ekranın yüzde 60'ı, ortada) | sırada |
-| Klasör boyutunu göster (sadece listede, dosya sayısı yok) | sırada |
+| Son klasörden devam (yeni pencere son kullanılan klasörde açılır) | 1.2'de var |
+| Yeni pencere orta boyda (ekranın yüzde 60'ı, ortada) | 1.2'de var |
+| Klasör boyutunu göster (sadece listede, dosya sayısı yok) | 1.2'de var |
 | Video önizlemesi (MKV, WebM, FLV, AVI, WMV, 3GP) | sırada, önce denenecek |
-| Kes ve taşı (⌘X, ⌘V) | sırada |
+| Kes ve taşı (⌘X, ⌘V) | 1.2'de var |
 | Sağ tıkla yeni TXT | sırada |
-| Çift tıkla, üst klasöre çık | sırada |
+| Çift tıkla, üst klasöre çık | 1.2'de var |
 | Klasörleri birleştir (aynı isimli dosyada sorar) | sırada |
 | USB'yi temiz tut (.DS_Store yazılmaz, ._ dosyaları hemen silinir) | sırada |
 
@@ -29,12 +29,16 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
   Simge aralığı ve satırlar, kullanıcının kendi simgelerinden okunur. Ekran boyutu her seferinde Sistem Ayarları'ndaki değerdir (HiDPI dahil), elle yazılmaz.
   Sadece eklenen kaydırır. Ad, içerik, etiket ya da yer değişikliği kaydırmaz: dosyalar diskteki numarasından tanınır (`Fark`), bir an kaybolup dönen dosya da yeni sayılmaz.
 - `Masaustu.swift`: Masaüstüne bir şey gelince ya da disk takılınca bakar ve simgeleri Finder'a taşıtır. Mac ayarlarını değiştirmez. Finder'da sıralama ya da yığınlar açıksa hiçbir şey yapmaz.
+- `Izci.swift` ayrıca yeni pencereyi ortaya koyar (sekmelere dokunmaz) ve son klasörü bilir. Son klasör, Finder'ın "Yeni Finder pencereleri şunu göstersin" ayarına yazılır. Kullanıcının kendi seçimi saklanır, özellik kapanınca geri gelir.
+- `Boyut.swift`: Finder'ın kendi "Tüm büyüklükleri hesapla" ayarını açar. Finder bunu yalnız açılırken okuduğu için düğme çevrilince Finder bir kere yeniden başlar. Kendi liste ayarı olan klasörlerde ilk girişte ayrıca açılır.
+  Listenin ayarları betikle sürekli okunmaz: okununca Finder ⌘J penceresinde yanlış sayfayı gösterir.
+- `Girdi.swift`: ⌘X yerine Finder'a ⌘C, ardından ⌘V yerine ⌥⌘V gönderir (sadece Finder öndeyken, ad yazarken değil). Boş yere çift tık ⌘↑ gönderir.
 - `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
 - Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.
 
 ## Kurma ve deneme
 
-Commit adında `[masa]` varsa sadece masaüstü denenir, bu daha hızlıdır.
+Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı denenir. Bunlar daha hızlıdır.
 
 `main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
 
