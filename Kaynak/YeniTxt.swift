@@ -4,7 +4,7 @@ import AppKit
 final class YeniTxt {
   static let ek = "local.finderusta.app.menu", haber = Notification.Name("local.finderusta.app.yenitxt")
   private static let metin = """
-  on yap(p)
+  on yap(p, masa)
     with timeout of 5 seconds
       tell application id "com.apple.finder"
         set k to (POSIX file p) as alias
@@ -15,7 +15,8 @@ final class YeniTxt {
           set i to i + 1
         end repeat
         set f to make new file at k with properties {name:n}
-        select f
+        -- On the desktop this would open a window.
+        if not masa then select f
         return n
       end tell
     end timeout
@@ -43,11 +44,14 @@ final class YeniTxt {
     YeniTxt.pluginkit([["-a", ek], ["-e", "use", "-i", YeniTxt.ek]])
   }
 
+  /// Takes the entry out of the menu.
+  static func kapat() { pluginkit([["-e", "ignore", "-i", ek]]) }
+
   func dur() {
     guard let u = uyari else { return }
     DistributedNotificationCenter.default().removeObserver(u)
     uyari = nil
-    YeniTxt.pluginkit([["-e", "ignore", "-i", YeniTxt.ek]])
+    YeniTxt.kapat()
   }
 
   /// macOS keeps the list of extensions. This is its own tool for it.
@@ -64,13 +68,34 @@ final class YeniTxt {
   }
 
   private func yap(_ yol: String) {
-    guard let ad = betik.cagir("yap", [.init(string: yol)])?.stringValue else { return NSSound.beep() }
+    let masa = yol == FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.path && YeniTxt.masada()
+    guard let ad = betik.cagir("yap", [.init(string: yol), .init(boolean: masa)])?.stringValue else { return NSSound.beep() }
     iz("yeni txt \(yol)/\(ad)")
-    let masa = FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.path
     // The name is ready to be typed, as on Windows.
-    DispatchQueue.main.asyncAfter(deadline: .now() + (yilan && yol == masa ? 1.6 : 0.4)) {
+    DispatchQueue.main.asyncAfter(deadline: .now() + (masa ? (yilan ? 1.6 : 0.8) : 0.4)) {
+      if masa { YeniTxt.masadaSec(ad) }
       guard let pid = FinderGozu.pid, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid, self.betik.cagir("secili", [.init(string: ad)])?.booleanValue == true else { return }
       for basili in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: basili)?.postToPid(pid) }
+    }
+  }
+
+  /// Was the menu opened on the desktop itself, and not in a window that shows it?
+  private static func masada() -> Bool {
+    guard let pid = FinderGozu.pid else { return false }
+    let w = Ekranda.al(AXUIElementCreateApplication(pid), kAXFocusedWindowAttribute)
+    return w.map { Ekranda.yazi($0 as! AXUIElement, kAXIdentifierAttribute) != "FinderWindow" } ?? true
+  }
+
+  /// Selects a file on the desktop without a window.
+  private static func masadaSec(_ ad: String) {
+    guard let pid = FinderGozu.pid else { return }
+    for a in Ekranda.cocuklar(AXUIElementCreateApplication(pid)) where Ekranda.yazi(a, kAXRoleAttribute) == kAXScrollAreaRole {
+      for g in Ekranda.cocuklar(a) {
+        guard let i = Ekranda.cocuklar(g).first(where: { Ekranda.yazi($0, "AXFilename") == ad }) else { continue }
+        let r = AXUIElementSetAttributeValue(g, kAXSelectedChildrenAttribute as CFString, [i] as CFArray)
+        let q = r == .success ? r : AXUIElementSetAttributeValue(i, kAXSelectedAttribute as CFString, kCFBooleanTrue)
+        iz("masada seçildi: \(r.rawValue) \(q.rawValue)")
+      }
     }
   }
 }

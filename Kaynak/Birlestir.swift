@@ -28,7 +28,7 @@ final class Birlestir {
   """
   private let betik = Betik(Birlestir.metin)
   private lazy var gozu = FinderGozu([kAXWindowCreatedNotification]) { [weak self] _ in self?.bak() }
-  private var dinleyiciler = [Any](), saatci: Timer?, baslangic = 0.0, sonSoru = "", panoSayisi = 0
+  private var dinleyiciler = [Any](), saatci: Timer?, baslangic = 0.0, sonSoru = "", soruZamani = 0.0, soruBitti = false, panoSayisi = 0
   private var suruklenen: Hareket?, yapistirilan: Hareket?, kuyruk = [() -> Void](), mesgul = false
   private var saat: TimeInterval { ProcessInfo.processInfo.systemUptime }
   private(set) var calisiyor = false
@@ -187,7 +187,9 @@ final class Birlestir {
     for (metin, dugmeler) in ilerleme.flatMap(sorular) {
       let dugme = { (s: String) -> AXUIElement? in dugmeler.first { Birlestir.sozler[s]?.contains($0.ad) ?? false }?.e }
       guard dugme("degistir") != nil else { continue }
-      if metin != sonSoru { sonSoru = metin; cevapla(metin, birlestir: dugme("birlestir"), gec: dugme("atla") ?? dugme("dur")) }
+      if metin != sonSoru { (sonSoru, soruZamani, soruBitti) = (metin, saat, false) }
+      // The news that something was let go sometimes comes a moment after the question.
+      if !soruBitti { soruBitti = cevapla(metin, birlestir: dugme("birlestir"), gec: dugme("atla") ?? dugme("dur")) || saat - soruZamani > 3 }
       return
     }
     sonSoru = ""
@@ -206,8 +208,9 @@ final class Birlestir {
     return r.filter { $0.1.count > 1 }
   }
 
-  private func cevapla(_ soru: String, birlestir: AXUIElement?, gec: AXUIElement?) {
-    guard let (kaynak, hedef, tasima) = eslestir(soru, sure: birlestir == nil ? 60 : 600) else { return iz("soru eşleşmedi: \(soru.prefix(80))") }
+  /// - Returns: false if it isn't clear yet which folders are meant
+  private func cevapla(_ soru: String, birlestir: AXUIElement?, gec: AXUIElement?) -> Bool {
+    guard let (kaynak, hedef, tasima) = eslestir(soru, sure: birlestir == nil ? 60 : 600) else { iz("soru eşleşmedi: \(soru.prefix(80))"); return false }
     DispatchQueue.global(qos: .userInitiated).async {
       // macOS may ask here whether this app may look into the folder. If not, Finder's question simply stays.
       guard let b = try? Birlesme(kaynak: kaynak, hedef: hedef) else { return gunluk("birleştir: klasör okunamadı") }
@@ -220,6 +223,7 @@ final class Birlestir {
         self.sonraki()
       }
     }
+    return true
   }
 
   private func sonraki() {

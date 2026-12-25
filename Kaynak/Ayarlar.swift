@@ -37,7 +37,7 @@ final class Durum: ObservableObject {
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
-  private var saat: Timer?
+  private var saat: Timer?, ilk = true
 
   init() {
     d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true])
@@ -67,6 +67,9 @@ final class Durum: ObservableObject {
     cevir(tus && acik.contains("ust"), ust.calisiyor, ust.basla, ust.dur)
     cevir(tus && finder && acik.contains("birlestir"), birlestir.calisiyor, birlestir.basla, birlestir.dur)
     cevir(etkin && finder && acik.contains("txt"), txt.calisiyor, txt.basla, txt.dur)
+    // Switched off, but the entry is still there from before
+    if ilk, !acik.contains("txt") { YeniTxt.kapat() }
+    ilk = false
     cevir(etkin && acik.contains("usb"), usb.calisiyor, usb.basla, usb.dur)
     txt.yilan = etkin && acik.contains("yilan")
     let yilan = etkin && finder && acik.contains("yilan")

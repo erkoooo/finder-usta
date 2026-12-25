@@ -48,10 +48,16 @@ final class Usb {
       self.dinle(yol)
       // What was left there earlier, or by another Mac
       var n = 0, silinen = 0
-      for case let ad as String in FileManager.default.enumerator(atPath: yol) ?? .init() {
+      // Not with FileManager: it hides the ._ files.
+      var kok = [strdup(yol), nil]
+      defer { free(kok[0]) }
+      guard let agac = fts_open(&kok, FTS_PHYSICAL | FTS_NOCHDIR | FTS_XDEV | FTS_NOSTAT, nil) else { return }
+      defer { fts_close(agac) }
+      while let e = fts_read(agac) {
         n += 1
         if n % 50 == 0, self.gidiyor(yol) { return }
-        if Usb.artikMi(ad) { if Usb.sil(yol + "/" + ad) == true { silinen += 1 } else { self.bekleyen.insert(yol + "/" + ad) } }
+        guard Int32(e.pointee.fts_info) != FTS_DP, let y = String(validatingUTF8: e.pointee.fts_path), Usb.artikMi(y) else { continue }
+        if Usb.sil(y) == true { silinen += 1 } else { self.bekleyen.insert(y) }
       }
       iz("usb \(yol): \(silinen) silindi, \(self.bekleyen.count) bekliyor")
       self.sirala()

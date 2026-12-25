@@ -34,8 +34,8 @@ struct Birlesme {
     var sira = [(kaynak, hedef)]
     while !sira.isEmpty {
       let (k, h) = sira.removeFirst()
-      guard let kler = try? FileManager.default.contentsOfDirectory(at: k, includingPropertiesForKeys: nil) else { throw Hata.okunamadi(k) }
-      guard let hler = try? FileManager.default.contentsOfDirectory(at: h, includingPropertiesForKeys: nil) else { throw Hata.okunamadi(h) }
+      guard let kler = Birlesme.icindekiler(k) else { throw Hata.okunamadi(k) }
+      guard let hler = Birlesme.icindekiler(h) else { throw Hata.okunamadi(h) }
       ortak.append(k)
       let duranlar = Dictionary(hler.map { (anahtar($0.lastPathComponent), $0) }, uniquingKeysWith: { a, _ in a })
       for u in kler.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) where !Birlesme.onemsiz(u.lastPathComponent) {
@@ -45,11 +45,15 @@ struct Birlesme {
     }
   }
 
+  /// By path, because that keeps the names exactly as they are written on the disk ("ş" can be written in two ways).
+  private static func icindekiler(_ u: URL) -> [URL]? { (try? FileManager.default.contentsOfDirectory(atPath: u.path))?.map { u.appendingPathComponent($0) } }
+
   // MARK: Doing it
 
   /// Changes the place or the name. Refuses if something is there already.
   static func adDegistir(_ a: URL, _ b: URL) throws {
-    if renamex_np(a.path, b.path, UInt32(RENAME_EXCL)) == 0 { return }
+    let ayni = a.path.withCString { x in b.path.withCString { y in renamex_np(x, y, UInt32(RENAME_EXCL)) } }
+    if ayni == 0 { return }
     // Sticks don't know this way. There it has to be looked up first.
     if errno == ENOTSUP || errno == EINVAL, !varMi(b), rename(a.path, b.path) == 0 { return }
     throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EEXIST)
@@ -98,7 +102,7 @@ struct Birlesme {
   /// The source folders that are empty now go away. A folder with anything left in it stays.
   func bosalaniKaldir() {
     for u in ortak.reversed() {
-      guard let kalan = try? FileManager.default.contentsOfDirectory(at: u, includingPropertiesForKeys: nil), kalan.allSatisfy({ Birlesme.onemsiz($0.lastPathComponent) }) else { continue }
+      guard let kalan = Birlesme.icindekiler(u), kalan.allSatisfy({ Birlesme.onemsiz($0.lastPathComponent) }) else { continue }
       kalan.forEach { unlink($0.path) }
       rmdir(u.path)
     }
