@@ -41,11 +41,13 @@ final class Boyut {
     let tus = { for basili in [true, false] { let e = CGEvent(keyboardEventSource: nil, virtualKey: 38, keyDown: basili); e?.flags = .maskCommand; e?.postToPid(pid) } }
     func hepsi(_ e: AXUIElement, _ d: Int = 0) -> [AXUIElement] { d > 6 ? [] : [e] + (al(e, "AXChildren") as? [AXUIElement] ?? []).flatMap { hepsi($0, d + 1) } }
     let acikti = panel() != nil
-    var basti = false
+    var basti = false, ilk: Int?, sayi = 0
     if !acikti { tus() }
-    for _ in 0..<35 {
+    for i in 0..<35 {
       if let p = panel() {
+        if ilk == nil { ilk = i }
         let k = hepsi(p).filter { al($0, "AXRole") as? String == "AXCheckBox" }
+        sayi = k.count
         // The list has many boxes, one per column. The other views have few.
         if k.count > 8 {
           let x = k[k.count - 2], dolu = (al(x, "AXValue") as? Int ?? 0) != 0
@@ -58,6 +60,7 @@ final class Boyut {
       usleep(20_000)
     }
     if !acikti, panel() != nil { tus() }
+    iz("boyut paneli: önceden açık \(acikti), göründü \(ilk ?? -1), kutu \(sayi), bastı \(basti)")
     return basti
   }
 

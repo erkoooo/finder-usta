@@ -4,7 +4,7 @@ private func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?
 private func yazi(_ e: AXUIElement, _ k: String) -> String { al(e, k) as? String ?? "" }
 private var finderPid: pid_t? { NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier }
 
-/// ⌘X cuts files, ⌘V moves them. Finder can do both itself, only with other keys: ⌘C and ⌥⌘V. This changes the keys on their way, and only while Finder is in front.
+/// ⌘X cuts files, ⌘V moves them. Finder can do both itself, only with other keys: ⌘C and ⌥⌘V. This passes other keys on, and only while Finder is in front.
 final class Kes {
   private var musluk: CFMachPort?, dongu: CFRunLoop?, uyarilar = [NSObjectProtocol]()
   /// The clipboard as it was right before the cut, and what it was right after it
@@ -13,9 +13,11 @@ final class Kes {
 
   func basla() {
     dur()
-    let geri: CGEventTapCallBack = { _, tur, olay, ben in
-      if let ben = ben { Unmanaged<Kes>.fromOpaque(ben).takeUnretainedValue().gelen(tur, olay) }
-      return Unmanaged.passUnretained(olay)
+    let geri: CGEventTapCallBack = { yol, tur, olay, ben in
+      guard let ben = ben, let tus = Unmanaged<Kes>.fromOpaque(ben).takeUnretainedValue().gelen(tur, olay) else { return Unmanaged.passUnretained(olay) }
+      // Another key goes on in its place, pressed and let go. Zero means none at all.
+      if tus.kod != 0 { for basili in [true, false] { let e = CGEvent(keyboardEventSource: nil, virtualKey: tus.kod, keyDown: basili); e?.flags = tus.yaninda; e?.tapPostEvent(yol) } }
+      return nil
     }
     guard let m = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap, eventsOfInterest: 1 << CGEventType.keyDown.rawValue, callback: geri, userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return gunluk("kes: tuşlar dinlenemiyor") }
     (musluk, calisiyor) = (m, true)
@@ -53,29 +55,32 @@ final class Kes {
     return pid != finderPid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(yazi(e, kAXRoleAttribute))
   }
 
-  private func gelen(_ tur: CGEventType, _ e: CGEvent) {
+  /// - Returns: the key that goes to Finder instead, or nothing if this one stays as it is
+  private func gelen(_ tur: CGEventType, _ e: CGEvent) -> (kod: CGKeyCode, yaninda: CGEventFlags)? {
     // macOS switches the listener off when a key took too long.
-    if tur == .tapDisabledByTimeout, let m = musluk { CGEvent.tapEnable(tap: m, enable: true); return }
-    guard tur == .keyDown, e.flags.intersection([.maskCommand, .maskAlternate, .maskShift, .maskControl]) == .maskCommand else { return }
+    if tur == .tapDisabledByTimeout, let m = musluk { CGEvent.tapEnable(tap: m, enable: true); return nil }
+    guard tur == .keyDown, e.flags.intersection([.maskCommand, .maskAlternate, .maskShift, .maskControl]) == .maskCommand else { return nil }
     var n = 0, h = [UniChar](repeating: 0, count: 4)
     e.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &n, unicodeString: &h)
     let harf = String(utf16CodeUnits: h, count: n).lowercased(), pano = NSPasteboard.general
     if harf == "x", !yaziyor {
+      // Still held
+      if e.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return (0, []) }
       let o = pano.changeCount
       (once, kesik) = (o, nil)
-      e.setIntegerValueField(.keyboardEventKeycode, value: 8)
-      var c = Array("c".utf16)
-      e.keyboardSetUnicodeString(stringLength: 1, unicodeString: &c)
       CFRunLoopAddTimer(CFRunLoopGetCurrent(), CFRunLoopTimerCreateWithHandler(nil, CFAbsoluteTimeGetCurrent() + 0.5, 0, 0, 0) { [weak self] _ in
         if self?.once == o { self?.kesildiMi() }
       }, .commonModes)
-    } else if harf == "v" {
+      return (8, .maskCommand)
+    }
+    if harf == "v" {
       kesildiMi()
       // Something else was copied since? Then it is an ordinary paste.
-      guard let k = kesik, k == pano.changeCount, !yaziyor else { return }
+      guard let k = kesik, k == pano.changeCount, !yaziyor else { return nil }
       kesik = nil
-      e.flags.insert(.maskAlternate)
+      return (9, [.maskCommand, .maskAlternate])
     }
+    return nil
   }
 
   /// Nothing was selected if the clipboard is still the old one.
