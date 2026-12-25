@@ -18,13 +18,13 @@ final class Boyut {
     denenen[p.yol, default: 0] += 1
     mesgul = true
     DispatchQueue.global(qos: .userInitiated).async {
-      Boyut.isaretle(birak: false)
+      let basti = Boyut.isaretle(birak: false)
       DispatchQueue.main.async {
         let tamam = finder.onPencere().map { $0.id != p.id || $0.yol != p.yol || $0.boyutlar } ?? true
-        iz("boyut \(p.yol): \(tamam)")
+        iz("boyut \(p.yol): \(basti) \(tamam)")
         self.mesgul = false
         // It was another box. Undo it and leave this folder alone.
-        if !tamam { gunluk("boyut: kutu bulunamadı"); DispatchQueue.global().async { Boyut.isaretle(birak: true) } }
+        if !basti { yine(1.2) } else if !tamam { self.denenen[p.yol] = 9; gunluk("boyut: kutu bulunamadı"); DispatchQueue.global().async { _ = Boyut.isaretle(birak: true) } }
       }
     }
   }
@@ -33,21 +33,24 @@ final class Boyut {
 
   /// Opens the view options, presses the box and closes them again. Takes about a quarter of a second.
   /// The box is found by its place, second from the end, because its name depends on the language.
-  private static func isaretle(birak: Bool) {
-    guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return }
+  /// - Returns: whether a box was there to press
+  private static func isaretle(birak: Bool) -> Bool {
+    guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return false }
     let f = AXUIElementCreateApplication(pid)
     let panel = { (al(f, "AXWindows") as? [AXUIElement] ?? []).first { al($0, "AXSubrole") as? String == "AXSystemFloatingWindow" } }
     let tus = { for basili in [true, false] { let e = CGEvent(keyboardEventSource: nil, virtualKey: 38, keyDown: basili); e?.flags = .maskCommand; e?.postToPid(pid) } }
     func hepsi(_ e: AXUIElement, _ d: Int = 0) -> [AXUIElement] { d > 6 ? [] : [e] + (al(e, "AXChildren") as? [AXUIElement] ?? []).flatMap { hepsi($0, d + 1) } }
     let acikti = panel() != nil
+    var basti = false
     if !acikti { tus() }
-    for _ in 0..<60 {
+    for _ in 0..<35 {
       if let p = panel() {
         let k = hepsi(p).filter { al($0, "AXRole") as? String == "AXCheckBox" }
         // The list has many boxes, one per column. The other views have few.
         if k.count > 8 {
           let x = k[k.count - 2], dolu = (al(x, "AXValue") as? Int ?? 0) != 0
           if dolu == birak { AXUIElementPerformAction(x, kAXPressAction as CFString) }
+          basti = true
           usleep(60_000)
           break
         }
@@ -55,6 +58,7 @@ final class Boyut {
       usleep(20_000)
     }
     if !acikti, panel() != nil { tus() }
+    return basti
   }
 
   // MARK: All folders

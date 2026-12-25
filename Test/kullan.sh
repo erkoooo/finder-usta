@@ -24,6 +24,7 @@ tcc() { for db in "/Library/Application Support/com.apple.TCC/TCC.db" "$HOME/Lib
   sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,csreq,indirect_object_identifier_type,indirect_object_identifier,flags,last_modified) VALUES ('$1','$ID',0,2,3,1,NULL,${2:-0},'${3:-UNUSED}',0,$(date +%s));" 2>&1 | sed 's/^/tcc: /'; done; }
 klasorler() { mkdir -p "$1"/{Resimler,Yazilar,Ucuncu}; for k in Resimler Yazilar Ucuncu; do for i in 1 2 3 4; do echo x > "$1/$k/$k $i.txt"; done; done; }
 finder_ac() { fi_ 'close every window' >/dev/null; fi_ "activate" >/dev/null; fi_ "open (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.5; fi_ 'set bounds of front Finder window to {60, 80, 900, 560}' >/dev/null; }
+AD=$(git log -1 --format=%s); KENDI="$HOME/Kendi"
 sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu cikti/*.dmg >/dev/null; ls /tmp/fu; ditto "/tmp/fu/$E.app" "$U"; hdiutil detach /tmp/fu >/dev/null
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
@@ -31,15 +32,15 @@ defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults wri
 echo "== Finder tek başına (karşılaştırma)"
 finder_ac "$HOME/Kiyas"; tus 1; gir Resimler; tus 2; cik; tus 1; gir Resimler; echo "Finder kendi başına Resimler'i böyle açıyor: $(bicim)"; cik
 
-mkdir -p "$KENDI/dolu"; dd if=/dev/urandom of="$KENDI/dolu/x" bs=1m count=3 2>/dev/null; finder_ac "$KENDI"; fi_ 'set current view of front Finder window to list view'; fi_ 'set calculates folder sizes of list view options of front Finder window to true'; sleep .3; fi_ 'set calculates folder sizes of list view options of front Finder window to false'; sleep 3; fi_ 'close every window'
+for k in 1 2 3 4 5; do mkdir -p "$KENDI/k$k/dolu"; dd if=/dev/urandom of="$KENDI/k$k/dolu/x" bs=1m count=3 2>/dev/null; done; finder_ac "$KENDI"; fi_ 'set current view of front Finder window to list view' >/dev/null
+for k in /k1 /k2 /k3 /k4 /k5 ""; do fi_ "set target of front Finder window to (POSIX file \"$KENDI$k\" as alias)" >/dev/null; sleep .8; fi_ 'set text size of list view options of front Finder window to 12' >/dev/null; sleep .5; done; sleep 3; fi_ 'close every window'; F1=$(pgrep -x Finder)
 echo "== İlk açılış, izinler yokken"
-open "$U"; sleep 4; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
+open "$U"; sleep 9; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; sudo pkill tccd; sleep 1
-F1=$(pgrep -x Finder); pkill -x "$E"; sleep 1; open "$U"; sleep 9; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; resim 2-izinli; pencere 2-pencere
+pkill -x "$E"; sleep 1; open "$U"; sleep 9; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; resim 2-izinli; pencere 2-pencere
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
-AD=$(git log -1 --format=%s); KENDI="$HOME/Kendi"
 if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* ]]; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
@@ -93,9 +94,11 @@ pkill -x "$E"; sleep 1; defaults write $ID son -bool true; open "$U"; sleep 3; s
 echo "== Klasör boyutu"
 B='tell application "System Events" to tell process "Finder" to get value of every static text of every UI element of every row of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of'
 boylar() { osascript -e "$B (first window whose name is \"$1\")" 2>&1 | tr ',' '\n' | grep -cE '[0-9] (MB|KB|bytes|Byte|Bytes|bayt)|Zero|Null|Sıfır'; }
-cat > /tmp/kes.txt < /dev/null; fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; gorunum "list view"; sleep 3; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
-finder_ac "$KENDI"; gorunum "list view"; sleep 3.5; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 1; osascript -e 'tell application "System Events" to tell process "Finder" to get subrole of every window' | grep -q Floating && kotu "ayar paneli açık kaldı" || iyi "ayar paneli kapandı"; esit "liste kaldı" "$(bicim)" "list view"; resim 18-boyut-kendi
-for d in de tr; do defaults write com.apple.finder AppleLanguages -array $d; killall Finder; sleep 8; K="$HOME/Dil $d"; mkdir -p "$K/dolu"; dd if=/dev/urandom of="$K/dolu/x" bs=1m count=3 2>/dev/null; fi_ activate; finder_ac "$K"; gorunum "list view"; fi_ 'set calculates folder sizes of list view options of front Finder window to false'; sleep .3; se 'key code 53'; sleep 3; esit "Finder dili $d: kutu işaretlendi" "$(fi_ 'get calculates folder sizes of list view options of front Finder window')" true; esit "Finder dili $d: boyut görünüyor" "$(boylar "Dil $d")" 1; resim 19-dil-$d; done
+panelYok() { osascript -e 'tell application "System Events" to tell process "Finder" to get subrole of every window' | grep -q Floating && kotu "ayar paneli açık kaldı" || iyi "ayar paneli kapalı"; }
+fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 2; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
+finder_ac "$KENDI"; tus 2; sleep 2.5; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 5; panelYok; resim 18-boyut-kendi
+for k in 1 2 3 4 5; do gir k$k 2.6; esit "k$k içinde boyut" "$(boylar k$k)" 1; esit "k$k liste" "$(bicim)" "list view"; cik; done; panelYok; gir k3 .6; esit "ikinci girişte hemen" "$(boylar k3)" 1; cik; grep -c ' boyut /' ~/Library/Logs/"$E.log"
+for d in de tr; do defaults write com.apple.finder AppleLanguages -array $d; killall Finder; sleep 8; K="$HOME/Dil $d"; mkdir -p "$K/dolu"; dd if=/dev/urandom of="$K/dolu/x" bs=1m count=3 2>/dev/null; fi_ activate; finder_ac "$K"; tus 2; sleep 1.5; fi_ 'set calculates folder sizes of list view options of front Finder window to false'; sleep .3; se 'key code 53'; sleep 3; esit "Finder dili $d: kutu işaretlendi" "$(fi_ 'get calculates folder sizes of list view options of front Finder window')" true; esit "Finder dili $d: boyut görünüyor" "$(boylar "Dil $d")" 1; resim 19-dil-$d; done
 defaults delete com.apple.finder AppleLanguages; killall Finder; sleep 8; fi_ activate
 
 echo "== Çift tıkla, üst klasöre çık"
@@ -112,7 +115,7 @@ echo "== Kes ve taşı"
 mkdir -p "$T"/{x1/kl,x2}; echo bir > "$T/x1/bir.txt"; echo iki > "$T/x1/iki.txt"; echo uc > "$T/x1/uc.txt"; echo ic > "$T/x1/kl/ic.txt"
 sec() { git_ "$(dirname "$1")"; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .5; }
 liste() { (cd "$T" && find x1 x2 -name '[!.]*' | sort | tr '\n' ' '); }
-finder_ac "$T/x1"; gorunum "icon view"; sec "$T/x1/bir.txt"; tus x; git_ "$T/x2"; tus v; esit "⌘X ⌘V taşır" "$(liste)" "x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt "
+finder_ac "$T/x1"; gorunum "icon view"; sec "$T/x1/bir.txt"; resim 21-sec; tus x; osascript -e 'clipboard info'; git_ "$T/x2"; osascript -e 'tell application "System Events" to tell process "Finder" to get {name, enabled} of every menu item of menu 1 of menu bar item 4 of menu bar 1'; tus v; sleep 1; resim 22-tasi;  esit "⌘X ⌘V taşır" "$(liste)" "x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt "
 tus v; echo "ikinci ⌘V: $(liste)"
 sec "$T/x1/iki.txt"; tus c; git_ "$T/x2"; tus v; esit "⌘C ⌘V yine kopyalar" "$(ls "$T/x1/iki.txt" "$T/x2/iki.txt" | wc -l | tr -d ' ')" 2
 sec "$T/x1/uc.txt"; tus x; sec "$T/x1/iki.txt"; tus c; rm "$T/x2/iki.txt"; git_ "$T/x2"; tus v; esit "sonra başka şey kopyalanınca kopyalar" "$(ls "$T/x1/uc.txt" "$T/x1/iki.txt" "$T/x2/iki.txt" | wc -l | tr -d ' ')" 3
