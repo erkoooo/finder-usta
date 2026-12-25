@@ -12,10 +12,10 @@ Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çal
 | Klasör boyutunu göster (sadece listede, dosya sayısı yok) | 1.2'de var |
 | Video önizlemesi (MKV, WebM, FLV, AVI, WMV, 3GP) | sırada, önce denenecek |
 | Kes ve taşı (⌘X, ⌘V) | 1.2'de var |
-| Sağ tıkla yeni TXT | sırada |
+| Sağ tıkla yeni TXT | 1.3'te var |
 | Çift tıkla, üst klasöre çık | 1.2'de var |
-| Klasörleri birleştir (aynı isimli dosyada sorar) | sırada |
-| USB'yi temiz tut (.DS_Store yazılmaz, ._ dosyaları hemen silinir) | sırada |
+| Klasörleri birleştir (aynı isimli dosyada sorar) | 1.3'te var |
+| USB'yi temiz tut (.DS_Store ve ._ dosyaları hemen silinir) | 1.3'te var |
 
 Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`Kaynak/Ayarlar.swift`).
 
@@ -32,12 +32,16 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `Boyut.swift`: Finder'ın kendi "Tüm büyüklükleri hesapla" ayarını açar. Finder bunu yalnız açılırken okuduğu için düğme çevrilince Finder bir kere yeniden başlar. Kendi liste ayarı olan klasörlerde ilk girişte ayrıca açılır.
   Listenin ayarları betikle sürekli okunmaz: okununca Finder ⌘J penceresinde yanlış sayfayı gösterir.
 - `Girdi.swift`: ⌘X yerine Finder'a ⌘C, ardından ⌘V yerine ⌥⌘V gönderir (sadece Finder öndeyken, ad yazarken değil). Boş yere çift tık ⌘↑ gönderir.
+- `Birlesme.swift`: İki klasörü birleştirir. Hiçbir dosyanın üstüne yazmaz, yer açması gereken dosya Çöp Sepeti'ne gider. Finder'ı tanımaz, tek başına denenir.
+- `Birlestir.swift`: Finder'ın "bu ad zaten var" sorusunu görür ve kendisi cevaplar. Hangi iki klasörün söz konusu olduğu kesin değilse soruya dokunmaz. Finder'ın kendi "Birleştir" düğmesine sadece aynı isimli dosya yoksa basar, çünkü Finder eski dosyanın üstüne sormadan yazar.
+- `Usb.swift`: Sadece Mac biçiminde olmayan disklerde (FAT, exFAT, NTFS) `.DS_Store` ve `._` dosyalarını siler. Silmeden önce içine bakar: adı benzeyen başka bir dosyaya dokunmaz.
+- `YeniTxt.swift`, `Ek/Menu.swift`: Sağ tık menüsündeki satır uygulamanın içindeki küçük bir Finder ekinden gelir, dosyayı uygulama oluşturur.
 - `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
 - Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.
 
 ## Kurma ve deneme
 
-Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı denenir. Bunlar daha hızlıdır.
+Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri denenir. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
 
 `main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
 
