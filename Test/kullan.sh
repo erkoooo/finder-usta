@@ -150,14 +150,14 @@ fi_ "select (POSIX file \"$T/x1/iki.txt\" as alias)" >/dev/null; sleep 1; tus x;
 fi
 if [[ $AD != *"[ara]"* ]]; then
 sed 's/\.leftMouseDown/.rightMouseDown/; s/\.leftMouseUp/.rightMouseUp/; s/mouseButton: .left/mouseButton: .right/' /tmp/fare.swift > /tmp/sag.swift; xcrun swiftc /tmp/sag.swift -o /tmp/sag
-sagtik() { /tmp/sag "$1" "$2" 1; sleep 1.5; }
+sagtik() { /tmp/sag "$1" "$2" 1; sleep 2; }
 menuden() { se 'keystroke "Yeni TXT"'; sleep .4; se 'key code 36'; sleep "${1:-1.6}"; }
 echo "== Sağ tıkla yeni TXT"
 pluginkit -m -i $ID.menu; [[ "$(pluginkit -m -i $ID.menu)" == +* ]] && iyi "menü eki açık" || kotu "menü eki kapalı"
 mkdir -p "$T/t"; fi_ activate; finder_ac "$T/t"; tus 1; sagtik 700 450; resim 23-sagtik; menuden; ls -la "$T/t" | tail -1; esit "boş dosya oluştu" "$(ls "$T/t") $(stat -f %z "$T/t/Yeni metin.txt")" "Yeni metin.txt 0"; resim 24-yeni-txt
 se 'keystroke "liste"'; se 'key code 36'; sleep 1; esit "adı hemen yazılabiliyor" "$(ls "$T/t")" liste.txt
 for i in 1 2; do sagtik 700 450; menuden; se 'key code 53'; sleep .5; done; esit "ikincisi numaralı" "$(ls "$T/t" | LC_ALL=C sort | tr '\n' ' ')" "Yeni metin 2.txt Yeni metin.txt liste.txt "
-tus 2; sagtik 400 180; menuden; se 'key code 53'; esit "dosyanın üstünde de" "$(ls "$T/t" | wc -l | tr -d ' ')" 4
+tus 2; sagtik 400 180; resim 23-dosyada; menuden 2; se 'key code 53'; esit "dosyanın üstünde de" "$(ls "$T/t" | wc -l | tr -d ' ')" 4
 fi_ 'close every window'; sleep 1; sagtik 400 600; menuden 3; se 'keystroke "masada"'; se 'key code 36'; sleep 1.5; esit "masaüstünde" "$(ls "$HOME/Desktop")" masada.txt; tail -3 ~/Library/Logs/"$E.log" | cut -c1-200; resim 25-masada; esit "masaüstü için pencere açılmaz" "$(kac)" 0; grep "masada " ~/Library/Logs/"$E.log" | tail -2; rm -f "$HOME/Desktop"/*.txt
 
 echo "== Aynı isimli klasörleri birleştir"
@@ -197,7 +197,7 @@ hazir; echo dolu > "$T/b2/hedef/Ayni/h"; iki; secb "$T/b1/Ayni" 2>/dev/null; iki
 hazir; mkdir "$HOME/Desktop/Ayni"; echo m > "$HOME/Desktop/Ayni/m"; sleep 2; iki; sur Ayni 400 600; sorusuz "masaüstüne bırak"; esit "masaüstünde birleşti" "$(ic "$HOME/Desktop/Ayni")" "alt/a.txt=a bir.txt=1 m=m "; rm -rf "$HOME/Desktop/Ayni"
 hed() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.2; }
 hazir; finder_ac "$T/b1"; secb "$T/b1/Ayni"; tus x; hed "$T/b2"; tus v; sleep 1.5; sorusuz "⌘X ⌘V"; esit "kes yapıştır birleşti" "$(ic "$T/b2/Ayni")| $(ic "$T/b1")" "$BR| "
-hazir; mkdir -p "$T/b3/Ayni"; echo b3 > "$T/b3/Ayni/b3"; finder_ac "$T/b3"; secb "$T/b3/Ayni"; tus c; hed "$T/b2"; yeri() { osascript -e "tell application \"System Events\" to tell process \"Finder\" to get position of $1" 2>&1 | tr -d ','; }; read -r X Y < <(yeri 'menu bar item "Edit" of menu bar 1'); echo "menü: $X $Y"; /tmp/fare $((X+15)) $((Y+12)) 1; sleep .8; read -r X Y < <(yeri 'menu item "Paste" of menu 1 of menu bar item "Edit" of menu bar 1'); echo "yapıştır: $X $Y"; resim 30-menu; [[ "$X" =~ ^[0-9]+$ ]] && /tmp/fare $((X+20)) $((Y+8)) 1; sleep 3; sorusuz "menüden yapıştır"; esit "menüden yapıştırınca da" "$(ic "$T/b2/Ayni")" "alt/b.txt=b b3=b3 iki.txt=2 "; rm -rf "$T/b3"
+hazir; mkdir -p "$T/b3/Ayni"; echo b3 > "$T/b3/Ayni/b3"; finder_ac "$T/b3"; secb "$T/b3/Ayni"; tus c; hed "$T/b2"; yeri() { osascript -e "tell application \"System Events\" to tell process \"Finder\" to get position of $1" 2>&1 | tr -d ','; }; read -r X Y < <(yeri 'menu bar item "Edit" of menu bar 1'); echo "menü: $X $Y"; /tmp/fare $((X+15)) $((Y+12)) 1; sleep .8; read -r X Y < <(yeri '(first menu item of menu 1 of menu bar item "Edit" of menu bar 1 whose name starts with "Paste")'); echo "yapıştır: $X $Y"; resim 30-menu; [[ "$X" =~ ^[0-9]+$ ]] && /tmp/fare $((X+20)) $((Y+8)) 1 || se "key code 53"; sleep 3; sorusuz "menüden yapıştır"; esit "menüden yapıştırınca da" "$(ic "$T/b2/Ayni")" "alt/b.txt=b b3=b3 iki.txt=2 "; rm -rf "$T/b3"
 hdiutil create -size 60m -fs HFS+ -volname "OBUR" /tmp/o.dmg >/dev/null; hdiutil attach /tmp/o.dmg >/dev/null; sleep 1; obur() { rm -rf /Volumes/OBUR/Ayni; mkdir -p /Volumes/OBUR/Ayni; echo o > /Volumes/OBUR/Ayni/o; echo duran > /Volumes/OBUR/Ayni/ayni.txt; }
 obur; hazir; secb "$T/b1/Ayni"; tus c; hed /Volumes/OBUR; tus v; sleep 2; sorusuz "başka diske kopyala"; esit "başka diskte birleşti" "$(ic /Volumes/OBUR/Ayni)| $(ic "$T/b1/Ayni")" "alt/a.txt=a ayni.txt=duran bir.txt=1 o=o | alt/a.txt=a bir.txt=1 "
 obur; hazir; echo gelen > "$T/b1/Ayni/ayni.txt"; secb "$T/b1/Ayni"; tus x; hed /Volumes/OBUR; tus v; sleep 1.5; bas "Atla"; sleep 2; esit "başka diske taşı, atlanan kaybolmaz" "$(ic /Volumes/OBUR/Ayni)| $(ic "$T/b1")" "alt/a.txt=a ayni.txt=duran bir.txt=1 o=o | Ayni/ayni.txt=gelen "; hdiutil detach /Volumes/OBUR >/dev/null
