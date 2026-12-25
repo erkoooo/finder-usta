@@ -93,10 +93,9 @@ killall cfprefsd; ayar iconSize real 104; ayar gridSpacing real 1; ayar showItem
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do echo x > "$M/d$i.txt"; sleep .4; done; sleep 2
 hepsi() { osascript -e 'tell application "Finder" to set {n, p} to {name, desktop position} of every item of desktop' -e 'set o to ""' -e 'repeat with i from 1 to count n' -e 'set o to o & item i of n & "|" & item 1 of item i of p & "|" & item 2 of item i of p & linefeed' -e 'end repeat' -e 'return o' | grep .; }
 hepsi | tee /tmp/b1.txt; D1=$(ls -d /Volumes/2TB* >/dev/null && echo "2TB SSD"); open "$U"; sleep 4; se "keystroke \"w\" using command down"
-fi_ 'set desktop position of disk "2TB SSD" to {(item 1 of (get desktop position of disk "Macintosh HD")), (item 2 of (get desktop position of item "d01.txt" of desktop))}' >/dev/null; sleep 1
 hepsi > /tmp/b1.txt; resim 10-baran-once; echo x > "$M/Gemini.png"; sleep 3; echo "Gemini geldi:"; hepsi | tee /tmp/b2.txt; resim 11-baran-sonra
 b() { grep "^$2|" "$1" | cut -d'|' -f"$3"; }
-esit "HD yerinde" "$(b /tmp/b2.txt "Macintosh HD" 2,3)" "$(b /tmp/b1.txt "Macintosh HD" 2,3)"; esit "Gemini aynı sütunda" "$(b /tmp/b2.txt Gemini.png 2)" "$(b /tmp/b1.txt "Macintosh HD" 2)"
+esit "HD yerinde" "$(b /tmp/b2.txt "Macintosh HD" 2,3)" "$(b /tmp/b1.txt "Macintosh HD" 2,3)"; esit "Gemini, d01'in eski yerinde" "$(b /tmp/b2.txt Gemini.png 2,3)" "$(b /tmp/b1.txt d01.txt 2,3)"; esit "d01, d02'nin eski yerinde" "$(b /tmp/b2.txt d01.txt 2,3)" "$(b /tmp/b1.txt d02.txt 2,3)"
 [ "$(b /tmp/b2.txt Gemini.png 3)" -gt "$(b /tmp/b2.txt "2TB SSD" 3)" ] && iyi "Gemini diskin altında" || kotu "Gemini diskin altında değil"
 awk -F'|' '{for(i in x) if(($2-x[i])^2<900 && ($3-y[i])^2<900) print "üst üste: " n[i] " ve " $1; x[NR]=$2; y[NR]=$3; n[NR]=$1}' /tmp/b2.txt | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"
 echo "== Yük"; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"; sleep 12; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"

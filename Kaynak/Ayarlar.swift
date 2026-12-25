@@ -33,6 +33,9 @@ final class Durum: ObservableObject {
   @Published private(set) var erisim = Izin.erisim
   @Published private(set) var finder = false
   @Published private(set) var sorunca = false
+  /// The size of the main screen as System Settings shows it. The snake reads it anew every time, so it fits every Mac.
+  @Published private(set) var ekran = Durum.ekranBoyu
+  private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   let izci: Izci
   private let masaustu = Masaustu()
   private var saat: Timer?
@@ -43,6 +46,7 @@ final class Durum: ObservableObject {
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
     izci = Izci(Defter(klasor.appendingPathComponent("klasorler.json")))
+    NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in self?.ekran = Durum.ekranBoyu }
   }
 
   var izinTamam: Bool { erisim && finder }

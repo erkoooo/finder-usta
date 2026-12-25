@@ -22,30 +22,41 @@ struct Yilan {
     if let b = simgeler.first(where: { $0.disk && $0.ad == baslangic }), b.x <= alan.sag, b.x > alan.sag - max(tx, 160) * 1.3, b.y >= 0, b.y < alan.ust + max(ty, 130) * 1.2 { a = (b.x, b.y) }
     let ekranda = simgeler.filter { $0.x >= alan.sol && $0.x <= alan.sag && $0.y >= 0 }
     // The person's own icons know the spacing best.
-    dx = Yilan.adim(ekranda.map { a.x - $0.x }, tahmin: tx, en: (boy * 0.95, max(boy * 2.4, tx * 1.2)))
-    dy = Yilan.adim(ekranda.map { $0.y - a.y }, tahmin: ty, en: (boy + 26, max(boy * 1.9, boy + 90)))
-    (x0, y0) = (a.x, a.y)
-    satir = max(1, Int((alan.alt - (dy - boy / 2) - a.y) / dy + 1.001))
-    sutun = max(1, Int((a.x - alan.sol - dx * 0.45) / dx + 1.001))
+    (x0, dx) = Yilan.izgara(ekranda.map { $0.x }, baslangic: a.x, tahmin: tx, en: (boy * 0.95, max(boy * 2.4, tx * 1.2)))
+    (y0, dy) = Yilan.izgara(ekranda.map { $0.y }, baslangic: a.y, tahmin: ty, en: (boy + 26, max(boy * 1.9, boy + 90)))
+    satir = max(1, Int((alan.alt - (dy - boy / 2) - y0) / dy + 1.001))
+    sutun = max(1, Int((x0 - alan.sol - dx * 0.45) / dx + 1.001))
   }
 
-  /// The step that fits most icons, somewhere between the two limits. With too few icons it is the guess.
-  static func adim(_ uzaklik: [Double], tahmin t: Double, en: (Double, Double)) -> Double {
-    let u = uzaklik.filter { $0 > en.0 * 0.8 }
-    let uyan = { (d: Double) in u.filter { abs($0 - ($0 / d).rounded() * d) < 5 } }
-    var adaylar = [Double]()
-    for v in u {
-      for k in stride(from: 1.0, through: 30, by: 1) where v / k >= en.0 && v / k <= en.1 { adaylar.append(v / k) }
+  /// The lines that most icons stand on: how far apart they are, and which one is next to the start.
+  /// With too few icons the guess stays, beginning exactly at the start.
+  static func izgara(_ yerler: [Double], baslangic a: Double, tahmin t: Double, en: (Double, Double)) -> (Double, Double) {
+    // Icons in one line count together, with their number.
+    var hat = [(v: Double, n: Double)]()
+    for v in yerler.sorted() {
+      if let s = hat.last, v - s.v < 3 { hat[hat.count - 1] = ((s.v * s.n + v) / (s.n + 1), s.n + 1) } else { hat.append((v, 1)) }
     }
-    let puanli = adaylar.map { (d: $0, puan: uyan($0).count) }
-    guard let iyi = puanli.map({ $0.puan }).max(), iyi >= 3 else {
-      // One or two icons only count when they agree with the guess.
-      return puanli.filter { abs($0.d - t) < t * 0.12 }.min { ($0.puan, -abs($0.d - t)) > ($1.puan, -abs($1.d - t)) }?.d ?? t
+    let uyan = { (d: Double, o: Double) in hat.filter { abs($0.v - o - (($0.v - o) / d).rounded() * d) < 4 } }
+    var aday = [(d: Double, o: Double, puan: Double)]()
+    for (i, p) in hat.enumerated() {
+      for q in hat[(i + 1)...] {
+        for k in stride(from: 1.0, through: 30, by: 1) {
+          let d = (q.v - p.v) / k
+          if d < en.0 { break }
+          if d > en.1 { continue }
+          let u = uyan(d, p.v)
+          // Two lines alone prove nothing, unless they agree with the guess.
+          if u.count >= 3 || abs(d - t) < t * 0.12 { aday.append((d, p.v, u.reduce(0) { $0 + $1.n })) }
+        }
+      }
     }
     // Half a step fits as well as a whole one, so the longest of the good ones is right.
-    let d = puanli.filter { Double($0.puan) >= Double(iyi) * 0.95 }.map { $0.d }.max()!
-    let k = uyan(d).map { (v: $0, k: ($0 / d).rounded()) }
-    return k.reduce(0) { $0 + $1.v * $1.k } / k.reduce(0) { $0 + $1.k * $1.k }
+    guard let iyi = aday.map({ $0.puan }).max(), let s = aday.filter({ $0.puan >= iyi * 0.95 }).max(by: { $0.d < $1.d }) else { return (a, t) }
+    let u = uyan(s.d, s.o).map { (k: (($0.v - s.o) / s.d).rounded(), v: $0.v, n: $0.n) }
+    let n = u.reduce(0) { $0 + $1.n }, mk = u.reduce(0) { $0 + $1.k * $1.n } / n, mv = u.reduce(0) { $0 + $1.v * $1.n } / n
+    let d = u.reduce(0) { $0 + $1.n * ($1.k - mk) * ($1.v - mv) } / u.reduce(0) { $0 + $1.n * ($1.k - mk) * ($1.k - mk) }
+    let o = mv - mk * d, cizgi = o + ((a - o) / d).rounded() * d
+    return (abs(cizgi - a) <= d * 0.3 ? cizgi : a, d)
   }
 
   var uzunluk: Int { satir * sutun }

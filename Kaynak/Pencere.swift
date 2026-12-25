@@ -52,6 +52,7 @@ struct AnaPencere: View {
           if !o.hazir { Text("Sırada").font(.system(size: 11, weight: .medium)).foregroundColor(soluk).padding(.horizontal, 7).padding(.vertical, 1).background(Capsule().fill(koyu.opacity(0.08))) }
         }
         Text(o.aciklama).font(.system(size: 12.5)).foregroundColor(soluk.opacity(o.hazir ? 1 : 0.8)).fixedSize(horizontal: false, vertical: true)
+        if o.id == "yilan" { Text("Ekran: \(d.ekran), Sistem Ayarları’ndan otomatik.").font(.system(size: 12.5)).foregroundColor(soluk).fixedSize(horizontal: false, vertical: true) }
       }
       Spacer(minLength: 0)
     }

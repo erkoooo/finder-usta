@@ -7,7 +7,7 @@ Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çal
 | Özellik | Durum |
 |---|---|
 | Klasör görünümünü hatırla (görünüm, simge boyutu) | 1.0'da var |
-| Yılan düzeni (masaüstü) | 1.1'de var |
+| Yılan düzeni (masaüstü) | 1.1'de var, 1.1.1'de her simge aralığında |
 | Son klasörden devam (yeni pencere son kullanılan klasörde açılır) | sırada |
 | Yeni pencere orta boyda (ekranın yüzde 60'ı, ortada) | sırada |
 | Klasör boyutunu göster (sadece listede, dosya sayısı yok) | sırada |
@@ -26,6 +26,7 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `Finder.swift`: Finder ile Apple Events üzerinden konuşur, izinleri sorar.
 - `Izci.swift`: Tıklama, tuş ve Finder'ın kendi haberlerinden sonra bakar. Sürekli çalışan bir saat yoktur.
 - `Yilan.swift`: Masaüstündeki yolu hesaplar: sağ sütundan aşağı, bir sola, yukarı, bir sola, aşağı. Önce diskler, sonra yeni gelen. Yolda duranlar ilk boşluğa kadar birer adım kayar. Kilit yoktur, yolun yanına konan simgeye dokunulmaz.
+  Simge aralığı ve satırlar, kullanıcının kendi simgelerinden okunur. Ekran boyutu her seferinde Sistem Ayarları'ndaki değerdir (HiDPI dahil), elle yazılmaz.
 - `Masaustu.swift`: Masaüstüne bir şey gelince ya da disk takılınca bakar ve simgeleri Finder'a taşıtır. Mac ayarlarını değiştirmez. Finder'da sıralama ya da yığınlar açıksa hiçbir şey yapmaz.
 - `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
 - Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.

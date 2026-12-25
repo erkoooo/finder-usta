@@ -27,10 +27,14 @@ import Foundation
     let yerler: [(Double, Double)] = [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (2, 0), (2, 1), (2, 2), (2, 3), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (4, 1), (4, 1.95), (5, 0), (5, 1), (5, 2), (5, 3), (6, 0), (7, 3), (8, 2), (8, 4), (9, 2), (9, 3), (9, 4), (10, 3), (10, 4)]
     let o = yerler.enumerated().map { i, p in Simge(ad: i == 0 ? "Macintosh HD" : "\(i)", disk: i < 3, x: 1853 - p.0 * 126, y: 92 + p.1 * 156) }
     let z = Yilan(simgeler: o, baslangic: "Macintosh HD", alan: (0, 32, 1920, 1005), boy: 104, aralik: 1)
-    esit("Baran: başlangıç ve aralık", [z.x0, z.y0, z.dx.rounded(), z.dy.rounded()], [1853, 92, 126, 156])
+    esit("Baran: başlangıç ve aralık", [z.x0.rounded(), z.y0.rounded(), z.dx.rounded(), z.dy.rounded()], [1853, 92, 126, 156])
     esit("Baran: altı satır", z.satir, 6)
     let g = z.ekle([Simge(ad: "Gemini", disk: false, x: 900, y: 500)], arasina: o)
     esit("Baran: yeni resim disklerin altında", g.first { $0.ad == "Gemini" }, Simge(ad: "Gemini", disk: false, x: 1853, y: 560))
+    // The startup disk stands a little higher than the row of the others, as after a change of the icon size.
+    let kayik = o.map { $0.ad == "Macintosh HD" ? Simge(ad: $0.ad, disk: true, x: 1855, y: 70) : $0 }
+    let k = Yilan(simgeler: kayik, baslangic: "Macintosh HD", alan: (0, 32, 1920, 1005), boy: 104, aralik: 1)
+    esit("kayık diskte de aynı sıralar", [k.x0.rounded(), k.y0.rounded(), k.dx.rounded(), k.dy.rounded()], [1853, 92, 126, 156])
     esit("Baran: diskler yerinde", g.contains { $0.disk }, false)
     esit("Baran: yeni resim ve ilk boşluğa kadar 13 simge", g.count, 14)
     var f = Fark()
