@@ -11,7 +11,7 @@ struct Ozellik: Identifiable {
       .init(id: "gorunum", ad: "Klasör görünümünü hatırla", aciklama: "Her klasör, seçtiğin görünüm ve simge boyutuyla açılır.", hazir: true),
       .init(id: "son", ad: "Son klasörden devam", aciklama: "Yeni Finder penceresi en son kullandığın klasörde açılır.", hazir: true),
       .init(id: "boyut", ad: "Klasör boyutunu göster", aciklama: "Listede her klasörün boyutunu yazar.", hazir: true),
-      .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV, AVI, WMV ve 3GP videoların küçük resmini gösterir, boşluk tuşuyla oynatır.", hazir: true)]),
+      .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV ve WMV videoların küçük resmini gösterir, boşluk tuşuyla oynatır.", hazir: true)]),
     ("Masaüstü", [
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [

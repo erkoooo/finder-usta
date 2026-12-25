@@ -37,7 +37,8 @@ static AVCodecContext *cozucu(AVFormatContext *b, int i, int hizli) {
   const AVCodec *k = NULL;
   AVBufferRef *aygit = NULL;
 #ifdef __APPLE__
-  if (hizli && p->codec_type == AVMEDIA_TYPE_VIDEO) av_hwdevice_ctx_create(&aygit, AV_HWDEVICE_TYPE_VIDEOTOOLBOX, NULL, NULL, 0);
+  // Only for those the graphics chip knows. Others, such as H.263, would show nothing at all.
+  if (hizli && (p->codec_id == AV_CODEC_ID_H264 || p->codec_id == AV_CODEC_ID_HEVC || p->codec_id == AV_CODEC_ID_VP9)) av_hwdevice_ctx_create(&aygit, AV_HWDEVICE_TYPE_VIDEOTOOLBOX, NULL, NULL, 0);
 #endif
   // The own AV1 decoder only works with a graphics chip that knows it. dav1d always does.
   if (p->codec_id == AV_CODEC_ID_AV1) k = avcodec_find_decoder_by_name("libdav1d");
@@ -211,7 +212,10 @@ void film_oku(Film *f, FilmParca *p) {
 int film_git(Film *f, double z) {
   int64_t h = (int64_t)((z + f->bas) * AV_TIME_BASE);
   int r = avformat_seek_file(f->b, -1, INT64_MIN, h, h, 0);
+  // Before the first picture there is nothing in some files. Then the first one after it, or the very beginning of the file.
+  if (r < 0) r = avformat_seek_file(f->b, -1, INT64_MIN, h, INT64_MAX, 0);
   if (r < 0) r = av_seek_frame(f->b, -1, h, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY);
+  if (r < 0 && z < 1) r = av_seek_frame(f->b, -1, 0, AVSEEK_FLAG_BYTE);
   if (r < 0) return 0;
   if (f->v) avcodec_flush_buffers(f->v);
   if (f->s) avcodec_flush_buffers(f->s);
