@@ -27,7 +27,7 @@ finder_ac() { fi_ 'close every window' >/dev/null; fi_ "activate" >/dev/null; fi
 AD=$(git log -1 --format=%s); KENDI="$HOME/Kendi"
 B='tell application "System Events" to tell process "Finder" to get value of every static text of every UI element of every row of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of'
 boylar() { osascript -e "$B (first window whose name is \"$1\")" 2>&1 | tr ',' '\n' | grep -cE '[0-9] (MB|KB|bytes|Byte|Bytes|bayt)|Zero|Null|Sıfır'; }
-TN=0; taze() { TN=$((TN+1)); local k="$HOME/taze$TN"; mkdir -p "$k/a"; dd if=/dev/urandom of="$k/a/x" bs=1m count=3 2>/dev/null; finder_ac "$k"; tus 2; sleep 2.5; esit "$1: hiç açılmamış klasörde boyut" "$(boylar "taze$TN")" 1; echo "  genel: $(defaults read com.apple.finder StandardViewSettings | grep calc | tr -d '\n') $(grep "boyut .*taze$TN" ~/Library/Logs/"$E.log")"; fi_ 'close every window' >/dev/null; }
+TN=0; taze() { TN=$((TN+1)); local k="$HOME/taze$TN"; mkdir -p "$k/a"; dd if=/dev/urandom of="$k/a/x" bs=1m count=3 2>/dev/null; finder_ac "$k"; tus 2; sleep 4; esit "$1: hiç açılmamış klasörde boyut" "$(boylar "taze$TN")" 1; echo "  genel: $(defaults read com.apple.finder StandardViewSettings | grep calc | tr -d '\n') $(grep "boyut .*taze$TN" ~/Library/Logs/"$E.log")"; fi_ 'close every window' >/dev/null; }
 sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu cikti/*.dmg >/dev/null; ls /tmp/fu; ditto "/tmp/fu/$E.app" "$U"; hdiutil detach /tmp/fu >/dev/null
 klasorler "$HOME/Kiyas"; klasorler "$T"
 

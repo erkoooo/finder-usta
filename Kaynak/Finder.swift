@@ -86,12 +86,15 @@ final class FinderBag {
   end yerlestir
 
   -- 0: was so already, 1: shows when the folder is entered again, 2: shows now
-  on boyutlar(n, olsun)
+  on boyutlar(n, olsun, yenile)
     with timeout of 5 seconds
       tell application id "com.apple.finder"
         set w to Finder window id n
-        if calculates folder sizes of list view options of w is olsun then return 0
-        set calculates folder sizes of list view options of w to olsun
+        if calculates folder sizes of list view options of w is olsun then
+          if not yenile then return 0
+        else
+          set calculates folder sizes of list view options of w to olsun
+        end if
         if (count of (get selection)) > 0 then return 1
         try
           set k to target of w
@@ -164,7 +167,7 @@ final class FinderBag {
     _ = betik.cagir("yerlestir", s.map { NSAppleEventDescriptor(int32: Int32($0)) })
   }
   /// Folder sizes in the list of this window. A folder with list settings of its own doesn't follow the general setting.
-  func boyutlar(_ n: Int, _ olsun: Bool) -> Int? { (betik.cagir("boyutlar", [.init(int32: Int32(n)), .init(boolean: olsun)])?.int32Value).map { Int($0) } }
+  func boyutlar(_ n: Int, _ olsun: Bool, yenile: Bool = false) -> Int? { (betik.cagir("boyutlar", [.init(int32: Int32(n)), .init(boolean: olsun), .init(boolean: yenile)])?.int32Value).map { Int($0) } }
   func yollar() -> [String] {
     guard let d = betik.cagir("yollar", []), d.numberOfItems > 0 else { return [] }
     return (1...d.numberOfItems).compactMap { d.atIndex($0)?.stringValue }

@@ -2,7 +2,7 @@ import AppKit
 
 /// Has Finder write the size of every folder in its lists. Finder counts itself, this only switches its own "Calculate all sizes" on.
 final class Boyut {
-  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0)
+  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0), ikinci: String?
   private static var suruyor = false
   /// Folders with list settings of their own where this app switched the sizes on
   private static var acilan: [String] {
@@ -27,9 +27,11 @@ final class Boyut {
     if t - giris.zaman < 1 { return 1.1 - (t - giris.zaman) }
     if NSEvent.pressedMouseButtons != 0 { return 1 }
     if Boyut.gorunuyor() == false {
-      let r = finder.boyutlar(p.id, true)
+      let r = finder.boyutlar(p.id, true, yenile: ikinci == p.yol)
       iz("boyut \(p.yol): \(r ?? -1)")
-      if let r = r, r > 0 { Boyut.acilan.append(p.yol) }
+      // It is on, only Finder doesn't show it yet. One more look, then the folder is entered anew.
+      if r == 0, ikinci != p.yol { ikinci = p.yol; return 1.2 }
+      if let r = r, r > 0, ikinci != p.yol { Boyut.acilan.append(p.yol) }
     }
     tamam.insert(p.yol)
     return nil
