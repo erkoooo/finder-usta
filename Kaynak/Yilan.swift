@@ -62,8 +62,15 @@ struct Yilan {
     var tasinan = [String: Simge]()
     // The first of several sits first, and a disk before every file.
     for n in yeni.filter({ !$0.disk }).reversed() + yeni.filter({ $0.disk }).reversed() {
+      let diskli = { (i: Int) in yolda[i].contains { $0.disk } }
       var i = 0
-      while i < uzunluk, yolda[i].contains(where: { $0.disk }) { i += 1 }
+      if n.disk {
+        while i < uzunluk, diskli(i) { i += 1 }
+      } else {
+        // One place may be free among the disks: one of them is unplugged at the moment.
+        let sayi = (0..<satir).filter(diskli).count
+        i = (0..<min(satir, sayi + 1)).filter(diskli).max().map { $0 + 1 } ?? 0
+      }
       var elde = [n]
       while i < uzunluk, !elde.isEmpty {
         // A disk somewhere else on the way was put there by the person.

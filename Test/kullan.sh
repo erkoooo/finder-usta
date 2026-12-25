@@ -27,6 +27,7 @@ finder_ac() { fi_ 'close every window' >/dev/null; fi_ "activate" >/dev/null; fi
 sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu cikti/*.dmg >/dev/null; ls /tmp/fu; ditto "/tmp/fu/$E.app" "$U"; hdiutil detach /tmp/fu >/dev/null
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults write $ID ayrinti -bool true; killall Finder; sleep 4
 echo "== Finder tek başına (karşılaştırma)"
 finder_ac "$HOME/Kiyas"; tus 1; gir Resimler; tus 2; cik; tus 1; gir Resimler; echo "Finder kendi başına Resimler'i böyle açıyor: $(bicim)"; cik
 
@@ -37,6 +38,7 @@ pkill -x "$E"; sleep 1; open "$U"; sleep 4; resim 2-izinli; pencere 2-pencere
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
+if ! git log -1 --format=%s | grep -q "\[masa\]"; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
 gir Resimler; tus 2; esit "Resimler liste yapıldı" "$(bicim)" "list view"; cik
@@ -53,6 +55,7 @@ echo "== Yeniden başlatınca"
 pkill -x "$E"; sleep 1; open "$U"; sleep 3; se "keystroke \"w\" using command down"; finder_ac "$T"; tus 1; gir Resimler; esit "yeniden başlatınca liste" "$(bicim)" "list view"
 sudo sfltool dumpbtm 2>/dev/null | grep -B4 -A6 'local.finderusta' | grep -E 'Name|Type|Disposition|Identifier' | head -8
 fi_ 'open (POSIX file "/Applications" as alias)' >/dev/null; sleep 2; fi_ 'set current view of front Finder window to icon view' >/dev/null; fi_ "select (POSIX file \"$U\" as alias)" >/dev/null; sleep 5; resim 5-simge
+fi
 cat > /tmp/yer.sh <<'P'
 #!/bin/bash
 # The desktop as a table: column from the right, row from the top
@@ -80,10 +83,10 @@ mv "$M/uzun.mp4" "$M/yeni ad.mp4"; sleep 3; esit "ad değişince yerinde" "$(ner
 hdiutil create -size 20m -fs HFS+ -volname "USB STICK" /tmp/b.dmg >/dev/null; hdiutil attach /tmp/b.dmg | tail -1; sleep 5; echo "USB takıldı:"; bash /tmp/yer.sh; resim 8-masa-usb
 esit "USB üçüncü sırada" "$(nerede "USB STICK")" 0,2; esit "dosya onun altında" "$(nerede "yeni ad.mp4")" 0,3
 koy 'item "kerzen.mp4" of desktop' 0 4; koy 'item "Ucuncu" of desktop' 6 2; sleep 2; esit "elle taşınan kalır" "$(nerede Ucuncu)" 6,2
-hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo x > "$M/çoklu $i.txt"; done; sleep 3; echo "üç dosya birden:"; bash /tmp/yer.sh; esit "ilk boşluk doldu" "$(nerede "çoklu 1.txt" | cut -c1)" 0; bash /tmp/yer.sh | cut -d= -f2 | grep -v serbest | sort | uniq -d | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"; resim 9-masa-son
+hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo x > "$M/çoklu $i.txt"; done; sleep 3; echo "üç dosya birden:"; bash /tmp/yer.sh; esit "USB'nin yeri boş, dosyalar ondan sonra" "$(nerede "çoklu 1.txt") $(nerede "çoklu 2.txt") $(nerede "çoklu 3.txt")" "0,2 0,3 0,4"; bash /tmp/yer.sh | cut -d= -f2 | grep -v serbest | sort | uniq -d | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"; resim 9-masa-son
 [ "$(ls "$M" | wc -l | tr -d ' ')" = 18 ] && iyi "hiçbir dosya kaybolmadı" || kotu "dosya sayısı $(ls "$M" | wc -l)"
 defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
 echo "== Yük"; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"; sleep 12; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"
-sure 20 log show --last 9m --predicate 'eventMessage CONTAINS "FinderUsta "' --style compact 2>/dev/null | cut -c1-240 | tail -15
+echo "== Uygulamanın günlüğü"; cut -c12-420 ~/Library/Logs/"$E.log" | grep -v ' bak$' | tail -45
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"
 [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"

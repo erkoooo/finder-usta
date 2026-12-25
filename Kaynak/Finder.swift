@@ -128,4 +128,14 @@ enum Izin {
   }
 }
 
-func gunluk(_ s: String) { NSLog("FinderUsta %@", s) }
+/// Troubles go into ~/Library/Logs/Finder Usta.log. The file starts anew when it gets big.
+func gunluk(_ s: String) {
+  let u = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask)[0].appendingPathComponent("Logs/Finder Usta.log")
+  var d = (try? Data(contentsOf: u)) ?? Data()
+  if d.count > 200_000 { d = Data() }
+  d.append(Data("\(ISO8601DateFormatter().string(from: Date())) \(s)\n".utf8))
+  try? d.write(to: u)
+}
+
+/// Every step, only when "ayrinti" is set for a test.
+func iz(_ s: @autoclosure () -> String) { if UserDefaults.standard.bool(forKey: "ayrinti") { gunluk(s()) } }

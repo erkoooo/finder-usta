@@ -19,6 +19,9 @@ import Foundation
     esit("yoldan uzaktaki kalır, üstüne konmaz", yap([hd, ssd, s("a", 0, 2), Simge(ad: "x", disk: false, x: 934 - 60, y: 71 + 3 * 112 + 50)], [n]), ["a 1,2", "yeni 0,2"])
     esit("yeni disk dosyalardan önce", yap([hd, ssd, s("a", 0, 2)], [Simge(ad: "Stick", disk: true, x: 700, y: 300)]), ["Stick 0,2", "a 0,3"])
     esit("iki yeni sırayla", yap([hd, ssd], [n, Simge(ad: "yeni 2", disk: false, x: 640, y: 500)]), ["yeni 0,2", "yeni 2 0,3"])
+    let hdd = s("HDD", 0, 2, disk: true)
+    esit("çıkan diskin yeri boş kalır", yap([hd, hdd], [n]), ["yeni 0,3"])
+    esit("takılınca yerine döner", yap([hd, hdd, s("a", 0, 3)], [Simge(ad: "SSD", disk: true, x: 700, y: 300)]), ["SSD 0,1"])
     // His own spacing, taken from the picture of his desktop
     let o = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 4), (3, 1), (5, 3), (9, 4)].map { Simge(ad: "\($0)", disk: false, x: 1148.5 - Double($0.0) * 95.3, y: 39 + Double($0.1) * 117.9) }
     let z = Yilan(simgeler: o + [Simge(ad: "HD", disk: true, x: 1148, y: 39)], baslangic: "HD", alan: (0, 30, 1200, 728), boy: 72, aralik: 34)

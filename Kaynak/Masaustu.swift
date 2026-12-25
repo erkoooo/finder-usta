@@ -93,8 +93,19 @@ final class Masaustu {
     return [kAXTextFieldRole, kAXTextAreaRole].contains(r as? String ?? "")
   }
 
+  /// Finder answers with a list of two numbers or with an old QuickDraw point, where the height comes first.
+  private static func nokta(_ d: NSAppleEventDescriptor?) -> (x: Double, y: Double)? {
+    guard let d = d else { return nil }
+    if d.numberOfItems == 2, let x = d.atIndex(1), let y = d.atIndex(2) { return (Double(x.int32Value), Double(y.int32Value)) }
+    let v = d.data
+    guard v.count == 4 else { return nil }
+    let s = v.withUnsafeBytes { ($0.loadUnaligned(fromByteOffset: 0, as: Int16.self), $0.loadUnaligned(fromByteOffset: 2, as: Int16.self)) }
+    return (Double(s.1), Double(s.0))
+  }
+
   private func simdi() {
     guard calisiyor else { return }
+    iz("bak")
     if adYaziliyor, sabir < 60 { sabir += 1; sirala([0.5]); return }
     sabir = 0
     guard let d = betik.cagir("oku", []), d.numberOfItems == 6, let adlar = d.atIndex(4), let yerler = d.atIndex(5), let turler = d.atIndex(6) else { return }
@@ -102,11 +113,12 @@ final class Masaustu {
     var liste = [Simge]()
     if adlar.numberOfItems > 0 {
       for i in 1...adlar.numberOfItems {
-        guard let ad = adlar.atIndex(i)?.stringValue, let p = yerler.atIndex(i), p.numberOfItems == 2 else { continue }
-        liste.append(Simge(ad: ad, disk: turler.atIndex(i)?.typeCodeValue == 0x63646973, x: Double(p.atIndex(1)?.int32Value ?? -1), y: Double(p.atIndex(2)?.int32Value ?? -1)))
+        guard let ad = adlar.atIndex(i)?.stringValue, let p = Masaustu.nokta(yerler.atIndex(i)) else { continue }
+        liste.append(Simge(ad: ad, disk: turler.atIndex(i)?.typeCodeValue == 0x63646973, x: p.x, y: p.y))
       }
     }
     let yeni = fark.bak(liste)
+    iz("masaüstü: \(liste.count) simge, \(adlar.numberOfItems) ad, yeni: \(yeni.map { $0.ad })")
     guard !yeni.isEmpty else { return }
     // When the person lets Finder sort the desktop or stack it, Finder decides.
     guard d.atIndex(1)?.booleanValue == true, ["None", ""].contains(ayar?["GroupBy"] as? String ?? "") else { return }
@@ -123,6 +135,7 @@ final class Masaustu {
       for (i, x) in [NSAppleEventDescriptor(string: s.ad), .init(int32: s.disk ? 1 : 0), .init(int32: Int32(s.x)), .init(int32: Int32(s.y))].enumerated() { b.insert(x, at: i + 1) }
       l.insert(b, at: l.numberOfItems + 1)
     }
+    iz("yol \(y), taşınan: \(tasi)")
     _ = betik.cagir("tasi", [l])
     fark.tasindi(tasi)
   }
