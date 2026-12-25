@@ -28,7 +28,7 @@ final class Birlestir {
   """
   private let betik = Betik(Birlestir.metin)
   private lazy var gozu = FinderGozu([kAXWindowCreatedNotification]) { [weak self] _ in self?.bak() }
-  private var dinleyiciler = [Any](), saatci: Timer?, baslangic = 0.0, sonSoru = "", soruZamani = 0.0, soruBitti = false, panoSayisi = 0
+  private var dinleyiciler = [Any](), saatci: Timer?, baslangic = 0.0, sonSoru = "", soruZamani = 0.0, soruBitti = false, sonTik = 0.0, panoSayisi = 0
   private var suruklenen: Hareket?, yapistirilan: Hareket?, kuyruk = [() -> Void](), mesgul = false
   private var saat: TimeInterval { ProcessInfo.processInfo.systemUptime }
   private(set) var calisiyor = false
@@ -74,7 +74,7 @@ final class Birlestir {
   /// The mouse was let go. Was something carried, and where to?
   private func birakildi(_ e: NSEvent) {
     let p = NSPasteboard(name: .drag)
-    guard p.changeCount != panoSayisi, let yer = e.cgEvent?.location else { return }
+    guard p.changeCount != panoSayisi, let yer = e.cgEvent?.location else { sonTik = saat; return }
     panoSayisi = p.changeCount
     let n = Birlestir.dosyalar(p)
     guard n.contains(where: { Birlesme.klasorMu(Yol($0)) }) else { return }
@@ -137,11 +137,22 @@ final class Birlestir {
       }
       return nil
     }
-    let a = bul(suruklenen), b = bul(yapistirilan) ?? bul(panodan(tasima: false))
-    guard let x = a, let y = b else { return (a ?? b).map { ($0.kaynak, $0.hedef, $0.tasima) } }
-    // Both would fit. The later one it was. Pasting from the menu has no time, then it stays Finder's question.
-    if x.kaynak != y.kaynak || x.hedef != y.hedef, y.zaman > saat - 0.5, yapistirilan?.zaman != y.zaman { return nil }
-    return x.zaman > y.zaman ? (x.kaynak, x.hedef, x.tasima) : (y.kaynak, y.hedef, y.tasima)
+    // Something was carried since, and where it was let go isn't known yet.
+    guard NSPasteboard(name: .drag).changeCount == panoSayisi else { return nil }
+    let a = bul(suruklenen), b = bul(yapistirilan)
+    guard let x = a.map({ x in b.map { $0.zaman > x.zaman ? $0 : x } ?? x }) ?? b else {
+      // Neither carried nor pasted by key, so it was the menu.
+      return bul(panodan(tasima: false)).map { ($0.kaynak, $0.hedef, false) }
+    }
+    // Clicked since then? Then it may as well have been the menu. If that would mean other folders, nobody can tell, and it stays Finder's question.
+    if sonTik > x.zaman + 0.2, let m = bul(panodan(tasima: false)), m.kaynak != x.kaynak || m.hedef != x.hedef { return nil }
+    return (x.kaynak, x.hedef, x.tasima)
+  }
+
+  /// Every folder is answered for once. What was carried or pasted earlier must never be taken for something new.
+  private func kullanildi(_ u: URL) {
+    suruklenen?.neler.removeAll { $0 == u }
+    yapistirilan?.neler.removeAll { $0 == u }
   }
 
   /// Is this name in the text, in quotation marks of whatever kind?
@@ -188,8 +199,11 @@ final class Birlestir {
       let dugme = { (s: String) -> AXUIElement? in dugmeler.first { Birlestir.sozler[s]?.contains($0.ad) ?? false }?.e }
       guard dugme("degistir") != nil else { continue }
       if metin != sonSoru { (sonSoru, soruZamani, soruBitti) = (metin, saat, false) }
-      // The news that something was let go sometimes comes a moment after the question.
-      if !soruBitti { soruBitti = cevapla(metin, birlestir: dugme("birlestir"), gec: dugme("atla") ?? dugme("dur")) || saat - soruZamani > 3 }
+      // The news of the mouse or the key sometimes comes a moment after the question. First everything has to have arrived.
+      if !soruBitti, saat - soruZamani > 0.3 {
+        soruBitti = cevapla(metin, birlestir: dugme("birlestir"), gec: dugme("atla") ?? dugme("dur"))
+        if !soruBitti, saat - soruZamani > 3 { soruBitti = true; iz("soru eşleşmedi: \(metin.prefix(80))") }
+      }
       return
     }
     sonSoru = ""
@@ -210,7 +224,8 @@ final class Birlestir {
 
   /// - Returns: false if it isn't clear yet which folders are meant
   private func cevapla(_ soru: String, birlestir: AXUIElement?, gec: AXUIElement?) -> Bool {
-    guard let (kaynak, hedef, tasima) = eslestir(soru, sure: birlestir == nil ? 60 : 600) else { iz("soru eşleşmedi: \(soru.prefix(80))"); return false }
+    guard let (kaynak, hedef, tasima) = eslestir(soru, sure: birlestir == nil ? 30 : 300) else { return false }
+    kullanildi(kaynak)
     DispatchQueue.global(qos: .userInitiated).async {
       // macOS may ask here whether this app may look into the folder. If not, Finder's question simply stays.
       guard let b = try? Birlesme(kaynak: Yol(kaynak), hedef: Yol(hedef)) else { return gunluk("birleştir: klasör okunamadı") }
