@@ -216,7 +216,7 @@ fi
 if [[ $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
 echo "== Video önizlemesi"
 for k in resim film; do [[ "$(pluginkit -m -i $ID.$k)" == +* ]] && iyi "$k eki açık" || kotu "$k eki: $(pluginkit -m -i $ID.$k)"; done
-mkdir -p "$T/v"; cp "$PWD"/Test/video/* "$T/v/"; sleep 1; for f in "$T"/v/*; do echo "$(basename "$f") $(mdls -raw -name kMDItemContentType "$f")"; done
+mkdir -p "$T/v"; cp "$PWD"/Test/video/* "$T/v/"; sleep 1; for f in "$T"/v/*; do echo "$(basename "$f") $(swift - "$f" <<<'import Foundation; print((try? URL(fileURLWithPath: CommandLine.arguments[1]).resourceValues(forKeys: [.contentTypeKey]).contentType?.identifier) ?? "?")' 2>&1 | tail -1)"; done
 kayitlar() { log show --last "${1:-2m}" --style compact --predicate 'subsystem == "local.finderusta"' 2>/dev/null | grep -v '^Timestamp' | sed -E 's/^[^ ]+ ([^ ]+) .*\] /\1 /' | tail -"${2:-40}"; }
 cat > /tmp/kr.swift <<'P'
 import QuickLookThumbnailing
@@ -240,7 +240,17 @@ for f in h264.mkv hevc10.mkv vp9.webm av1.webm eski.flv xvid.avi film.wmv tel.3g
 bosluk siyah.mkv 2; resim 33-once; echo "-- ortaya tık: durur"; /tmp/fare 512 380 1; sleep 1; resim 34-durdu; /tmp/fare 512 380 1; sleep 11; echo "-- sonu"; resim 35-son; kayitlar 25s; se 'key code 53'
 bosluk bozuk.mkv 2; resim 36-bozuk; se 'key code 53'; sleep 1
 tus 4; sleep .5; fi_ "select (POSIX file \"$T/v/siyah.mkv\" as alias)" >/dev/null; sleep 3; resim 37-galeri; tus 3; sleep 1; fi_ "select (POSIX file \"$T/v/siyah.mkv\" as alias)" >/dev/null; sleep 3; resim 38-sutun; kayitlar 14s; tus 1
-ps -Ao %cpu,rss,comm | grep 'FinderUsta[RF]'; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i finderusta && kotu "ek çöktü"
+ps -Ao %cpu,rss,comm | grep 'FinderUsta[RF]'; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i finderusta && { kotu "ek çöktü"; for f in ~/Library/Logs/DiagnosticReports/FinderUsta*.ips; do python3 - "$f" <<'Y'
+import json,sys
+d=json.loads(open(sys.argv[1]).read().split('\n',1)[1])
+print(sys.argv[1][-22:],d.get('exception'),d.get('termination',{}).get('indicator'),json.dumps(d.get('asi',{}))[:300])
+r=d.get('usedImages',[])
+for t in d['threads']:
+  if t.get('triggered'):
+    print('  '+' < '.join(f"{r[k['imageIndex']].get('name','?')}:{k.get('symbol','?')[:70]}{(' '+str(k.get('sourceLine'))) if k.get('sourceLine') else ''}" for k in t['frames'][:14]))
+if 'lastExceptionBacktrace' in d: print('  istisna: '+' < '.join(k.get('symbol','?')[:80] for k in d['lastExceptionBacktrace'][:10]))
+Y
+done | awk '!g[$0]++' | head -30; }
 fi
 fi
 [[ $AD == *"[yeni]"* || $AD == *"[ara]"* || $AD == *"[uc]"* || $AD == *"[film]"* ]] && { echo "== Uygulamanın günlüğü"; cut -c12-400 ~/Library/Logs/"$E.log" | tail -80; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }

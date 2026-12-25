@@ -75,8 +75,8 @@ private let kayit = Logger(subsystem: "local.finderusta", category: "film")
     cizgi.isHidden = o.sure <= 0
     toplam.stringValue = o.sure > 0 ? FinderUstaFilm.sure(o.sure) : ""
     dugme.image = FinderUstaFilm.simge("play.fill")
-    // In the small preview beside the files it waits, as Finder's own films do.
-    let oyna = once.width >= 400 || once.width == 0
+    // Beside the files, in a column or in the gallery, it waits, as Finder's own films do. There it has its size already.
+    let oyna = once.width == 0
     o.basla(oyna: oyna) { [weak self] in
       let kodek = withUnsafeBytes(of: o.bilgi.kodek) { String(cString: $0.bindMemory(to: CChar.self).baseAddress!) }
       let ms = Int(Date().timeIntervalSince(t) * 1000), pencere = self?.view.window.map { "\($0.className) \($0.frame.size)" } ?? "yok"
