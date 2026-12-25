@@ -2,9 +2,9 @@
 # Builds "Finder Usta.app" for both kinds of Mac and packs it into a disk image. Runs in a fresh checkout.
 set -euo pipefail
 cd "$(dirname "$0")"
-V=1.0; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
+V=1.1; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
 mkdir -p cikti/ara; A="cikti/$E.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
-echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
+echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Kaynak/Yilan.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
 echo "== uygulama"
 for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos13.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
 lipo -create cikti/ara/arm64 cikti/ara/x86_64 -output "$A/Contents/MacOS/$E"

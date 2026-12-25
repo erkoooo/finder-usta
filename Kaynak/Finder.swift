@@ -1,5 +1,31 @@
 import AppKit
 
+/// A script for Finder, compiled once. Its parts are called by name, always in lower case. Only on the main thread.
+final class Betik {
+  private let metin: String
+  init(_ metin: String) { self.metin = metin }
+
+  private lazy var betik: NSAppleScript? = {
+    let s = NSAppleScript(source: metin)
+    var hata: NSDictionary?
+    if s?.compileAndReturnError(&hata) != true { gunluk("betik: \(hata ?? [:])") }
+    return s
+  }()
+
+  func cagir(_ ad: String, _ degerler: [NSAppleEventDescriptor]) -> NSAppleEventDescriptor? {
+    let kod = { (s: String) -> UInt32 in s.utf8.reduce(0) { $0 << 8 | UInt32($1) } }
+    let liste = NSAppleEventDescriptor.list()
+    for (i, d) in degerler.enumerated() { liste.insert(d, at: i + 1) }
+    let olay = NSAppleEventDescriptor(eventClass: kod("ascr"), eventID: kod("psbr"), targetDescriptor: nil, returnID: -1, transactionID: 0)
+    olay.setParam(NSAppleEventDescriptor(string: ad), forKeyword: kod("snam"))
+    olay.setParam(liste, forKeyword: kod("----"))
+    var hata: NSDictionary?
+    let sonuc = betik?.executeAppleEvent(olay, error: &hata)
+    if let hata = hata { gunluk("\(ad): \(hata[NSAppleScript.errorNumber] ?? "?") \(hata[NSAppleScript.errorMessage] ?? "")"); return nil }
+    return sonuc
+  }
+}
+
 /// Asks Finder things and tells it things, through Apple Events. Only on the main thread.
 final class FinderBag {
   struct Pencere { var id: Int; var yol: String; var gorunum: Gorunum }
@@ -68,35 +94,17 @@ final class FinderBag {
   end uygula
   """
 
-  private lazy var betik: NSAppleScript? = {
-    let s = NSAppleScript(source: FinderBag.metin)
-    var hata: NSDictionary?
-    if s?.compileAndReturnError(&hata) != true { gunluk("betik: \(hata ?? [:])") }
-    return s
-  }()
-
-  private func cagir(_ ad: String, _ degerler: [NSAppleEventDescriptor]) -> NSAppleEventDescriptor? {
-    let kod = { (s: String) -> UInt32 in s.utf8.reduce(0) { $0 << 8 | UInt32($1) } }
-    let liste = NSAppleEventDescriptor.list()
-    for (i, d) in degerler.enumerated() { liste.insert(d, at: i + 1) }
-    let olay = NSAppleEventDescriptor(eventClass: kod("ascr"), eventID: kod("psbr"), targetDescriptor: nil, returnID: -1, transactionID: 0)
-    olay.setParam(NSAppleEventDescriptor(string: ad), forKeyword: kod("snam"))
-    olay.setParam(liste, forKeyword: kod("----"))
-    var hata: NSDictionary?
-    let sonuc = betik?.executeAppleEvent(olay, error: &hata)
-    if let hata = hata { gunluk("\(ad): \(hata[NSAppleScript.errorNumber] ?? "?") \(hata[NSAppleScript.errorMessage] ?? "")"); return nil }
-    return sonuc
-  }
+  private let betik = Betik(FinderBag.metin)
 
   /// The front window, unless it shows something that is not a folder, such as a search.
   func onPencere() -> Pencere? {
-    guard let d = cagir("oku", []), d.numberOfItems == 6, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
+    guard let d = betik.cagir("oku", []), d.numberOfItems == 6, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
     let g = Gorunum(bicim: bicim, simge: Int(d.atIndex(4)?.int32Value ?? 64), listeSimge: d.atIndex(5)?.stringValue ?? "kucuk", yazi: Int(d.atIndex(6)?.int32Value ?? 12))
     return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g)
   }
 
   func uygula(_ g: Gorunum, pencere: Int) {
-    _ = cagir("uygula", [.init(int32: Int32(pencere)), .init(string: g.bicim), .init(int32: Int32(g.simge)), .init(string: g.listeSimge), .init(int32: Int32(g.yazi))])
+    _ = betik.cagir("uygula", [.init(int32: Int32(pencere)), .init(string: g.bicim), .init(int32: Int32(g.simge)), .init(string: g.listeSimge), .init(int32: Int32(g.yazi))])
   }
 }
 

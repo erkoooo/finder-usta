@@ -39,6 +39,9 @@ private struct Kart<I: View>: View {
 
 struct AnaPencere: View {
   @ObservedObject var d: Durum
+  @State private var boy: CGFloat = 600
+  /// The list scrolls when the screen is too small for all of it.
+  private var enCok: CGFloat { max(240, (NSScreen.main?.visibleFrame.height ?? 900) - (d.yerinde && d.izinTamam ? 165 : 285)) }
 
   private func satir(_ o: Ozellik) -> some View {
     HStack(spacing: 14) {
@@ -95,16 +98,22 @@ struct AnaPencere: View {
         .padding(.bottom, 12)
       }
 
-      ForEach(Ozellik.bolumler, id: \.0) { ad, liste in
-        Text(ad).font(.system(size: 12.5, weight: .semibold)).foregroundColor(soluk).padding(.leading, 16).padding(.bottom, 6)
-        Kart {
-          ForEach(Array(liste.enumerated()), id: \.element.id) { i, o in
-            if i > 0 { Rectangle().fill(koyu.opacity(0.08)).frame(height: 1).padding(.leading, 74).padding(.trailing, 16) }
-            satir(o)
+      ScrollView(showsIndicators: boy > enCok) {
+        VStack(alignment: .leading, spacing: 0) {
+          ForEach(Ozellik.bolumler, id: \.0) { ad, liste in
+            Text(ad).font(.system(size: 12.5, weight: .semibold)).foregroundColor(soluk).padding(.leading, 16).padding(.bottom, 6)
+            Kart {
+              ForEach(Array(liste.enumerated()), id: \.element.id) { i, o in
+                if i > 0 { Rectangle().fill(koyu.opacity(0.08)).frame(height: 1).padding(.leading, 74).padding(.trailing, 16) }
+                satir(o)
+              }
+            }
+            .padding(.bottom, 12)
           }
         }
-        .padding(.bottom, 12)
+        .background(GeometryReader { g in Color.clear.preference(key: Boy.self, value: g.size.height) })
       }
+      .frame(height: min(boy, enCok)).onPreferenceChange(Boy.self) { boy = $0 }
 
       Text(d.etkin ? "Pencereyi kapatınca Finder Usta çalışmaya devam eder." : "Kapalıyken pencereyi kapatınca Finder Usta tamamen kapanır.")
         .font(.system(size: 12)).foregroundColor(soluk).frame(maxWidth: .infinity).padding(.bottom, 14)
@@ -113,6 +122,11 @@ struct AnaPencere: View {
     .background(Cam().ignoresSafeArea())
     .ignoresSafeArea()
   }
+}
+
+private struct Boy: PreferenceKey {
+  static let defaultValue: CGFloat = 0
+  static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// Light frosted glass: what is behind the window shines through.

@@ -1,0 +1,129 @@
+import AppKit
+
+/// Keeps the desktop in the order of the snake. Looks only when something comes to the desktop or goes.
+final class Masaustu {
+  private static let metin = """
+  on oku()
+    with timeout of 5 seconds
+      tell application id "com.apple.finder"
+        set o to icon view options of window of desktop
+        set a to arrangement of o
+        set r to (a is not arranged) or (a is snap to grid)
+        set {n, p, c} to {name, desktop position, class} of every item of desktop
+        return {r, icon size of o, name of startup disk, n, p, c}
+      end tell
+    end timeout
+  end oku
+
+  on tasi(l)
+    with timeout of 10 seconds
+      tell application id "com.apple.finder"
+        repeat with e in l
+          set {n, d, x, y} to contents of e
+          try
+            if d is 1 then
+              set desktop position of disk n to {x, y}
+            else
+              set desktop position of item n of desktop to {x, y}
+            end if
+          end try
+        end repeat
+      end tell
+    end timeout
+  end tasi
+  """
+  private let betik = Betik(Masaustu.metin)
+  private var fark = Fark(), akis: FSEventStreamRef?, uyarilar = [NSObjectProtocol](), bekleyen = [DispatchWorkItem](), sabir = 0
+  private(set) var calisiyor = false
+
+  func basla() {
+    dur()
+    calisiyor = true
+    fark.unut()
+    let m = NSWorkspace.shared.notificationCenter
+    for ad in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification] {
+      uyarilar.append(m.addObserver(forName: ad, object: nil, queue: .main) { [weak self] _ in self?.sirala([0.4, 1.2, 3]) })
+    }
+    // Finder starts with an empty desktop and fills it. Nothing of that is new.
+    uyarilar.append(m.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
+      guard (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi else { return }
+      self?.fark.unut()
+      self?.sirala([5])
+    })
+    let yol = NSHomeDirectory() + "/Desktop"
+    var c = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil, copyDescription: nil)
+    let geri: FSEventStreamCallback = { _, ben, n, yollar, _, _ in
+      guard let ben = ben, let y = unsafeBitCast(yollar, to: NSArray.self) as? [String] else { return }
+      // Finder's own notes about the desktop are written after every move.
+      if y.prefix(n).allSatisfy({ ($0 as NSString).lastPathComponent == ".DS_Store" }) { return }
+      Unmanaged<Masaustu>.fromOpaque(ben).takeUnretainedValue().sirala([0.1, 0.6, 1.8])
+    }
+    akis = FSEventStreamCreate(nil, geri, &c, [yol] as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), 0.1, FSEventStreamCreateFlags(kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer))
+    if let a = akis { FSEventStreamSetDispatchQueue(a, .main); if !FSEventStreamStart(a) { gunluk("masaüstü dinlenemiyor") } }
+    sirala([0])
+  }
+
+  func dur() {
+    calisiyor = false
+    bekleyen.forEach { $0.cancel() }
+    uyarilar.forEach { NSWorkspace.shared.notificationCenter.removeObserver($0) }
+    (bekleyen, uyarilar) = ([], [])
+    if let a = akis { FSEventStreamStop(a); FSEventStreamInvalidate(a); FSEventStreamRelease(a) }
+    akis = nil
+  }
+
+  private func sirala(_ sureler: [Double]) {
+    guard calisiyor else { return }
+    bekleyen.forEach { $0.cancel() }
+    bekleyen = sureler.map { s in
+      let is_ = DispatchWorkItem { [weak self] in self?.simdi() }
+      DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: is_)
+      return is_
+    }
+  }
+
+  /// Is a name being typed in Finder right now? Moving the icon would end that.
+  private var adYaziliyor: Bool {
+    guard Izin.erisim, let pid = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.processIdentifier else { return false }
+    let u = AXUIElementCreateApplication(pid)
+    AXUIElementSetMessagingTimeout(u, 0.5)
+    var e: CFTypeRef?, r: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(u, kAXFocusedUIElementAttribute as CFString, &e) == .success, let o = e, CFGetTypeID(o) == AXUIElementGetTypeID() else { return false }
+    AXUIElementCopyAttributeValue(o as! AXUIElement, kAXRoleAttribute as CFString, &r)
+    return [kAXTextFieldRole, kAXTextAreaRole].contains(r as? String ?? "")
+  }
+
+  private func simdi() {
+    guard calisiyor else { return }
+    if adYaziliyor, sabir < 60 { sabir += 1; sirala([0.5]); return }
+    sabir = 0
+    guard let d = betik.cagir("oku", []), d.numberOfItems == 6, let adlar = d.atIndex(4), let yerler = d.atIndex(5), let turler = d.atIndex(6) else { return }
+    let ayar = UserDefaults(suiteName: Izci.finderKimligi)?.dictionary(forKey: "DesktopViewSettings")
+    var liste = [Simge]()
+    if adlar.numberOfItems > 0 {
+      for i in 1...adlar.numberOfItems {
+        guard let ad = adlar.atIndex(i)?.stringValue, let p = yerler.atIndex(i), p.numberOfItems == 2 else { continue }
+        liste.append(Simge(ad: ad, disk: turler.atIndex(i)?.typeCodeValue == 0x63646973, x: Double(p.atIndex(1)?.int32Value ?? -1), y: Double(p.atIndex(2)?.int32Value ?? -1)))
+      }
+    }
+    let yeni = fark.bak(liste)
+    guard !yeni.isEmpty else { return }
+    // When the person lets Finder sort the desktop or stack it, Finder decides.
+    guard d.atIndex(1)?.booleanValue == true, ["None", ""].contains(ayar?["GroupBy"] as? String ?? "") else { return }
+    guard let e = NSScreen.screens.first else { return }
+    let f = e.frame, v = e.visibleFrame
+    let boy = Double(d.atIndex(2)?.int32Value ?? 64), aralik = ((ayar?["IconViewSettings"] as? [String: Any])?["gridSpacing"] as? NSNumber)?.doubleValue ?? 54
+    let eski = liste.filter { s in !yeni.contains(s) }
+    let y = Yilan(simgeler: eski, baslangic: d.atIndex(3)?.stringValue, alan: (v.minX, f.maxY - v.maxY, v.maxX, f.maxY - v.minY), boy: boy, aralik: aralik)
+    let tasi = y.ekle(yeni, arasina: eski)
+    guard !tasi.isEmpty else { return }
+    let l = NSAppleEventDescriptor.list()
+    for s in tasi {
+      let b = NSAppleEventDescriptor.list()
+      for (i, x) in [NSAppleEventDescriptor(string: s.ad), .init(int32: s.disk ? 1 : 0), .init(int32: Int32(s.x)), .init(int32: Int32(s.y))].enumerated() { b.insert(x, at: i + 1) }
+      l.insert(b, at: l.numberOfItems + 1)
+    }
+    _ = betik.cagir("tasi", [l])
+    fark.tasindi(tasi)
+  }
+}

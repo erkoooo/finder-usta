@@ -10,8 +10,11 @@ struct Ozellik: Identifiable {
     ("Görünüm", [
       .init(id: "gorunum", ad: "Klasör görünümünü hatırla", aciklama: "Her klasör, seçtiğin görünüm ve simge boyutuyla açılır.", hazir: true),
       .init(id: "pencere", ad: "Yeni pencere orta boyda", aciklama: "Yeni Finder pencereleri ekranın yüzde 60’ı kadar, ortada açılır."),
+      .init(id: "son", ad: "Son klasörden devam", aciklama: "Yeni Finder penceresi en son kullandığın klasörde açılır."),
       .init(id: "boyut", ad: "Klasör boyutunu göster", aciklama: "Listede her klasörün boyutunu yazar."),
       .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV, AVI, WMV ve 3GP videoların önizlemesini gösterir.")]),
+    ("Masaüstü", [
+      .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
       .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır."),
       .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Sağ tık menüsünden boş bir metin dosyası oluşturur."),
@@ -31,10 +34,11 @@ final class Durum: ObservableObject {
   @Published private(set) var finder = false
   @Published private(set) var sorunca = false
   let izci: Izci
+  private let masaustu = Masaustu()
   private var saat: Timer?
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -53,6 +57,8 @@ final class Durum: ObservableObject {
   func uygula() {
     let olsun = etkin && finder && acik.contains("gorunum")
     if olsun != izci.calisiyor { if olsun { izci.basla() } else { izci.dur() } }
+    let yilan = etkin && finder && acik.contains("yilan")
+    if yilan != masaustu.calisiyor { if yilan { masaustu.basla() } else { masaustu.dur() } }
   }
 
   /// Starts with the Mac, as long as the main switch is on.

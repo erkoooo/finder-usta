@@ -53,7 +53,37 @@ echo "== Yeniden başlatınca"
 pkill -x "$E"; sleep 1; open "$U"; sleep 3; se "keystroke \"w\" using command down"; finder_ac "$T"; tus 1; gir Resimler; esit "yeniden başlatınca liste" "$(bicim)" "list view"
 sudo sfltool dumpbtm 2>/dev/null | grep -B4 -A6 'local.finderusta' | grep -E 'Name|Type|Disposition|Identifier' | head -8
 fi_ 'open (POSIX file "/Applications" as alias)' >/dev/null; sleep 2; fi_ 'set current view of front Finder window to icon view' >/dev/null; fi_ "select (POSIX file \"$U\" as alias)" >/dev/null; sleep 5; resim 5-simge
+cat > /tmp/yer.sh <<'P'
+#!/bin/bash
+# The desktop as a table: column from the right, row from the top
+osascript -e 'tell application "Finder" to set {n, p} to {name, desktop position} of every item of desktop' -e 'set o to ""' -e 'repeat with i from 1 to count n' -e 'set o to o & item i of n & "|" & item 1 of item i of p & "|" & item 2 of item i of p & linefeed' -e 'end repeat' -e 'return o' | awk -F'|' 'NF==3{printf "%s=%.0f,%.0f%s\n",$1,(X-$2)/DX,($3-Y)/DY, (((X-$2)/DX-int((X-$2)/DX+.5))^2>.09||(($3-Y)/DY-int(($3-Y)/DY+.5))^2>.09)?" (serbest)":""}' X=958 Y=71 DX=124 DY=112 | sort
+P
+nerede() { bash /tmp/yer.sh | grep "^$1=" | cut -d= -f2; }
+echo "== Yılan"
+M="$HOME/Desktop"; fi_ 'close every window' >/dev/null
+koy() { fi_ "set desktop position of $1 to {$((958-$2*124)), $((71+$3*112))}" >/dev/null; }
+# A desktop like his: folders, films and pictures, some places empty, some things beside the way. Nothing sorted, no stacks.
+defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
+hdiutil create -size 20m -fs HFS+ -volname "2TB SSD" /tmp/a.dmg >/dev/null; hdiutil attach /tmp/a.dmg | tail -1; sleep 3
+pkill -x "$E"; sleep 1
+mkdir -p "$M"/{documents,handbrake,msn,stuffs}; for f in test1.mp4 test2.mp4 kerzen.mp4 schrift.webp "menü gut.jpeg" film.mkv "Bild.png" serbest.txt; do echo x > "$M/$f"; done; sleep 2
+koy 'disk "2TB SSD"' 0 1; koy 'item "test2.mp4" of desktop' 0 2; koy 'item "menü gut.jpeg" of desktop' 0 3; koy 'item "schrift.webp" of desktop' 0 4; koy 'item "test1.mp4" of desktop' 1 3; koy 'item "handbrake" of desktop' 1 0; koy 'item "documents" of desktop' 2 0; koy 'item "msn" of desktop' 2 2; koy 'item "stuffs" of desktop' 3 1; koy 'item "kerzen.mp4" of desktop' 4 3; koy 'item "film.mkv" of desktop' 5 1; koy 'item "Bild.png" of desktop' 1 1
+fi_ 'set desktop position of item "serbest.txt" of desktop to {395, 455}' >/dev/null
+open "$U"; sleep 4; se "keystroke \"w\" using command down"; sleep 1; echo "önce:"; bash /tmp/yer.sh; resim 6-masa-once
+echo x > "$M/indirilen.mp4"; sleep 3; echo "bir dosya geldi:"; bash /tmp/yer.sh; resim 7-masa-bir
+esit "yeni dosya disklerin altında" "$(nerede indirilen.mp4)" 0,2; esit "test2 aşağı" "$(nerede test2.mp4)" 0,3; esit "menü aşağı" "$(nerede "menü gut.jpeg")" 0,4; esit "schrift sola, boşluğa" "$(nerede schrift.webp)" 1,4
+esit "test1 yerinde" "$(nerede test1.mp4)" 1,3; esit "Bild yerinde" "$(nerede Bild.png)" 1,1; esit "serbest yerinde" "$(nerede serbest.txt)" "$(bash /tmp/yer.sh | grep ^serbest | cut -d= -f2)"
+mv "$T/Ucuncu" "$M/"; sleep 3; echo "klasör geldi:"; bash /tmp/yer.sh
+esit "gelen klasör başta" "$(nerede Ucuncu)" 0,2; esit "indirilen aşağı" "$(nerede indirilen.mp4)" 0,3; esit "schrift yukarı değil, sırada" "$(nerede schrift.webp)" 1,3; esit "test1 bir yukarı" "$(nerede test1.mp4)" 1,2; esit "Bild yerinde" "$(nerede Bild.png)" 1,1
+echo x > "$M/uzun.mp4.crdownload"; sleep 2.5; K=$(nerede Ucuncu); esit "yarım inerken kaymaz" "$K" 0,2; mv "$M/uzun.mp4.crdownload" "$M/uzun.mp4"; sleep 3; esit "inince başta" "$(nerede uzun.mp4)" 0,2
+mv "$M/uzun.mp4" "$M/yeni ad.mp4"; sleep 3; esit "ad değişince yerinde" "$(nerede "yeni ad.mp4")" 0,2
+hdiutil create -size 20m -fs HFS+ -volname "USB STICK" /tmp/b.dmg >/dev/null; hdiutil attach /tmp/b.dmg | tail -1; sleep 5; echo "USB takıldı:"; bash /tmp/yer.sh; resim 8-masa-usb
+esit "USB üçüncü sırada" "$(nerede "USB STICK")" 0,2; esit "dosya onun altında" "$(nerede "yeni ad.mp4")" 0,3
+koy 'item "kerzen.mp4" of desktop' 0 4; koy 'item "Ucuncu" of desktop' 6 2; sleep 2; esit "elle taşınan kalır" "$(nerede Ucuncu)" 6,2
+hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo x > "$M/çoklu $i.txt"; done; sleep 3; echo "üç dosya birden:"; bash /tmp/yer.sh; esit "ilk boşluk doldu" "$(nerede "çoklu 1.txt" | cut -c1)" 0; bash /tmp/yer.sh | cut -d= -f2 | grep -v serbest | sort | uniq -d | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"; resim 9-masa-son
+[ "$(ls "$M" | wc -l | tr -d ' ')" = 18 ] && iyi "hiçbir dosya kaybolmadı" || kotu "dosya sayısı $(ls "$M" | wc -l)"
+defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
 echo "== Yük"; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"; sleep 12; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"
-sure 20 log show --last 6m --predicate 'eventMessage CONTAINS "FinderUsta "' --style compact 2>/dev/null | cut -c1-240 | tail -15
+sure 20 log show --last 9m --predicate 'eventMessage CONTAINS "FinderUsta "' --style compact 2>/dev/null | cut -c1-240 | tail -15
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"
 [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"
