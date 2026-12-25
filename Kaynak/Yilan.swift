@@ -76,9 +76,11 @@ struct Yilan {
         // A disk somewhere else on the way was put there by the person.
         if kapali.contains(i) || yolda[i].contains(where: { $0.disk }) { i += 1; continue }
         let y = yer(i)
-        let oturan = elde.map { Simge(ad: $0.ad, disk: $0.disk, x: y.x, y: y.y) }
-        for s in oturan { tasinan[(s.disk ? "d" : "f") + s.ad] = s }
-        (elde, yolda[i]) = (yolda[i], oturan)
+        // One icon for every place, so that icons lying on each other come apart on the way.
+        let o = elde.removeFirst(), oturan = Simge(ad: o.ad, disk: o.disk, x: y.x, y: y.y)
+        tasinan[(o.disk ? "d" : "f") + o.ad] = oturan
+        elde += yolda[i]
+        yolda[i] = [oturan]
         i += 1
       }
     }

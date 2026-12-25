@@ -121,14 +121,14 @@ final class Masaustu {
     iz("masaüstü: \(liste.count) simge, \(adlar.numberOfItems) ad, yeni: \(yeni.map { $0.ad })")
     guard !yeni.isEmpty else { return }
     // When the person lets Finder sort the desktop or stack it, Finder decides.
-    guard d.atIndex(1)?.booleanValue == true, ["None", ""].contains(ayar?["GroupBy"] as? String ?? "") else { return }
+    guard d.atIndex(1)?.booleanValue == true, ["None", ""].contains(ayar?["GroupBy"] as? String ?? "") else { iz("Finder sıralıyor: \(d.atIndex(1)?.description ?? "-") \(ayar?["GroupBy"] ?? "-")"); return }
     guard let e = NSScreen.screens.first else { return }
     let f = e.frame, v = e.visibleFrame
     let boy = Double(d.atIndex(2)?.int32Value ?? 64), aralik = ((ayar?["IconViewSettings"] as? [String: Any])?["gridSpacing"] as? NSNumber)?.doubleValue ?? 54
     let eski = liste.filter { s in !yeni.contains(s) }
     let y = Yilan(simgeler: eski, baslangic: d.atIndex(3)?.stringValue, alan: (v.minX, f.maxY - v.maxY, v.maxX, f.maxY - v.minY), boy: boy, aralik: aralik)
     let tasi = y.ekle(yeni, arasina: eski)
-    guard !tasi.isEmpty else { return }
+    guard !tasi.isEmpty else { iz("taşınacak yok: \(y) \(eski) \(yeni)"); return }
     let l = NSAppleEventDescriptor.list()
     for s in tasi {
       let b = NSAppleEventDescriptor.list()

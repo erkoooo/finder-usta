@@ -87,6 +87,6 @@ hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo
 [ "$(ls "$M" | wc -l | tr -d ' ')" = 18 ] && iyi "hiçbir dosya kaybolmadı" || kotu "dosya sayısı $(ls "$M" | wc -l)"
 defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
 echo "== Yük"; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"; sleep 12; ps -o %cpu=,rss=,time= -p "$(pgrep -x "$E")"
-echo "== Uygulamanın günlüğü"; cut -c12-420 ~/Library/Logs/"$E.log" | grep -v ' bak$' | tail -45
+echo "== Uygulamanın günlüğü"; cut -c12-1500 ~/Library/Logs/"$E.log" | grep -v ' bak$' | tail -45
 ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"
 [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"

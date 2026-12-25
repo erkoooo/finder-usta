@@ -19,6 +19,7 @@ import Foundation
     esit("yoldan uzaktaki kalır, üstüne konmaz", yap([hd, ssd, s("a", 0, 2), Simge(ad: "x", disk: false, x: 934 - 60, y: 71 + 3 * 112 + 50)], [n]), ["a 1,2", "yeni 0,2"])
     esit("yeni disk dosyalardan önce", yap([hd, ssd, s("a", 0, 2)], [Simge(ad: "Stick", disk: true, x: 700, y: 300)]), ["Stick 0,2", "a 0,3"])
     esit("iki yeni sırayla", yap([hd, ssd], [n, Simge(ad: "yeni 2", disk: false, x: 640, y: 500)]), ["yeni 0,2", "yeni 2 0,3"])
+    esit("üst üste duranlar ayrılır", yap([hd, ssd, s("a", 0, 2), s("b", 0, 2), s("c", 1, 3)], [n]), ["a 0,3", "b 1,3", "c 1,2", "yeni 0,2"])
     let hdd = s("HDD", 0, 2, disk: true)
     esit("çıkan diskin yeri boş kalır", yap([hd, hdd], [n]), ["yeni 0,3"])
     esit("takılınca yerine döner", yap([hd, hdd, s("a", 0, 3)], [Simge(ad: "SSD", disk: true, x: 700, y: 300)]), ["SSD 0,1"])
