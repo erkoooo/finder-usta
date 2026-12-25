@@ -47,8 +47,8 @@ pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as al
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
-[[ $AD == *"[masa]"* || $AD == *"[uc]"* ]] || taze "ilk açılış"
-if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* && $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
+[[ $AD == *"[masa]"* || $AD == *"[uc]"* || $AD == *"[film]"* ]] || taze "ilk açılış"
+if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* && $AD != *"[ara]"* && $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
 gir Resimler; tus 2; esit "Resimler liste yapıldı" "$(bicim)" "list view"; cik
@@ -82,7 +82,7 @@ git_() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)"
 kapat() { se 'keystroke "w" using {command down, option down}'; sleep 2.2; }
 gorunum() { fi_ "set current view of front Finder window to $1" >/dev/null; sleep 1; }
 taze "yeniden başlayınca"
-if [[ $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
+if [[ $AD != *"[ara]"* && $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Pencereyi Finder kendisi hatırlar"
 fi_ activate; fi_ 'close every window'; sleep 1; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.5; fi_ 'set bounds of front Finder window to {140, 120, 760, 540}' >/dev/null; sleep 1; fi_ 'close every window'; sleep 1.5
 fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1.5; esit "klasör bırakıldığı yerde ve boyda açılır" "$(alan)" "140, 120, 760, 540"; fi_ 'close every window'; sleep 1.5; se 'keystroke "n" using command down'; sleep 1.5; esit "yeni pencere de" "$(yer) $(alan)" "Yazilar 140, 120, 760, 540"; fi_ 'close every window'
@@ -99,7 +99,7 @@ pkill -x "$E"; sleep 1; defaults write $ID son -bool true; open "$U"; sleep 3; s
 
 fi
 [[ $AD == *"[gor]"* ]] && { grep boyut ~/Library/Logs/"$E.log" | cut -c1-300; exit; }
-if [[ $AD != *"[uc]"* ]]; then
+if [[ $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Klasör boyutu"
 fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 4; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
 finder_ac "$KENDI"; tus 2; sleep 4; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 7; resim 18-boyut-kendi
@@ -119,7 +119,7 @@ for d in de tr; do defaults write com.apple.finder AppleLanguages -array $d; fin
 defaults delete com.apple.finder AppleLanguages; finder_yeni; fi_ activate
 fi
 
-if [[ $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
+if [[ $AD != *"[ara]"* && $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Çift tıkla, üst klasöre çık"
 ust() { finder_ac "$T/Resimler"; gorunum "$1"; }
 ust "icon view"; fare 850 520 1; esit "tek tık: kalır" "$(yer)" Resimler; fare 850 520 2; esit "simge görünümünde boş yere çift tık" "$(yer)" Deneme; resim 20-ust; fare 850 520 2; esit "bir daha: bir üst daha" "$(yer)" "$(basename "$HOME")"
@@ -131,7 +131,7 @@ git_ "$T"; gorunum "icon view"; P=$(osascript -e 'tell application "Finder" to g
 W=$(kac); fare 512 650 2; esit "masaüstünde hiçbir şey" "$(yer) $(kac)" "$(yer) $W"
 
 fi
-if [[ $AD != *"[uc]"* ]]; then
+if [[ $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Kes ve taşı"
 mkdir -p "$T"/{x1/kl,x2}; echo bir > "$T/x1/bir.txt"; echo iki > "$T/x1/iki.txt"; echo uc > "$T/x1/uc.txt"; echo ic > "$T/x1/kl/ic.txt"
 sec() { git_ "$(dirname "$1")"; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .5; }
@@ -148,7 +148,7 @@ sec "$T/x1/auc.txt"; tus x; fi_ 'set selection to {}' >/dev/null; sleep .4; tus 
 sec "$T/x1/auc.txt"; tus x; [ -f "$T/x1/auc.txt" ] && iyi "yapıştırana kadar dosya yerinde" || kotu "kesince kayboldu"; fi_ 'close every window'; se 'key code 53'
 fi_ "select (POSIX file \"$T/x1/iki.txt\" as alias)" >/dev/null; sleep 1; tus x; fi_ 'close every window'; sleep .5; fare 512 400 1; tus v; sleep 1; esit "masaüstüne taşınır" "$(ls "$T/x1" | tr '\n' ' ')$(ls "$HOME/Desktop" | tr '\n' ' ')" "auc.txt iki.txt "; rm -f "$HOME/Desktop/iki.txt"; sleep 1
 fi
-if [[ $AD != *"[ara]"* ]]; then
+if [[ $AD != *"[ara]"* && $AD != *"[film]"* ]]; then
 sed 's/\.leftMouseDown/.rightMouseDown/; s/\.leftMouseUp/.rightMouseUp/; s/mouseButton: .left/mouseButton: .right/' /tmp/fare.swift > /tmp/sag.swift; xcrun swiftc /tmp/sag.swift -o /tmp/sag
 sagtik() { /tmp/sag "$1" "$2" 1; sleep 2; }
 menuden() { se 'keystroke "Yeni TXT"'; sleep .4; se 'key code 36'; sleep "${1:-1.6}"; }
@@ -213,8 +213,37 @@ fi_ 'eject disk "CUBUK"'; sleep 3; [ -d $U1 ] && kotu "çıkmadı" || iyi "disk 
 hdiutil create -size 20m -fs HFS+ -volname "MACDISK" /tmp/m.dmg >/dev/null; hdiutil attach /tmp/m.dmg >/dev/null; printf '\0\0\0\1Bud1xxxx' > /Volumes/MACDISK/.DS_Store; sleep 4; [ -f /Volumes/MACDISK/.DS_Store ] && iyi "Mac biçimindeki diske dokunmaz" || kotu "Mac diskinden sildi"
 fi_ 'close every window'; hdiutil detach /Volumes/MACDISK >/dev/null; hdiutil detach $U1 >/dev/null; sleep 2; pkill -x "$E"; sleep 1; defaults write $ID txt -bool false; open "$U"; sleep 4; [[ "$(pluginkit -m -i $ID.menu)" == +* ]] && kotu "ek kapanmadı" || iyi "kapatınca menüden gider"; pkill -x "$E"; sleep 1; defaults write $ID txt -bool true; open "$U"; sleep 4; se 'keystroke "w" using command down'
 fi
+if [[ $AD != *"[ara]"* && $AD != *"[uc]"* ]]; then
+echo "== Video önizlemesi"
+for k in resim film; do [[ "$(pluginkit -m -i $ID.$k)" == +* ]] && iyi "$k eki açık" || kotu "$k eki: $(pluginkit -m -i $ID.$k)"; done
+mkdir -p "$T/v"; cp "$PWD"/Test/video/* "$T/v/"; sleep 1; for f in "$T"/v/*; do echo "$(basename "$f") $(mdls -raw -name kMDItemContentType "$f")"; done
+kayitlar() { log show --last "${1:-2m}" --style compact --predicate 'subsystem == "local.finderusta"' 2>/dev/null | grep -v '^Timestamp' | sed -E 's/^[^ ]+ ([^ ]+) .*\] /\1 /' | tail -"${2:-40}"; }
+cat > /tmp/kr.swift <<'P'
+import QuickLookThumbnailing
+import AppKit
+// What the system gives as a picture for each file
+let g = DispatchGroup(), nereye = CommandLine.arguments[1]
+for y in CommandLine.arguments.dropFirst(2) {
+  g.enter(); let u = URL(fileURLWithPath: y)
+  QLThumbnailGenerator.shared.generateBestRepresentation(for: .init(fileAt: u, size: .init(width: 256, height: 256), scale: 1, representationTypes: .thumbnail)) { r, h in
+    if let r = r { try? NSBitmapImageRep(cgImage: r.cgImage).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: nereye + "/kr-" + u.lastPathComponent + ".png")); print("var", u.lastPathComponent, r.cgImage.width, r.cgImage.height) } else { print("yok", u.lastPathComponent, h?.localizedDescription ?? "") }
+    g.leave()
+  }
+}
+g.notify(queue: .main) { exit(0) }; DispatchQueue.main.asyncAfter(deadline: .now() + 60) { print("zaman doldu"); exit(1) }; RunLoop.main.run()
+P
+xcrun swiftc /tmp/kr.swift -o /tmp/kr; /tmp/kr "$S" "$T"/v/* | sort | tee /tmp/kr.txt
+for f in h264.mkv hevc10.mkv siyah.mkv vp9.webm av1.webm eski.flv xvid.avi film.wmv tel.3gp; do grep -q "^var $f" /tmp/kr.txt && iyi "küçük resim: $f" || kotu "küçük resim yok: $f"; done; grep -q "^yok bozuk" /tmp/kr.txt && iyi "bozuk dosyada resim yok" || kotu "bozuk dosya"; kayitlar 2m
+fi_ activate; finder_ac "$T/v"; tus 1; sleep 3; resim 31-video-simge
+bosluk() { fi_ "select (POSIX file \"$T/v/$1\" as alias)" >/dev/null; sleep .7; se 'key code 49'; sleep "${2:-3}"; }
+for f in h264.mkv hevc10.mkv vp9.webm av1.webm eski.flv xvid.avi film.wmv tel.3gp; do bosluk $f 3; resim "32-$f"; sleep .5; se 'key code 53'; sleep 1; K=$(kayitlar 12s); echo "$K"; grep -q "hazır $f" <<<"$K" && iyi "önizleme: $f" || kotu "önizleme yok: $f"; grep -q "durum oynuyor" <<<"$K" && iyi "oynuyor: $f" || kotu "oynamıyor: $f"; grep -q "kapandı" <<<"$K" && iyi "kapanınca durur: $f" || kotu "kapanmadı: $f"; done
+bosluk siyah.mkv 2; resim 33-once; echo "-- ortaya tık: durur"; /tmp/fare 512 380 1; sleep 1; resim 34-durdu; /tmp/fare 512 380 1; sleep 11; echo "-- sonu"; resim 35-son; kayitlar 25s; se 'key code 53'
+bosluk bozuk.mkv 2; resim 36-bozuk; se 'key code 53'; sleep 1
+tus 4; sleep .5; fi_ "select (POSIX file \"$T/v/siyah.mkv\" as alias)" >/dev/null; sleep 3; resim 37-galeri; tus 3; sleep 1; fi_ "select (POSIX file \"$T/v/siyah.mkv\" as alias)" >/dev/null; sleep 3; resim 38-sutun; kayitlar 14s; tus 1
+ps -Ao %cpu,rss,comm | grep 'FinderUsta[RF]'; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i finderusta && kotu "ek çöktü"
 fi
-[[ $AD == *"[yeni]"* || $AD == *"[ara]"* || $AD == *"[uc]"* ]] && { echo "== Uygulamanın günlüğü"; cut -c12-400 ~/Library/Logs/"$E.log" | tail -80; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
+fi
+[[ $AD == *"[yeni]"* || $AD == *"[ara]"* || $AD == *"[uc]"* || $AD == *"[film]"* ]] && { echo "== Uygulamanın günlüğü"; cut -c12-400 ~/Library/Logs/"$E.log" | tail -80; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder usta" && kotu "çökme raporu var"; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
 cat > /tmp/yer.sh <<'P'
 #!/bin/bash
 # The desktop as a table: column from the right, row from the top

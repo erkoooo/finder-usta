@@ -3,7 +3,7 @@ name: Finder Usta
 on:
   push:
     branches: [main]
-    paths: ['Kaynak/**', 'Ek/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/kur.yml']
+    paths: ['Kaynak/**', 'Ek/**', 'Motor/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/kur.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,8 +17,16 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
+      # The video engine takes minutes to build and hardly ever changes.
+      - id: motor
+        uses: actions/cache@v4
+        with: { path: motor, key: "motor-${{ hashFiles('Motor/kur.sh') }}" }
+      - if: steps.motor.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm pkgconf >/dev/null 2>&1; python3 -m venv /tmp/p && /tmp/p/bin/pip -q install meson ninja; export PATH="/tmp/p/bin:$PATH"
+          for m in arm64 x86_64; do Motor/kur.sh "$PWD/motor/$m" $m; done
       - run: |
-          mkdir -p "$RUNNER_TEMP/s"
+          mkdir -p "$RUNNER_TEMP/s"; export MOTOR="$PWD/motor"
           SDK=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$SDK" ] && export DEVELOPER_DIR="$SDK/Contents/Developer"
           set -o pipefail
           { bash kur.sh && bash Test/kullan.sh "$RUNNER_TEMP/s"; } 2>&1 | tee "$RUNNER_TEMP/s/gunluk.txt"

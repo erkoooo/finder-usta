@@ -11,7 +11,7 @@ struct Ozellik: Identifiable {
       .init(id: "gorunum", ad: "Klasör görünümünü hatırla", aciklama: "Her klasör, seçtiğin görünüm ve simge boyutuyla açılır.", hazir: true),
       .init(id: "son", ad: "Son klasörden devam", aciklama: "Yeni Finder penceresi en son kullandığın klasörde açılır.", hazir: true),
       .init(id: "boyut", ad: "Klasör boyutunu göster", aciklama: "Listede her klasörün boyutunu yazar.", hazir: true),
-      .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV, AVI, WMV ve 3GP videoların önizlemesini gösterir.")]),
+      .init(id: "video", ad: "Video önizlemesi", aciklama: "MKV, WebM, FLV, AVI, WMV ve 3GP videoların küçük resmini gösterir, boşluk tuşuyla oynatır.", hazir: true)]),
     ("Masaüstü", [
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
@@ -37,10 +37,10 @@ final class Durum: ObservableObject {
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
-  private var saat: Timer?, ilk = true
+  private var saat: Timer?, ilk = true, videoAcik = false
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -68,7 +68,9 @@ final class Durum: ObservableObject {
     cevir(tus && finder && acik.contains("birlestir"), birlestir.calisiyor, birlestir.basla, birlestir.dur)
     cevir(etkin && finder && acik.contains("txt"), txt.calisiyor, txt.basla, txt.dur)
     // Switched off, but the entry is still there from before
-    if ilk, !acik.contains("txt") { YeniTxt.kapat() }
+    if ilk, !acik.contains("txt") { Ekler.kapat(Ekler.menu) }
+    let video = etkin && acik.contains("video")
+    if ilk || video != videoAcik { videoAcik = video; if video { Ekler.ac(Ekler.video) } else { Ekler.kapat(Ekler.video) } }
     ilk = false
     cevir(etkin && acik.contains("usb"), usb.calisiyor, usb.basla, usb.dur)
     txt.yilan = etkin && acik.contains("yilan")

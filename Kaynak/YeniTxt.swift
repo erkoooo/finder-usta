@@ -2,7 +2,7 @@ import AppKit
 
 /// Makes an empty text file where the person has clicked. The menu entry itself lives in a small extension (`Ek/Menu.swift`), because only that way it gets into Finder's menu.
 final class YeniTxt {
-  static let ek = "local.finderusta.app.menu", haber = Notification.Name("local.finderusta.app.yenitxt")
+  static let haber = Notification.Name("local.finderusta.app.yenitxt")
   private static let metin = """
   on yap(p, masa)
     with timeout of 5 seconds
@@ -40,31 +40,14 @@ final class YeniTxt {
   func basla() {
     dur()
     uyari = DistributedNotificationCenter.default().addObserver(forName: YeniTxt.haber, object: nil, queue: .main) { [weak self] n in if let y = n.object as? String { self?.yap(y) } }
-    let ek = Bundle.main.bundleURL.appendingPathComponent("Contents/PlugIns/FinderUstaMenu.appex").path
-    YeniTxt.pluginkit([["-a", ek], ["-e", "use", "-i", YeniTxt.ek]])
+    Ekler.ac(Ekler.menu)
   }
-
-  /// Takes the entry out of the menu.
-  static func kapat() { pluginkit([["-e", "ignore", "-i", ek]]) }
 
   func dur() {
     guard let u = uyari else { return }
     DistributedNotificationCenter.default().removeObserver(u)
     uyari = nil
-    YeniTxt.kapat()
-  }
-
-  /// macOS keeps the list of extensions. This is its own tool for it.
-  private static func pluginkit(_ isler: [[String]]) {
-    DispatchQueue.global().async {
-      for a in isler {
-        let p = Process()
-        (p.executableURL, p.arguments) = (URL(fileURLWithPath: "/usr/bin/pluginkit"), a)
-        (p.standardOutput, p.standardError) = (FileHandle.nullDevice, FileHandle.nullDevice)
-        do { try p.run(); p.waitUntilExit() } catch { gunluk("ek: \(error.localizedDescription)") }
-        if p.terminationStatus != 0 { gunluk("ek: \(a) \(p.terminationStatus)") }
-      }
-    }
+    Ekler.kapat(Ekler.menu)
   }
 
   private func yap(_ yol: String) {
