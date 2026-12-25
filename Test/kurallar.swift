@@ -32,7 +32,7 @@ import Foundation
     let g = z.ekle([Simge(ad: "Gemini", disk: false, x: 900, y: 500)], arasina: o)
     esit("Baran: yeni resim disklerin altında", g.first { $0.ad == "Gemini" }, Simge(ad: "Gemini", disk: false, x: 1853, y: 560))
     esit("Baran: diskler yerinde", g.contains { $0.disk }, false)
-    esit("Baran: ilk boşluğa kadar 13 simge", g.count, 13)
+    esit("Baran: yeni resim ve ilk boşluğa kadar 13 simge", g.count, 14)
     var f = Fark()
     esit("ilk bakışta yeni yok", f.bak([hd, s("a", 1, 1)]).count, 0)
     esit("yarım inen beklenir", f.bak([hd, s("a", 1, 1), s("v.mp4.crdownload", 1, 2)]).count, 0)
