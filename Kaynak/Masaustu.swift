@@ -10,7 +10,7 @@ final class Masaustu {
         set a to arrangement of o
         set r to a is not in {arranged by name, arranged by modification date, arranged by creation date, arranged by size, arranged by kind, arranged by label}
         set {n, p, c} to {name, desktop position, class} of every item of desktop
-        return {r, icon size of o, name of startup disk, n, p, c}
+        return {r, icon size of o, name of startup disk, n, p, c, name of every item of desktop is n}
       end tell
     end timeout
   end oku
@@ -33,7 +33,7 @@ final class Masaustu {
   end tasi
   """
   private let betik = Betik(Masaustu.metin)
-  private var fark = Fark(), akis: FSEventStreamRef?, uyarilar = [NSObjectProtocol](), bekleyen = [DispatchWorkItem](), sabir = 0
+  private var fark = Fark(), akis: FSEventStreamRef?, uyarilar = [NSObjectProtocol](), bekleyen = [DispatchWorkItem](), sabir = 0, deneme = 0
   private(set) var calisiyor = false
 
   func basla() {
@@ -108,7 +108,7 @@ final class Masaustu {
     iz("bak")
     if adYaziliyor, sabir < 60 { sabir += 1; sirala([0.5]); return }
     sabir = 0
-    guard let d = betik.cagir("oku", []), d.numberOfItems == 6, let adlar = d.atIndex(4), let yerler = d.atIndex(5), let turler = d.atIndex(6) else { return }
+    guard let d = betik.cagir("oku", []), d.numberOfItems == 7, let adlar = d.atIndex(4), let yerler = d.atIndex(5), let turler = d.atIndex(6) else { return }
     let ayar = UserDefaults(suiteName: Izci.finderKimligi)?.dictionary(forKey: "DesktopViewSettings")
     var liste = [Simge]()
     if adlar.numberOfItems > 0 {
@@ -117,6 +117,14 @@ final class Masaustu {
         liste.append(Simge(ad: ad, disk: turler.atIndex(i)?.typeCodeValue == 0x63646973, x: p.x, y: p.y))
       }
     }
+    // For a moment after something came, Finder mixes up names and places, and the new icon has no place yet. Then nothing may be decided.
+    if d.atIndex(7)?.booleanValue != true || liste.contains(where: { !$0.disk && $0.x == -1 && $0.y == -1 }), deneme < 20 {
+      deneme += 1
+      iz("Finder daha hazır değil")
+      sirala([0.12])
+      return
+    }
+    deneme = 0
     let yeni = fark.bak(liste)
     iz("masaüstü: \(liste.count) simge, \(adlar.numberOfItems) ad, yeni: \(yeni.map { $0.ad })")
     guard !yeni.isEmpty else { return }
