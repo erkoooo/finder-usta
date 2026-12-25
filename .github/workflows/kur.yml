@@ -20,13 +20,13 @@ jobs:
       # The video engine takes minutes to build and hardly ever changes.
       - id: motor
         uses: actions/cache@v4
-        with: { path: motor, key: "motor-${{ hashFiles('Motor/kur.sh') }}" }
+        with: { path: kitaplik, key: "kitaplik-${{ hashFiles('Motor/kur.sh') }}" }
       - if: steps.motor.outputs.cache-hit != 'true'
         run: |
           brew install nasm pkgconf >/dev/null 2>&1; python3 -m venv /tmp/p && /tmp/p/bin/pip -q install meson ninja; export PATH="/tmp/p/bin:$PATH"
-          for m in arm64 x86_64; do Motor/kur.sh "$PWD/motor/$m" $m; done
+          for m in arm64 x86_64; do Motor/kur.sh "$PWD/kitaplik/$m" $m; done
       - run: |
-          mkdir -p "$RUNNER_TEMP/s"; export MOTOR="$PWD/motor"
+          mkdir -p "$RUNNER_TEMP/s"; export MOTOR="$PWD/kitaplik"
           SDK=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); [ -n "$SDK" ] && export DEVELOPER_DIR="$SDK/Contents/Developer"
           set -o pipefail
           { bash kur.sh && bash Test/kullan.sh "$RUNNER_TEMP/s"; } 2>&1 | tee "$RUNNER_TEMP/s/gunluk.txt"

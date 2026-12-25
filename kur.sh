@@ -9,7 +9,7 @@ echo "== uygulama"
 for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos13.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
 lipo -create cikti/ara/arm64 cikti/ara/x86_64 -output "$A/Contents/MacOS/$E"
 # What Finder starts itself are programs of their own inside the app: the entry in its menu, the pictures and the preview of films.
-MOTOR="${MOTOR:-$PWD/cikti/motor}"
+MOTOR="${MOTOR:-$PWD/kitaplik}"
 for m in arm64 x86_64; do [ -f "$MOTOR/$m/lib/libavcodec.a" ] || { echo "== motor $m"; Motor/kur.sh "$MOTOR/$m" $m | tail -3; }; done
 ek() { # name, "film" if it needs the video engine, source files
   local n=$1 f=$2 m l b; shift 2; mkdir -p "$A/Contents/PlugIns/$n.appex/Contents/MacOS"
