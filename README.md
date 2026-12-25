@@ -10,7 +10,7 @@ Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çal
 | Yılan düzeni (masaüstü) | 1.1'de var, 1.1.1'de her simge aralığında |
 | Son klasörden devam (yeni pencere son kullanılan klasörde açılır) | 1.2'de var |
 | Klasör boyutunu göster (sadece listede, dosya sayısı yok) | 1.2'de var |
-| Video önizlemesi (MKV, WebM, FLV, AVI, WMV, 3GP) | sırada, önce denenecek |
+| Video önizlemesi (MKV, WebM, FLV, WMV) | 1.4'te var. AVI ve 3GP'yi macOS kendine ayırıyor, başka uygulamaya vermiyor |
 | Kes ve taşı (⌘X, ⌘V) | 1.2'de var |
 | Sağ tıkla yeni TXT | 1.3'te var |
 | Çift tıkla, üst klasöre çık | 1.2'de var |
@@ -36,12 +36,14 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `Birlestir.swift`: Finder'ın "bu ad zaten var" sorusunu görür ve kendisi cevaplar. Hangi iki klasörün söz konusu olduğu kesin değilse soruya dokunmaz. Finder'ın kendi "Birleştir" düğmesine sadece aynı isimli dosya yoksa basar, çünkü Finder eski dosyanın üstüne sormadan yazar.
 - `Usb.swift`: Sadece Mac biçiminde olmayan disklerde (FAT, exFAT, NTFS) `.DS_Store` ve `._` dosyalarını siler. Silmeden önce içine bakar: adı benzeyen başka bir dosyaya dokunmaz.
 - `YeniTxt.swift`, `Ek/Menu.swift`: Sağ tık menüsündeki satır uygulamanın içindeki küçük bir Finder ekinden gelir, dosyayı uygulama oluşturur.
+- `Motor/`: Video motoru. `kur.sh` FFmpeg'in sadece okuyan ve çözen parçalarını ve AV1 için dav1d'yi kurar, `film.c` bunları birkaç basit işleve indirir. FFmpeg LGPL 2.1, dav1d BSD lisanslıdır, kaynakları `kur.sh` içindeki adreslerdedir.
+- `Ek/Resim`: Finder'daki küçük resim. Film biraz ileriden bir kare verir, siyah kareyi atlar. `Ek/Film`: boşluk tuşundaki önizleme, oynatıcısı `Oynatici.swift`. `Ekler.swift` bunları macOS'a açar ve kapatır.
 - `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
 - Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.
 
 ## Kurma ve deneme
 
-Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri denenir. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
+Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri, `[film]` varsa sadece video denenir. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
 
 `main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
 
