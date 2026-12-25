@@ -23,10 +23,16 @@ import Foundation
     let hdd = s("HDD", 0, 2, disk: true)
     esit("çıkan diskin yeri boş kalır", yap([hd, hdd], [n]), ["yeni 0,3"])
     esit("takılınca yerine döner", yap([hd, hdd, s("a", 0, 3)], [Simge(ad: "SSD", disk: true, x: 700, y: 300)]), ["SSD 0,1"])
-    // His own spacing, taken from the picture of his desktop
-    let o = [(0, 0), (0, 1), (0, 2), (1, 0), (1, 4), (3, 1), (5, 3), (9, 4)].map { Simge(ad: "\($0)", disk: false, x: 1148.5 - Double($0.0) * 95.3, y: 39 + Double($0.1) * 117.9) }
-    let z = Yilan(simgeler: o + [Simge(ad: "HD", disk: true, x: 1148, y: 39)], baslangic: "HD", alan: (0, 30, 1200, 728), boy: 72, aralik: 34)
-    esit("kendi aralığını bulur", [Int(z.dx.rounded()), Int(z.dy.rounded())], [95, 118])
+    // His own desktop, measured in his pictures: big icons, the narrowest grid, some icons a little beside their place
+    let yerler: [(Double, Double)] = [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (2, 0), (2, 1), (2, 2), (2, 3), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (4, 1), (4, 1.95), (5, 0), (5, 1), (5, 2), (5, 3), (6, 0), (7, 3), (8, 2), (8, 4), (9, 2), (9, 3), (9, 4), (10, 3), (10, 4)]
+    let o = yerler.enumerated().map { i, p in Simge(ad: i == 0 ? "Macintosh HD" : "\(i)", disk: i < 3, x: 1853 - p.0 * 126, y: 92 + p.1 * 156) }
+    let z = Yilan(simgeler: o, baslangic: "Macintosh HD", alan: (0, 32, 1920, 1005), boy: 104, aralik: 1)
+    esit("Baran: başlangıç ve aralık", [z.x0, z.y0, z.dx.rounded(), z.dy.rounded()], [1853, 92, 126, 156])
+    esit("Baran: altı satır", z.satir, 6)
+    let g = z.ekle([Simge(ad: "Gemini", disk: false, x: 900, y: 500)], arasina: o)
+    esit("Baran: yeni resim disklerin altında", g.first { $0.ad == "Gemini" }, Simge(ad: "Gemini", disk: false, x: 1853, y: 560))
+    esit("Baran: diskler yerinde", g.contains { $0.disk }, false)
+    esit("Baran: ilk boşluğa kadar 13 simge", g.count, 13)
     var f = Fark()
     esit("ilk bakışta yeni yok", f.bak([hd, s("a", 1, 1)]).count, 0)
     esit("yarım inen beklenir", f.bak([hd, s("a", 1, 1), s("v.mp4.crdownload", 1, 2)]).count, 0)

@@ -15,32 +15,37 @@ struct Yilan {
   ///   - alan: the usable part of the main screen, measured from the top left like Finder does it
   ///   - boy: icon size, aralik: grid spacing from the view options of the desktop
   init(simgeler: [Simge], baslangic: String?, alan: (sol: Double, ust: Double, sag: Double, alt: Double), boy: Double, aralik: Double) {
-    // How Finder spaces new icons, measured on macOS 26.
-    let tx = 124 + (aralik - 54) * 1.44, ty = boy + 49
+    // How Finder spaces new icons, measured on macOS 26. Only a first guess: with a narrow grid the size of the icon decides.
+    let tx = max(124 + (aralik - 54) * 1.44, boy * 1.2 + 4), ty = boy + 49
     var a = (x: alan.sag - tx / 2 - 4, y: alan.ust + 8 + boy / 2)
-    if let b = simgeler.first(where: { $0.disk && $0.ad == baslangic }), abs(b.x - a.x) < tx * 0.5, abs(b.y - a.y) < ty * 0.6 { a = (b.x, b.y) }
+    // The startup disk at the top right is where the way begins, exactly there.
+    if let b = simgeler.first(where: { $0.disk && $0.ad == baslangic }), b.x <= alan.sag, b.x > alan.sag - max(tx, 160) * 1.3, b.y >= 0, b.y < alan.ust + max(ty, 130) * 1.2 { a = (b.x, b.y) }
     let ekranda = simgeler.filter { $0.x >= alan.sol && $0.x <= alan.sag && $0.y >= 0 }
     // The person's own icons know the spacing best.
-    dx = Yilan.adim(ekranda.map { a.x - $0.x }, tahmin: tx, pay: 0.18)
-    dy = Yilan.adim(ekranda.map { $0.y - a.y }, tahmin: ty, pay: 0.24)
+    dx = Yilan.adim(ekranda.map { a.x - $0.x }, tahmin: tx, en: (boy * 0.95, max(boy * 2.4, tx * 1.2)))
+    dy = Yilan.adim(ekranda.map { $0.y - a.y }, tahmin: ty, en: (boy + 26, max(boy * 1.9, boy + 90)))
     (x0, y0) = (a.x, a.y)
     satir = max(1, Int((alan.alt - (dy - boy / 2) - a.y) / dy + 1.001))
     sutun = max(1, Int((a.x - alan.sol - dx * 0.45) / dx + 1.001))
   }
 
-  /// The step that most icons fit. Close to the guess, otherwise the guess itself.
-  static func adim(_ uzaklik: [Double], tahmin t: Double, pay: Double) -> Double {
-    let u = uzaklik.filter { $0 > t * 0.5 }
-    var iyi = (d: t, puan: 1, fark: Double.infinity)
+  /// The step that fits most icons, somewhere between the two limits. With too few icons it is the guess.
+  static func adim(_ uzaklik: [Double], tahmin t: Double, en: (Double, Double)) -> Double {
+    let u = uzaklik.filter { $0 > en.0 * 0.8 }
+    let uyan = { (d: Double) in u.filter { abs($0 - ($0 / d).rounded() * d) < 5 } }
+    var adaylar = [Double]()
     for v in u {
-      let k = (v / t).rounded()
-      guard k >= 1 else { continue }
-      let d = v / k, fark = abs(d - t)
-      guard fark <= t * pay else { continue }
-      let puan = u.filter { abs($0 / d - ($0 / d).rounded()) * d < 3 }.count
-      if puan > iyi.puan || (puan == iyi.puan && fark < iyi.fark) { iyi = (d, puan, fark) }
+      for k in stride(from: 1.0, through: 30, by: 1) where v / k >= en.0 && v / k <= en.1 { adaylar.append(v / k) }
     }
-    return iyi.d
+    let puanli = adaylar.map { (d: $0, puan: uyan($0).count) }
+    guard let iyi = puanli.map({ $0.puan }).max(), iyi >= 3 else {
+      // One or two icons only count when they agree with the guess.
+      return puanli.filter { abs($0.d - t) < t * 0.12 }.min { ($0.puan, -abs($0.d - t)) > ($1.puan, -abs($1.d - t)) }?.d ?? t
+    }
+    // Half a step fits as well as a whole one, so the longest of the good ones is right.
+    let d = puanli.filter { Double($0.puan) >= Double(iyi) * 0.95 }.map { $0.d }.max()!
+    let k = uyan(d).map { (v: $0, k: ($0 / d).rounded()) }
+    return k.reduce(0) { $0 + $1.v * $1.k } / k.reduce(0) { $0 + $1.k * $1.k }
   }
 
   var uzunluk: Int { satir * sutun }
