@@ -45,8 +45,8 @@ final class Masaustu {
     for ad in [NSWorkspace.didMountNotification, NSWorkspace.didUnmountNotification] {
       uyarilar.append(m.addObserver(forName: ad, object: nil, queue: .main) { [weak self] _ in self?.sirala([0.4, 1.2, 3]) })
     }
-    // Finder starts with an empty desktop and fills it. Nothing of that is new.
     baslamaSaati = 0
+    // Finder starts with an empty desktop and fills it. Nothing of that is new.
     uyarilar.append(m.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] n in
       guard (n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication)?.bundleIdentifier == Izci.finderKimligi else { return }
       guard let self = self else { return }

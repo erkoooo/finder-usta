@@ -144,7 +144,11 @@ struct Fark {
     for s in simdi {
       let k = Fark.anahtar(s)
       guard eski[k] == nil else { continue }
-      if tanidik(s, k, harita, zaman) { adaylar[k] = nil; continue }
+      if let e = tanidik(s, k, harita, zaman) {
+        // The old name is used up. Another file at that place is a new one again.
+        (gidenler[e], adaylar[k]) = (nil, nil)
+        continue
+      }
       if !s.disk, Fark.yarimMi(s.ad) { continue }
       if let ilk = adaylar[k], zaman - ilk >= Fark.onay { adaylar[k] = nil; yeni.append(s); continue }
       if adaylar[k] == nil { adaylar[k] = zaman }
@@ -156,16 +160,16 @@ struct Fark {
   }
 
   /// Was it on the desktop before, under this name or another one?
-  private func tanidik(_ s: Simge, _ k: String, _ harita: [String: Simge], _ zaman: TimeInterval) -> Bool {
+  private func tanidik(_ s: Simge, _ k: String, _ harita: [String: Simge], _ zaman: TimeInterval) -> String? {
     if let g = gidenler[k], zaman - g.zaman < (zaman < genisSure ? 120 : s.disk ? 60 : Fark.sabir) {
       // A disk that comes back needs a free place, otherwise it has to push again.
-      return !s.disk || !harita.contains { $0.key != k && abs($0.value.x - s.x) < 40 && abs($0.value.y - s.y) < 40 }
+      return !s.disk || !harita.contains { $0.key != k && abs($0.value.x - s.x) < 40 && abs($0.value.y - s.y) < 40 } ? k : nil
     }
     let adini = gidenler.filter { $0.value.simge.disk == s.disk && harita[$0.key] == nil && (s.disk || !Fark.yarimMi($0.value.simge.ad)) }
     let ayniYer = { (g: Giden) in zaman - g.zaman < 5 && abs(g.simge.x - s.x) < 3 && abs(g.simge.y - s.y) < 3 }
-    guard !s.disk, let no = kimlik[k] else { return adini.contains { ayniYer($0.value) } }
+    guard !s.disk, let no = kimlik[k] else { return adini.first { ayniYer($0.value) }?.key }
     // The number decides. Only where it is missing for the old name, the place does.
-    return adini.contains { kimlik[$0.key] == no || (kimlik[$0.key] == nil && ayniYer($0.value)) }
+    return (adini.first { kimlik[$0.key] == no } ?? adini.first { kimlik[$0.key] == nil && ayniYer($0.value) })?.key
   }
 
   /// Where the icons are after they were moved.
