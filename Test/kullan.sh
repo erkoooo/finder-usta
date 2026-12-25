@@ -41,6 +41,14 @@ pkill -x "$E"; sleep 1; open "$U"; sleep 9; F2=$(pgrep -x Finder); [ -n "$F2" ] 
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
+if [[ $AD == *"[ara]"* ]]; then
+mkdir -p "$T"/{x1,x2}; for i in bir iki uc; do echo $i > "$T/x1/$i.txt"; done
+kop() { osascript -e 'set the clipboard to "yok"'; fi_ activate; fi_ 'close every window'; fi_ "open (POSIX file \"$T/x1\" as alias)" >/dev/null; sleep 1.5; fi_ 'set current view of front Finder window to icon view' >/dev/null; sleep .7; fi_ "select (POSIX file \"$T/x1/$2.txt\" as alias)" >/dev/null; sleep .5; se "keystroke \"$3\" using command down"; for z in 1 2; do sleep 1; pbpaste | tr '\n' ' '; done; fi_ "set target of front Finder window to (POSIX file \"$T/x2\" as alias)" >/dev/null; sleep 1; se 'keystroke "v" using command down'; for z in 1 2; do sleep 1; echo -n "[$(ls "$T/x2" | tr '\n' ' ')]"; done; echo " <- $1 $3"; rm -f "$T/x2"/*; echo bir > "$T/x1/bir.txt"; echo iki > "$T/x1/iki.txt"; }
+kop hepsi bir c; kop hepsi iki x
+for o in yok gorunum pencere son boyut kes ust yilan; do pkill -x "$E"; sleep 1; for z in gorunum pencere son boyut kes ust yilan; do defaults write $ID $z -bool $([ $z = $o ] && echo true || echo false); done; open "$U"; sleep 8; se 'keystroke "w" using command down'; kop "sadece $o" bir c; done
+kop "sadece yilan" bir x
+pkill -x "$E"; sleep 1; kop "uygulama kapalı" bir c; exit
+fi
 if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* ]]; then
 echo "== Görünümü hatırlama"
 finder_ac "$T"; tus 1
