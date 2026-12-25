@@ -67,7 +67,7 @@ final class Birlestir {
 
   private func panodan(tasima: Bool) -> Hareket? {
     let n = Birlestir.dosyalar(.general)
-    guard n.contains(where: Birlesme.klasorMu), let y = betik.cagir("yapistirma", [])?.stringValue else { return nil }
+    guard n.contains(where: { Birlesme.klasorMu(Yol($0)) }), let y = betik.cagir("yapistirma", [])?.stringValue else { return nil }
     return Hareket(neler: n, yerler: [URL(fileURLWithPath: y)], tasima: tasima, zaman: saat)
   }
 
@@ -77,7 +77,7 @@ final class Birlestir {
     guard p.changeCount != panoSayisi, let yer = e.cgEvent?.location else { return }
     panoSayisi = p.changeCount
     let n = Birlestir.dosyalar(p)
-    guard n.contains(where: Birlesme.klasorMu) else { return }
+    guard n.contains(where: { Birlesme.klasorMu(Yol($0)) }) else { return }
     suruklenen = Hareket(neler: n, yerler: hedefler(yer), tasima: e.modifierFlags.contains(.command), zaman: saat)
     iz("bırakıldı: \(n.map { $0.path }) -> \(suruklenen!.yerler.map { $0.path })")
   }
@@ -97,7 +97,7 @@ final class Birlestir {
         break
       }
       if let u = Ekranda.icinde(e, 2).lazy.compactMap(adres).first {
-        if Birlesme.klasorMu(u) { ekle(u) }
+        if Birlesme.klasorMu(Yol(u)) { ekle(u) }
         ekle(u.deletingLastPathComponent())
         break
       }
@@ -129,10 +129,10 @@ final class Birlestir {
   private func eslestir(_ soru: String, sure: Double) -> (kaynak: URL, hedef: URL, tasima: Bool)? {
     let bul = { (h: Hareket?) -> (kaynak: URL, hedef: URL, tasima: Bool, zaman: Double)? in
       guard let h = h, self.saat - h.zaman < sure else { return nil }
-      for k in h.neler where Birlestir.geciyor(k.lastPathComponent, soru) && Birlesme.klasorMu(k) {
+      for k in h.neler where Birlestir.geciyor(k.lastPathComponent, soru) && Birlesme.klasorMu(Yol(k)) {
         for y in h.yerler {
           let d = y.appendingPathComponent(k.lastPathComponent)
-          if y.path != k.deletingLastPathComponent().path, !(y.path + "/").hasPrefix(k.path + "/"), Birlesme.klasorMu(d) { return (k, d, h.tasima, h.zaman) }
+          if y.path != k.deletingLastPathComponent().path, !(y.path + "/").hasPrefix(k.path + "/"), Birlesme.klasorMu(Yol(d)) { return (k, d, h.tasima, h.zaman) }
         }
       }
       return nil
@@ -213,7 +213,7 @@ final class Birlestir {
     guard let (kaynak, hedef, tasima) = eslestir(soru, sure: birlestir == nil ? 60 : 600) else { iz("soru eşleşmedi: \(soru.prefix(80))"); return false }
     DispatchQueue.global(qos: .userInitiated).async {
       // macOS may ask here whether this app may look into the folder. If not, Finder's question simply stays.
-      guard let b = try? Birlesme(kaynak: kaynak, hedef: hedef) else { return gunluk("birleştir: klasör okunamadı") }
+      guard let b = try? Birlesme(kaynak: Yol(kaynak), hedef: Yol(hedef)) else { return gunluk("birleştir: klasör okunamadı") }
       iz("birleştir \(kaynak.path) -> \(hedef.path): \(b.yeni.count) yeni, \(b.cakisan.count) çakışan, Finder birleştirir mi: \(birlestir != nil)")
       DispatchQueue.main.async {
         guard self.calisiyor else { return }
@@ -264,8 +264,8 @@ final class Birlestir {
   }
 
   private static func sor(_ c: Birlesme.Cakisma, _ klasor: String, kalan: Int) -> (Birlesme.Karar, Bool) {
-    let bilgi = { (u: URL) -> String in
-      let d = try? u.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isDirectoryKey])
+    let bilgi = { (u: Yol) -> String in
+      let d = try? u.url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey, .isDirectoryKey])
       let f = DateFormatter()
       (f.locale, f.dateFormat) = (Locale(identifier: "tr_TR"), "d MMMM yyyy, HH:mm")
       let boy = d?.isDirectory == true ? "klasör" : ByteCountFormatter.string(fromByteCount: Int64(d?.fileSize ?? 0), countStyle: .file)

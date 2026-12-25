@@ -24,7 +24,7 @@ import Foundation
     func kur() throws -> Birlesme {
       try? m.removeItem(at: t)
       for (y, s) in ["a/F/bir": "1", "a/F/alt/iki": "2", "a/F/alt/ayni.txt": "gelen", "a/F/Resim.JPG": "gelen", "a/F/.gizli": "g", "a/F/.DS_Store": "x", "a/F/P.app/x": "gelen", "a/F/derin/daha/z": "z", "b/F/uc": "3", "b/F/alt/dort": "4", "b/F/alt/ayni.txt": "duran", "b/F/resim.jpg": "duran", "b/F/.DS_Store": "y", "b/F/P.app/x": "duran"] { try yaz(y, s) }
-      return try Birlesme(kaynak: t.appendingPathComponent("a/F"), hedef: t.appendingPathComponent("b/F"))
+      return try Birlesme(kaynak: Yol(t.path + "/a/F"), hedef: Yol(t.path + "/b/F"))
     }
     let sabit = [".DS_Store=y", ".gizli=g"], son = ["bir=1", "derin/daha/z=z"]
     var b = try kur()
@@ -53,7 +53,11 @@ import Foundation
     esit("birleştir: Finder durdurulursa hata gelir", b.kopyala(b.cakisan.map { $0.gelen.lastPathComponent == "ayni.txt" ? .ikisi : .degistir }, tasima: true, finder: { _, _ in throw Durdu() }).count, 1)
     esit("birleştir: ve her şey eskisi gibi", hepsi("b/F"), [".DS_Store=y", "P.app/x=duran", "alt/ayni.txt=duran", "alt/dort=4", "resim.jpg=duran", "uc=3"])
     esit("birleştir: kaynak da", hepsi("a"), once)
-    do { try Birlesme.adDegistir(t.appendingPathComponent("a/F/bir"), t.appendingPathComponent("b/F/uc")); esit("üstüne yazmaz", true, false) } catch { esit("üstüne yazmaz", hepsi("b/F").contains("uc=3"), true) }
+    do { try Birlesme.adDegistir(Yol(t.path + "/a/F/bir"), Yol(t.path + "/b/F/uc")); esit("üstüne yazmaz", true, false) } catch { esit("üstüne yazmaz", hepsi("b/F").contains("uc=3"), true) }
+    let nfc = "b\u{fc}y\u{fc}k \u{15f}.txt", x = Yol(t.path + "/a/F/" + nfc)
+    m.createFile(atPath: x.path, contents: nil)
+    esit("birleştir: Türkçe adın yazılışı aynı kalır", try Birlesme(kaynak: Yol(t.path + "/a/F"), hedef: Yol(t.path + "/b/F")).yeni.contains { Array($0.ne.lastPathComponent.utf8) == Array(nfc.utf8) }, true)
+    esit("yol: parçalar", [x.lastPathComponent, x.pathExtension, x.deletingLastPathComponent().lastPathComponent, Yol("/a").deletingLastPathComponent().path, Yol("/").appendingPathComponent("b").path, Yol("/a/b/").path], [nfc, "txt", "F", "/", "/b", "/a/b"])
     try? m.removeItem(at: t)
   }
 

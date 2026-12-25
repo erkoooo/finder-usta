@@ -91,7 +91,8 @@ final class YeniTxt {
     guard let pid = FinderGozu.pid else { return }
     for a in Ekranda.cocuklar(AXUIElementCreateApplication(pid)) where Ekranda.yazi(a, kAXRoleAttribute) == kAXScrollAreaRole {
       for g in Ekranda.cocuklar(a) {
-        guard let i = Ekranda.cocuklar(g).first(where: { Ekranda.yazi($0, "AXFilename") == ad }) else { continue }
+        let hepsi = Ekranda.icinde(g, 2), adi = { (e: AXUIElement) -> String? in (Ekranda.al(e, kAXURLAttribute) as? URL).flatMap { ($0 as NSURL).filePathURL?.lastPathComponent } }
+        guard let i = hepsi.first(where: { adi($0) == ad || Ekranda.yazi($0, "AXFilename") == ad }) else { iz("masada yok: \(hepsi.map { Ekranda.yazi($0, "AXFilename") })"); continue }
         let r = AXUIElementSetAttributeValue(g, kAXSelectedChildrenAttribute as CFString, [i] as CFArray)
         let q = r == .success ? r : AXUIElementSetAttributeValue(i, kAXSelectedAttribute as CFString, kCFBooleanTrue)
         iz("masada seçildi: \(r.rawValue) \(q.rawValue)")

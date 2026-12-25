@@ -158,7 +158,7 @@ mkdir -p "$T/t"; fi_ activate; finder_ac "$T/t"; tus 1; sagtik 700 450; resim 23
 se 'keystroke "liste"'; se 'key code 36'; sleep 1; esit "adı hemen yazılabiliyor" "$(ls "$T/t")" liste.txt
 for i in 1 2; do sagtik 700 450; menuden; se 'key code 53'; sleep .5; done; esit "ikincisi numaralı" "$(ls "$T/t" | LC_ALL=C sort | tr '\n' ' ')" "Yeni metin 2.txt Yeni metin.txt liste.txt "
 tus 2; sagtik 400 180; menuden; se 'key code 53'; esit "dosyanın üstünde de" "$(ls "$T/t" | wc -l | tr -d ' ')" 4
-fi_ 'close every window'; sleep 1; sagtik 400 600; menuden 3; se 'keystroke "masada"'; se 'key code 36'; sleep 1.5; esit "masaüstünde" "$(ls "$HOME/Desktop")" masada.txt; tail -3 ~/Library/Logs/"$E.log" | cut -c1-200; resim 25-masada; esit "masaüstü için pencere açılmaz" "$(kac)" 0; grep "masada seç" ~/Library/Logs/"$E.log" | tail -2; rm -f "$HOME/Desktop"/*.txt
+fi_ 'close every window'; sleep 1; sagtik 400 600; menuden 3; se 'keystroke "masada"'; se 'key code 36'; sleep 1.5; esit "masaüstünde" "$(ls "$HOME/Desktop")" masada.txt; tail -3 ~/Library/Logs/"$E.log" | cut -c1-200; resim 25-masada; esit "masaüstü için pencere açılmaz" "$(kac)" 0; grep "masada " ~/Library/Logs/"$E.log" | tail -2; rm -f "$HOME/Desktop"/*.txt
 
 echo "== Aynı isimli klasörleri birleştir"
 hazir() { rm -rf "$T/b1" "$T/b2"; mkdir -p "$T"/{b1/Ayni/alt,b2/Ayni/alt,b2/hedef/Ayni}; echo 1 > "$T/b1/Ayni/bir.txt"; echo 2 > "$T/b2/Ayni/iki.txt"; echo a > "$T/b1/Ayni/alt/a.txt"; echo b > "$T/b2/Ayni/alt/b.txt"; }
@@ -190,7 +190,7 @@ hazir; mkdir "$T"/b{1,2}/İkinci; echo i > "$T/b1/İkinci/i"; echo j > "$T/b2/İ
 hazir; iki; sur Ayni 800 380 alt; sorusuz "⌥ ile kopyala"; esit "kopyalayınca birleşti" "$(ic "$T/b2/Ayni")| $(ic "$T/b1/Ayni")" "$BR| alt/a.txt=a bir.txt=1 "
 hazir; ayni ayni.txt; touch -t 202001010101 "$T/b2/Ayni/ayni.txt"; iki; sur Ayni 800 380 alt; resim 28-kopya-soru; bas "Atla"; esit "kopyada atla: eskisi ezilmedi" "$(ic "$T/b2/Ayni")| $(ic "$T/b1/Ayni")" "alt/a.txt=a alt/b.txt=b ayni.txt=duran bir.txt=1 iki.txt=2 | alt/a.txt=a ayni.txt=gelen bir.txt=1 "; sorusuz "kopyada atla"
 hazir; ayni ayni.txt; iki; sur Ayni 800 380 alt; bas "İkisini de tut"; esit "kopyada ikisi" "$(ic "$T/b2/Ayni")| $(ic "$T/b1/Ayni")" "alt/a.txt=a alt/b.txt=b ayni 2.txt=gelen ayni.txt=duran bir.txt=1 iki.txt=2 | alt/a.txt=a ayni.txt=gelen bir.txt=1 "
-hazir; iki; read -r X Y < <(nere hedef b2); echo "hedef: $X $Y"; [[ "$X" =~ ^[0-9]+$ ]] || X=0 Y=0; sur Ayni $((X+45)) $((Y+40)); sorusuz "klasör simgesine bırak"; esit "o klasörün içinde birleşti" "$(ic "$T/b2/hedef/Ayni")" "alt/a.txt=a bir.txt=1 "
+hazir; iki; read -r X Y < <(nere hedef b2); echo "hedef: $X $Y"; [[ "$X" =~ ^[0-9]+$ ]] || X=0 Y=0; sur Ayni $((X+45)) $((Y+40)); sorusuz "klasör simgesine bırak"; grep "bırakıldı\|birleş" ~/Library/Logs/"$E.log" | tail -3 | cut -c1-300; ic "$T/b2"; echo; resim 29-simgeye; esit "o klasörün içinde birleşti" "$(ic "$T/b2/hedef/Ayni")" "alt/a.txt=a bir.txt=1 "
 hazir; mkdir "$HOME/Desktop/Ayni"; echo m > "$HOME/Desktop/Ayni/m"; sleep 2; iki; sur Ayni 400 600; sorusuz "masaüstüne bırak"; esit "masaüstünde birleşti" "$(ic "$HOME/Desktop/Ayni")" "alt/a.txt=a bir.txt=1 m=m "; rm -rf "$HOME/Desktop/Ayni"
 secb() { fi_ "set target of front Finder window to (POSIX file \"$(dirname "$1")\" as alias)" >/dev/null; sleep 1; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .6; }
 hed() { fi_ "set target of front Finder window to (POSIX file \"$1\" as alias)" >/dev/null; sleep 1.2; }
