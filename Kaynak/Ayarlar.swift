@@ -85,11 +85,12 @@ final class Durum: ObservableObject {
   /// Asks macOS what is allowed by now.
   func bak(_ sonra: (() -> Void)? = nil) {
     DispatchQueue.global().async {
-      let f = Izin.finder(sor: false)
+      var f = Izin.finder(sor: false)
+      for _ in 0..<60 where f == nil { sleep(1); f = Izin.finder(sor: false) }
       DispatchQueue.main.async {
         let e = Izin.erisim, yeni = e != self.erisim
         if yeni { self.erisim = e }
-        if f != self.finder { self.finder = f }
+        if let f = f, f != self.finder { self.finder = f }
         // Keys can only be heard by a listener that was made after the permission.
         if yeni { self.izci.ayarla([]) }
         self.uygula()

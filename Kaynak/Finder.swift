@@ -165,10 +165,12 @@ enum Izin {
   }
 
   /// May Finder be controlled? With `sor` macOS asks the person, and this waits for the answer, so never on the main thread.
-  static func finder(sor: Bool) -> Bool {
+  /// - Returns: nothing if Finder isn't running yet, as right after the Mac has started
+  static func finder(sor: Bool) -> Bool? {
     let hedef = NSAppleEventDescriptor(bundleIdentifier: "com.apple.finder")
     guard let d = hedef.aeDesc else { return false }
-    return AEDeterminePermissionToAutomateTarget(d, typeWildCard, typeWildCard, sor) == noErr
+    let s = AEDeterminePermissionToAutomateTarget(d, typeWildCard, typeWildCard, sor)
+    return s == OSStatus(procNotFound) ? nil : s == noErr
   }
 
   static func ayarAc(_ bolum: String) {
