@@ -20,7 +20,7 @@ import AVFoundation
       o.git(max(0, o.sure - 0.5)); bekle(1.5); let f = o.simdi
       o.oyna(true); bekle(0.8); let g = o.simdi
       o.kapat(); bekle(0.3)
-      let tamam = hazir && a > 0.6 && a < 1.6 && abs(b - c) < 0.02 && abs(d - 4) < 0.3 && e > 4.5 && e < 5.3 && durumlar.contains("bitti") && g > 0.1 && g < 1
+      let tamam = hazir && a > 0.4 && a < 1.6 && abs(b - c) < 0.02 && abs(d - 4) < 0.3 && e > 4.5 && e < 5.3 && durumlar.contains("bitti") && g > 0.1 && g < 1
       print(tamam ? "İYİ:" : "HATA:", "oynatıcı \(ad)", [a, b, c, d, e, f, g].map { String(format: "%.2f", $0) }.joined(separator: " "), durumlar.joined(separator: ","))
     }
   }

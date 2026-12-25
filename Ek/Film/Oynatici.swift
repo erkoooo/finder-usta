@@ -6,7 +6,7 @@ final class Oynatici {
   let katman = AVSampleBufferDisplayLayer(), bilgi: FilmBilgi
   /// Called on the main thread
   var degisti: ((Durum) -> Void)?
-  private let ses = AVSampleBufferAudioRenderer(), saat = AVSampleBufferRenderSynchronizer(), film: OpaquePointer, kilit = NSCondition()
+  private let saat: CMTimebase, ses: Ses?, film: OpaquePointer, kilit = NSCondition()
   /// Under `kilit`
   private var kapandi = false, oynasin = false, hedefe: Double?
   private var durum = Durum.duruyor { didSet { if durum != oldValue { let d = durum; DispatchQueue.main.async { self.degisti?(d) } } } }
@@ -16,14 +16,17 @@ final class Oynatici {
     var b = FilmBilgi()
     guard let f = film_ac(u.path, 1, 1, &b) else { return nil }
     guard b.video != 0 else { film_kapat(f); return nil }
-    (film, bilgi) = (f, b)
+    var t: CMTimebase?
+    CMTimebaseCreateWithSourceClock(allocator: nil, sourceClock: CMClockGetHostTimeClock(), timebaseOut: &t)
+    guard let saat = t else { film_kapat(f); return nil }
+    (film, bilgi, self.saat) = (f, b, saat)
+    ses = b.ses != 0 ? Ses(hiz: Double(b.hiz), kanal: Int(b.kanal)) : nil
     katman.videoGravity = .resize
-    saat.addRenderer(katman)
-    if b.ses != 0 { saat.addRenderer(ses) }
+    katman.controlTimebase = saat
   }
 
   var sure: Double { bilgi.sure }
-  var simdi: Double { let s = CMTimebaseGetTime(saat.timebase).seconds; return s.isFinite ? max(0, s) : 0 }
+  var simdi: Double { let s = CMTimebaseGetTime(saat).seconds; return s.isFinite ? max(0, s) : 0 }
   /// As it is to be seen, already turned
   var boyut: CGSize { let b = CGSize(width: CGFloat(bilgi.en), height: CGFloat(bilgi.boy)); return bilgi.don % 180 == 0 ? b : CGSize(width: b.height, height: b.width) }
 
@@ -40,7 +43,7 @@ final class Oynatici {
     kilit.lock()
     if evet, durum == .bitti { hedefe = 0 }
     oynasin = evet
-    if hedefe == nil { saat.rate = evet ? 1 : 0; durum = evet ? .oynuyor : .duruyor }
+    if hedefe == nil { yurut(evet); durum = evet ? .oynuyor : .duruyor }
     kilit.broadcast()
     kilit.unlock()
   }
@@ -50,17 +53,24 @@ final class Oynatici {
   func kapat() {
     kilit.lock()
     (kapandi, degisti) = (true, nil)
-    saat.rate = 0
+    yurut(false)
     kilit.broadcast()
     kilit.unlock()
   }
 
   // MARK: The thread that reads
 
-  private func zamanKoy(_ z: Double) { saat.setRate(0, time: CMTime(seconds: z, preferredTimescale: 90000)) }
+  private func zamanKoy(_ z: Double) { CMTimebaseSetTime(saat, time: CMTime(seconds: z, preferredTimescale: 90000)) }
+  private func yurut(_ evet: Bool) { CMTimebaseSetRate(saat, rate: evet ? 1 : 0); ses?.yurut(evet) }
+
+  /// The sound leads. Its clock runs a little differently, and the picture follows it.
+  private func esle() {
+    guard CMTimebaseGetRate(saat) > 0, let z = ses?.simdi else { return }
+    if abs(z - simdi) > 0.04 { zamanKoy(z) }
+  }
 
   private func dongu() {
-    defer { katman.flushAndRemoveImage(); ses.flush(); film_kapat(film) }
+    defer { katman.flushAndRemoveImage(); ses?.kapat(); film_kapat(film) }
     // hedef: after a jump, from here on it is to be seen. dolana: how far it is read before it starts.
     var hedef: Double?, dolana: Double?, sonZaman = 0.0, sonda = false
     while true {
@@ -68,17 +78,18 @@ final class Oynatici {
       if kapandi { kilit.unlock(); return }
       if let g = hedefe {
         hedefe = nil
-        saat.rate = 0
+        yurut(false)
         kilit.unlock()
         katman.flush()
-        ses.flush()
+        ses?.bosalt()
         if ilkKare == nil { _ = film_git(film, g) }
         (hedef, dolana, sonZaman, sonda) = (g, nil, g, false)
         continue
       }
       let dolu = dolana == nil && hedef == nil && sonZaman > simdi + 1.2
       if sonda || dolu {
-        if sonda, durum == .oynuyor, simdi >= sonZaman { saat.rate = 0; oynasin = false; durum = .bitti }
+        esle()
+        if sonda, durum == .oynuyor, simdi >= sonZaman { yurut(false); oynasin = false; durum = .bitti }
         kilit.wait(until: Date(timeIntervalSinceNow: durum == .oynuyor ? 0.02 : 0.2))
         kilit.unlock()
         continue
@@ -100,7 +111,7 @@ final class Oynatici {
         if let i = ilkKare { ilkKare = nil; DispatchQueue.main.async(execute: i) }
       } else if p.tur == 2, let v = p.ses {
         defer { free(v) }
-        if hedef == nil, p.zaman >= simdi - 0.1, let s = sesten(v, Int(p.adet), p.zaman) { ses.enqueue(s); sonZaman = max(sonZaman, p.zaman) }
+        if hedef == nil { ses?.ekle(v, Int(p.adet), p.zaman); sonZaman = max(sonZaman, p.zaman) }
       } else if p.tur <= 0 {
         sonda = true
         if let h = hedef { zamanKoy(h); (hedef, sonZaman) = (nil, h) }
@@ -110,7 +121,7 @@ final class Oynatici {
       if let d = dolana, sonda || p.zaman >= d {
         dolana = nil
         kilit.lock()
-        if hedefe == nil, !kapandi { saat.rate = oynasin ? 1 : 0; durum = oynasin ? .oynuyor : .duruyor }
+        if hedefe == nil, !kapandi { yurut(oynasin); durum = oynasin ? .oynuyor : .duruyor }
         kilit.unlock()
       }
     }
@@ -123,21 +134,62 @@ final class Oynatici {
     CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: k, formatDescription: bicim, sampleTiming: &t, sampleBufferOut: &s)
     return s
   }
+}
 
-  private lazy var sesBicimi: CMAudioFormatDescription? = {
-    let k = UInt32(bilgi.kanal)
-    var a = AudioStreamBasicDescription(mSampleRate: Double(bilgi.hiz), mFormatID: kAudioFormatLinearPCM, mFormatFlags: kAudioFormatFlagIsFloat | kAudioFormatFlagIsPacked, mBytesPerPacket: 4 * k, mFramesPerPacket: 1, mBytesPerFrame: 4 * k, mChannelsPerFrame: k, mBitsPerChannel: 32, mReserved: 0)
-    var b: CMAudioFormatDescription?
-    CMAudioFormatDescriptionCreate(allocator: nil, asbd: &a, layoutSize: 0, layout: nil, magicCookieSize: 0, magicCookie: nil, extensions: nil, formatDescriptionOut: &b)
-    return b
-  }()
+/// The sound of a film. Goes straight to the speakers, because the usual partner of the picture layer isn't allowed inside a preview.
+/// Only from the thread that reads, or under its lock.
+private final class Ses {
+  private let motor = AVAudioEngine(), calan = AVAudioPlayerNode(), bicim: AVAudioFormat, kilit = NSLock()
+  /// The time of the film at which the first sound in the queue belongs, and up to where the queue reaches
+  private var bas: Double?, son = 0.0, yuruyor = false
 
-  private func sesten(_ v: UnsafeMutablePointer<Float>, _ n: Int, _ z: Double) -> CMSampleBuffer? {
-    let boy = n * Int(bilgi.kanal) * 4
-    var b: CMBlockBuffer?, s: CMSampleBuffer?
-    guard let bicim = sesBicimi, CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: boy, blockAllocator: nil, customBlockSource: nil, offsetToData: 0, dataLength: boy, flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &b) == noErr, let blok = b else { return nil }
-    guard CMBlockBufferReplaceDataBytes(with: v, blockBuffer: blok, offsetIntoDestination: 0, dataLength: boy) == noErr else { return nil }
-    CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: nil, dataBuffer: blok, formatDescription: bicim, sampleCount: n, presentationTimeStamp: CMTime(seconds: z, preferredTimescale: CMTimeScale(bilgi.hiz)), packetDescriptions: nil, sampleBufferOut: &s)
-    return s
+  init?(hiz: Double, kanal: Int) {
+    // Without a loudspeaker the engine would not only fail but take the whole preview with it.
+    var a = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+    var aygit = AudioObjectID(0), boy = UInt32(MemoryLayout<AudioObjectID>.size)
+    guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &a, 0, nil, &boy, &aygit) == noErr, aygit != 0, let b = AVAudioFormat(standardFormatWithSampleRate: hiz, channels: AVAudioChannelCount(kanal)) else { return nil }
+    guard motor.outputNode.outputFormat(forBus: 0).sampleRate > 0 else { return nil }
+    bicim = b
+    motor.attach(calan)
+    motor.connect(calan, to: motor.mainMixerNode, format: b)
+    motor.prepare()
+    guard (try? motor.start()) != nil else { return nil }
   }
+
+  /// Which time of the film is to be heard right now
+  var simdi: Double? {
+    kilit.lock(); defer { kilit.unlock() }
+    guard yuruyor, let b = bas, let r = calan.lastRenderTime, r.isSampleTimeValid, let t = calan.playerTime(forNodeTime: r), t.sampleTime > 0 else { return nil }
+    let z = b + Double(t.sampleTime) / t.sampleRate - motor.outputNode.presentationLatency
+    return z < son ? z : nil
+  }
+
+  func ekle(_ v: UnsafeMutablePointer<Float>, _ n: Int, _ z: Double) {
+    kilit.lock(); defer { kilit.unlock() }
+    if bas == nil { (bas, son) = (z, z) }
+    // A hole in the sound, or something twice
+    let bosluk = Int((z - son) * bicim.sampleRate)
+    if bosluk > 256, bosluk < Int(10 * bicim.sampleRate) { koy(nil, bosluk) } else if bosluk < -4096 { return }
+    koy(v, n)
+  }
+
+  private func koy(_ v: UnsafeMutablePointer<Float>?, _ n: Int) {
+    guard n > 0, let t = AVAudioPCMBuffer(pcmFormat: bicim, frameCapacity: AVAudioFrameCount(n)), let y = t.floatChannelData else { return }
+    t.frameLength = AVAudioFrameCount(n)
+    let k = Int(bicim.channelCount)
+    for c in 0..<k { for i in 0..<n { y[c][i] = v.map { $0[i * k + c] } ?? 0 } }
+    calan.scheduleBuffer(t, completionHandler: nil)
+    son += Double(n) / bicim.sampleRate
+  }
+
+  func yurut(_ evet: Bool) {
+    kilit.lock(); defer { kilit.unlock() }
+    guard evet != yuruyor else { return }
+    if evet, !motor.isRunning { guard (try? motor.start()) != nil else { return } }
+    yuruyor = evet
+    if evet { calan.play() } else { calan.pause() }
+  }
+
+  func bosalt() { kilit.lock(); calan.stop(); (bas, yuruyor) = (nil, false); kilit.unlock() }
+  func kapat() { bosalt(); motor.stop() }
 }
