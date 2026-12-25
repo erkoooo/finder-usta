@@ -57,7 +57,17 @@ struct Birlesme {
     }
   }
 
-  private static func icindekiler(_ u: Yol) -> [Yol]? { (try? FileManager.default.contentsOfDirectory(atPath: u.path))?.map { u.appendingPathComponent($0) } }
+  /// Straight from the system: FileManager respells the names as well.
+  private static func icindekiler(_ u: Yol) -> [Yol]? {
+    guard let d = opendir(u.path) else { return nil }
+    defer { closedir(d) }
+    var r = [Yol]()
+    while let e = readdir(d) {
+      let ad = withUnsafeBytes(of: &e.pointee.d_name) { String(cString: $0.bindMemory(to: CChar.self).baseAddress!) }
+      if ad != ".", ad != ".." { r.append(u.appendingPathComponent(ad)) }
+    }
+    return r
+  }
 
   // MARK: Doing it
 

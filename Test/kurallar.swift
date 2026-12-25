@@ -55,7 +55,7 @@ import Foundation
     esit("birleştir: kaynak da", hepsi("a"), once)
     do { try Birlesme.adDegistir(Yol(t.path + "/a/F/bir"), Yol(t.path + "/b/F/uc")); esit("üstüne yazmaz", true, false) } catch { esit("üstüne yazmaz", hepsi("b/F").contains("uc=3"), true) }
     let nfc = "b\u{fc}y\u{fc}k \u{15f}.txt", x = Yol(t.path + "/a/F/" + nfc)
-    m.createFile(atPath: x.path, contents: nil)
+    close(open(x.path, O_CREAT | O_WRONLY, 0o644))
     esit("birleştir: Türkçe adın yazılışı aynı kalır", try Birlesme(kaynak: Yol(t.path + "/a/F"), hedef: Yol(t.path + "/b/F")).yeni.contains { Array($0.ne.lastPathComponent.utf8) == Array(nfc.utf8) }, true)
     esit("yol: parçalar", [x.lastPathComponent, x.pathExtension, x.deletingLastPathComponent().lastPathComponent, Yol("/a").deletingLastPathComponent().path, Yol("/").appendingPathComponent("b").path, Yol("/a/b/").path], [nfc, "txt", "F", "/", "/b", "/a/b"])
     try? m.removeItem(at: t)
