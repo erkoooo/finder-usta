@@ -8,7 +8,7 @@ final class Masaustu {
       tell application id "com.apple.finder"
         set o to icon view options of window of desktop
         set a to arrangement of o
-        set r to (a is not arranged) or (a is snap to grid)
+        set r to a is not in {arranged by name, arranged by modification date, arranged by creation date, arranged by size, arranged by kind, arranged by label}
         set {n, p, c} to {name, desktop position, class} of every item of desktop
         return {r, icon size of o, name of startup disk, n, p, c}
       end tell
