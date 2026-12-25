@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// How a folder is shown.
