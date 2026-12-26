@@ -1,3 +1,5 @@
+import os
+private let sk = Logger(subsystem: "local.finderusta", category: "film")
 import AVFoundation
 
 /// Plays a film that macOS can't open. The engine decodes it piece by piece, about a second ahead, and macOS shows it in time.
@@ -141,10 +143,12 @@ final class Oynatici {
 private final class Ses {
   private let motor = AVAudioEngine(), calan = AVAudioPlayerNode(), bicim: AVAudioFormat, kilit = NSLock()
   /// The time of the film at which the first sound in the queue belongs, and up to where the queue reaches
+  private var say = 0
   private var bas: Double?, son = 0.0, yuruyor = false
 
   init?(hiz: Double, kanal: Int) {
     // Without a loudspeaker the engine would not only fail but take the whole preview with it.
+    sk.notice("SES kuruluyor \(hiz) \(kanal)")
     var a = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultOutputDevice, mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
     var aygit = AudioObjectID(0), boy = UInt32(MemoryLayout<AudioObjectID>.size)
     guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &a, 0, nil, &boy, &aygit) == noErr, aygit != 0, let b = AVAudioFormat(standardFormatWithSampleRate: hiz, channels: AVAudioChannelCount(kanal)) else { return nil }
@@ -152,8 +156,13 @@ private final class Ses {
     bicim = b
     motor.attach(calan)
     motor.connect(calan, to: motor.mainMixerNode, format: b)
+    motor.mainMixerNode.installTap(onBus: 0, bufferSize: 4096, format: nil) { [weak self] t, _ in
+      guard let y = t.floatChannelData?[0] else { return }
+      var m: Float = 0; for i in 0..<Int(t.frameLength) { m = max(m, abs(y[i])) }
+      self?.say += 1; if (self?.say ?? 0) % 8 == 0 { sk.notice("SES seviye \(m) konum \(self?.simdi ?? -1)") }
+    }
     motor.prepare()
-    guard (try? motor.start()) != nil else { return nil }
+    do { try motor.start(); sk.notice("SES motor çalışıyor, aygıt \(aygit)") } catch { sk.notice("SES motor: \(error.localizedDescription, privacy: .public)"); return nil }
   }
 
   /// Which time of the film is to be heard right now

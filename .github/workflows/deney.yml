@@ -1,0 +1,23 @@
+name: Deney
+on: { push: { branches: [deney] } }
+permissions: { contents: write }
+jobs:
+  deney:
+    runs-on: macos-26-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      # The video engine takes minutes to build and hardly ever changes.
+      - id: motor
+        uses: actions/cache@v4
+        with: { path: kitaplik, key: "kitaplik-${{ hashFiles('Motor/kur.sh') }}" }
+      - if: steps.motor.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm pkgconf >/dev/null 2>&1; python3 -m venv /tmp/p && /tmp/p/bin/pip -q install meson ninja; export PATH="/tmp/p/bin:$PATH"
+          for m in arm64 x86_64; do Motor/kur.sh "$PWD/kitaplik/$m" $m; done
+      - run: mkdir -p "$RUNNER_TEMP/s"; bash Test/deney.sh "$RUNNER_TEMP/s" 2>&1 | tee "$RUNNER_TEMP/s/gunluk.txt"
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP/s"; for f in *.png; do [ -f "$f" ] || continue; sips -s format jpeg "$f" --out "${f%.png}.jpg" >/dev/null; mkdir -p ../p; mv "$f" ../p/; done
+          echo "$GITHUB_SHA $GITHUB_RUN_NUMBER" > surum.txt; git init -q -b deney-sonuc; git add -A; git -c user.name=ci -c user.email=ci@local commit -qm sonuc
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" deney-sonuc
