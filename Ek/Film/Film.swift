@@ -10,7 +10,7 @@ private let kayit = Logger(subsystem: "local.finderusta", category: "film")
   private var o: Oynatici?, saat: Timer?, surukluyor = false
   private let sahne = Sahne()
   private lazy var dugme = NSButton(image: FinderUstaFilm.simge("pause.fill"), target: self, action: #selector(bas))
-  private lazy var cizgi = NSSlider(value: 0, minValue: 0, maxValue: 1, target: self, action: #selector(kay))
+  private lazy var cizgi = Cizgi(value: 0, minValue: 0, maxValue: 1, target: self, action: #selector(kay))
   private let gecen = FinderUstaFilm.yazi(), toplam = FinderUstaFilm.yazi(), serit = NSVisualEffectView()
 
   private static func simge(_ s: String) -> NSImage { NSImage(systemSymbolName: s, accessibilityDescription: s == "play.fill" ? "Oynat" : "Durdur")?.withSymbolConfiguration(.init(pointSize: 15, weight: .medium)) ?? NSImage() }
@@ -27,6 +27,10 @@ private let kayit = Logger(subsystem: "local.finderusta", category: "film")
     dugme.isBordered = false
     dugme.contentTintColor = .white
     cizgi.isContinuous = true
+    cizgi.birakti = { [weak self] in
+      self?.surukluyor = false
+      kayit.notice("git \(self?.cizgi.doubleValue ?? -1)")
+    }
     cizgi.controlSize = .small
     let y = NSStackView(views: [dugme, gecen, cizgi, toplam])
     y.spacing = 9
@@ -100,11 +104,10 @@ private let kayit = Logger(subsystem: "local.finderusta", category: "film")
   @objc private func bas() { o?.oyna(!sahne.oynuyor) }
 
   @objc private func kay() {
-    let birakti = NSApp.currentEvent?.type == .leftMouseUp, yer = cizgi.doubleValue
-    surukluyor = !birakti
+    let yer = cizgi.doubleValue
+    surukluyor = cizgi.basili
     gecen.stringValue = FinderUstaFilm.sure(yer)
     o?.git(yer)
-    if birakti { kayit.notice("git \(yer)") }
   }
 
   private func birak() {
@@ -117,6 +120,18 @@ private let kayit = Logger(subsystem: "local.finderusta", category: "film")
 
   override func viewDidDisappear() { super.viewDidDisappear(); birak() }
   deinit { o?.kapat(); saat?.invalidate() }
+}
+
+/// A slider that says when it is let go. Its own action doesn't come for that.
+private final class Cizgi: NSSlider {
+  var birakti: (() -> Void)?
+  private(set) var basili = false
+  override func mouseDown(with e: NSEvent) {
+    basili = true
+    super.mouseDown(with: e)
+    basili = false
+    birakti?()
+  }
 }
 
 /// The black stage with the film. A click stops it or lets it go on. The bar goes away while the film runs and the mouse rests.
