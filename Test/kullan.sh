@@ -47,6 +47,28 @@ pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as al
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
 
+# How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
+if [[ $AD == *"[hiz]"* ]]; then
+  cat > /tmp/olc.py <<'P'
+import subprocess, sys, time, os
+sure = []
+for i in range(8):
+    ad = f"olc {sys.argv[1]} {i}." + ["txt", "png", "mp4", "jpg"][i % 4]
+    open(os.path.expanduser("~/Desktop/" + ad), "w").write("x"); t = time.time()
+    while time.time() - t < 20:
+        r = subprocess.run(["osascript", "-e", f'tell application "Finder" to get desktop position of item "{ad}" of desktop'], capture_output=True, text=True).stdout.strip()
+        if r and r != "-1, -1": break
+        time.sleep(.1)
+    sure.append(round(time.time() - t, 1)); time.sleep(3)
+print("ÖLÇÜM", sys.argv[1], sure)
+P
+  for t in 1 2; do
+    pgrep -x "$E" >/dev/null || { open "$U"; sleep 8; se "keystroke \"w\" using command down"; }
+    for k in resim film; do pluginkit -e use -i $ID.$k; done; sleep 2; python3 /tmp/olc.py "video-acik-$t"; rm -f ~/Desktop/olc*; sleep 3
+    for k in resim film; do pluginkit -e ignore -i $ID.$k; done; sleep 2; python3 /tmp/olc.py "video-kapali-$t"; rm -f ~/Desktop/olc*; sleep 3
+    pkill -x "$E"; sleep 2; python3 /tmp/olc.py "uygulama-yok-$t"; rm -f ~/Desktop/olc*; sleep 3
+  done; exit
+fi
 [[ $AD == *"[masa]"* || $AD == *"[uc]"* || $AD == *"[film]"* ]] || taze "ilk açılış"
 if [[ $AD != *"[masa]"* && $AD != *"[yeni]"* && $AD != *"[ara]"* && $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Görünümü hatırlama"

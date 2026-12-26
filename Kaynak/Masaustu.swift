@@ -137,10 +137,11 @@ final class Masaustu {
       }
     }
     // For a moment after something came, Finder mixes up names and places, and the new icon has no place yet. Then nothing may be decided.
-    if d.atIndex(7)?.booleanValue != true || liste.contains(where: { !$0.disk && $0.x == -1 && $0.y == -1 }) || fark.supheli(liste), deneme < 20 {
+    if d.atIndex(7)?.booleanValue != true || liste.contains(where: { !$0.disk && $0.x == -1 && $0.y == -1 }) || fark.supheli(liste), deneme < 60 {
       deneme += 1
       iz("Finder daha hazır değil")
-      sirala([0.12])
+      // Mostly half a second is enough, but a busy Finder has taken four.
+      sirala([deneme < 20 ? 0.12 : 0.5])
       return
     }
     deneme = 0
