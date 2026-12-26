@@ -1,0 +1,948 @@
+== kurallar
+İYİ: son klasör: ilk pencere
+İYİ: içeri girince hemen
+İYİ: yeni pencere hemen
+İYİ: öbür pencereye tıklayınca hemen
+İYİ: öndeki kapandı, alttaki sayılmaz
+İYİ: bekliyor
+İYİ: alttaki kalırsa sayılır
+İYİ: hepsi birden kapandı: en öndeki
+İYİ: alttakinde gezinince hemen
+İYİ: birleştir: çakışanlar
+İYİ: birleştir: atla
+İYİ: birleştir: hedefte hepsi
+İYİ: birleştir: atlanan eski yerinde
+İYİ: birleştir: ikisini de tut
+İYİ: birleştir: numaralı adlar
+İYİ: birleştir: boşalan klasör gitti
+İYİ: birleştir: değiştir
+İYİ: birleştir: yenileri yerinde
+İYİ: birleştir: kopyala, ikisini de tut
+İYİ: birleştir: yeni kopyalar numaralı
+İYİ: birleştir: kopyalayınca kaynak aynen durur
+İYİ: birleştir: başka diske taşı
+İYİ: birleştir: sadece atlanan kaldı
+İYİ: birleştir: Finder durdurulursa hata gelir
+İYİ: birleştir: ve her şey eskisi gibi
+İYİ: birleştir: kaynak da
+İYİ: üstüne yazmaz
+İYİ: birleştir: Türkçe adın yazılışı aynı kalır
+İYİ: yol: parçalar
+İYİ: yeni klasör olduğu gibi kalır
+İYİ: sonradan değişen kaydedilir
+İYİ: Finder'ın taşıdığı kaydedilmez
+İYİ: geç yüklenen de kaydedilmez
+İYİ: tuşla seçilen hemen kaydedilir
+İYİ: kayıtlı görünüm geri gelir
+İYİ: Finder geri alırsa yine uygulanır
+İYİ: doğruysa dokunulmaz
+İYİ: yeni pencere de hatırlar
+İYİ: defter diskten okunur
+İYİ: Türkçe adlar
+İYİ: kayıtsız klasör
+İYİ: bozuk defter boş sayılır
+İYİ: yol: satır ve sütun
+İYİ: yol yılan gibi
+İYİ: boşsa sadece yeni oturur
+İYİ: ilk boşluğa kadar kayar
+İYİ: yoldan uzaktaki kalır, üstüne konmaz
+İYİ: yeni disk dosyalardan önce
+İYİ: iki yeni sırayla
+İYİ: üst üste duranlar ayrılır
+İYİ: çıkan diskin yeri boş kalır
+İYİ: takılınca yerine döner
+İYİ: büyük simge: başlangıç ve aralık
+İYİ: büyük simge: altı satır
+İYİ: büyük simge: yeni resim disklerin altında
+İYİ: kayık diskte de aynı sıralar
+İYİ: büyük simge: diskler yerinde
+İYİ: büyük simge: yeni resim ve ilk boşluğa kadar 13 simge
+İYİ: ilk bakışta yeni yok
+İYİ: eklenen yeni sayılır
+İYİ: aynı liste, yeni yok
+İYİ: taşınmış ve adı değişmiş: yeni değil
+İYİ: numarasız ad değişikliği, aynı yer: yeni değil
+İYİ: silinenin yerine gelen başka dosya: yeni
+İYİ: kaydederken bir an kaybolur
+İYİ: ve geri gelir: yeni değil
+İYİ: yardımcı kayıt dosyası
+İYİ: bir an görünüp giden
+İYİ: yarım inen beklenir
+İYİ: inince yeni sayılır
+İYİ: Finder bir an boş gösterirse
+İYİ: Finder yeniden başlar, yarısı var
+İYİ: kalanı sonra gelir: yeni değil
+İYİ: takılan disk yeni
+İYİ: uykudan dönen disk yerinde
+İYİ: yeri dolduysa disk yine iter
+== uygulama
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[329](aacpsdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[331](ac3dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[332](ac3dsp_downmix.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[334](alacdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[336](blockdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[338](bswapdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[341](dcadsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[343](dct32.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[346](flacdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[348](fmtconvert.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[350](fpel.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[351](h263_loopfilter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[353](h264_chromamc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[354](h264_chromamc_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[355](h264_deblock.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[356](h264_deblock_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[357](h264_idct.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[358](h264_idct_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[359](h264_intrapred.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[360](h264_intrapred_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[363](h264_qpel_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[364](h264_qpel_8bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[365](h264_weight.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[366](h264_weight_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[369](h2656_inter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[371](add_res.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[372](deblock.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[373](dequant.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[375](idct.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[376](mc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[377](sao.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[378](sao_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[379](hpeldsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[381](huffyuvdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[383](idctdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[385](imdct36.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[386](lossless_audiodsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[388](lossless_videodsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[390](me_cmp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[392](mlpdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[397](opusdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[399](proresdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[401](qpel.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[402](qpeldsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[404](sbrdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[406](simple_idct10.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[407](synth_filter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[410](vc1dsp_loopfilter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[411](vc1dsp_mc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[413](videodsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[415](vorbisdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[417](vp3dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[419](vp6dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[421](vp8dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[423](vp8dsp_loopfilter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[428](vp9intrapred.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[429](vp9intrapred_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[430](vp9itxfm.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[431](vp9itxfm_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[432](vp9itxfm_16bpp_avx512.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[433](vp9itxfm_avx2.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[434](vp9itxfm_avx512.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[435](vp9lpf.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[436](vp9lpf_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[437](vp9mc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[438](vp9mc_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[439](xvididct.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswresample.a[11](audio_convert.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswresample.a[13](rematrix.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswresample.a[15](resample.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[32](input.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[34](ops_common.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[35](ops_float.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[36](ops_int.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[37](output.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[38](range_convert.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[40](rgb_2_rgb.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[41](scale.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[42](scale_avx2.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[45](yuv2yuvX.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[46](yuv_2_rgb.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[95](aes.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[98](cpuid.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[99](crc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[100](fixed_dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[102](float_dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[104](imgutils.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[108](tx_float.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[2](cpuid.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[3](lf_mask.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[4](msac.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[5](pal.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[6](refmvs.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[7](itx_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[8](cdef_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[9](cdef_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[10](itx_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[11](cdef_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[12](itx_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[13](filmgrain_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[14](ipred_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[15](loopfilter_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[16](looprestoration_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[17](mc_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[18](filmgrain_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[19](ipred_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[20](loopfilter_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[21](looprestoration_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[22](mc_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[23](filmgrain_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[24](ipred_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[25](loopfilter_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[26](looprestoration_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[27](mc_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[28](cdef16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[29](filmgrain16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[30](ipred16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[31](itx16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[32](loopfilter16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[33](looprestoration16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[34](mc16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[35](cdef16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[36](filmgrain16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[37](ipred16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[38](itx16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[39](loopfilter16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[40](looprestoration16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[41](mc16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[42](cdef16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[43](filmgrain16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[44](ipred16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[45](itx16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[46](loopfilter16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[47](looprestoration16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[48](mc16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[329](aacpsdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[331](ac3dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[332](ac3dsp_downmix.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[334](alacdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[336](blockdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[338](bswapdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[341](dcadsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[343](dct32.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[346](flacdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[348](fmtconvert.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[350](fpel.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[351](h263_loopfilter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[353](h264_chromamc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[354](h264_chromamc_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[355](h264_deblock.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[356](h264_deblock_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[357](h264_idct.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[358](h264_idct_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[359](h264_intrapred.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[360](h264_intrapred_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[363](h264_qpel_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[364](h264_qpel_8bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[365](h264_weight.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[366](h264_weight_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[369](h2656_inter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[371](add_res.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[372](deblock.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[373](dequant.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[375](idct.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[376](mc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[377](sao.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[378](sao_10bit.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[379](hpeldsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[381](huffyuvdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[383](idctdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[385](imdct36.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[386](lossless_audiodsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[388](lossless_videodsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[390](me_cmp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[392](mlpdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[397](opusdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[399](proresdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[401](qpel.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[402](qpeldsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[404](sbrdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[406](simple_idct10.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[407](synth_filter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[410](vc1dsp_loopfilter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[411](vc1dsp_mc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[413](videodsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[415](vorbisdsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[417](vp3dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[419](vp6dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[421](vp8dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[423](vp8dsp_loopfilter.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[428](vp9intrapred.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[429](vp9intrapred_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[430](vp9itxfm.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[431](vp9itxfm_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[432](vp9itxfm_16bpp_avx512.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[433](vp9itxfm_avx2.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[434](vp9itxfm_avx512.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[435](vp9lpf.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[436](vp9lpf_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[437](vp9mc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[438](vp9mc_16bpp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavcodec.a[439](xvididct.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswresample.a[11](audio_convert.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswresample.a[13](rematrix.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswresample.a[15](resample.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[32](input.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[34](ops_common.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[35](ops_float.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[36](ops_int.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[37](output.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[38](range_convert.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[40](rgb_2_rgb.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[41](scale.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[42](scale_avx2.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[45](yuv2yuvX.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libswscale.a[46](yuv_2_rgb.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[95](aes.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[98](cpuid.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[99](crc.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[100](fixed_dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[102](float_dsp.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[104](imgutils.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libavutil.a[108](tx_float.o)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[2](cpuid.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[3](lf_mask.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[4](msac.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[5](pal.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[6](refmvs.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[7](itx_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[8](cdef_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[9](cdef_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[10](itx_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[11](cdef_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[12](itx_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[13](filmgrain_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[14](ipred_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[15](loopfilter_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[16](looprestoration_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[17](mc_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[18](filmgrain_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[19](ipred_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[20](loopfilter_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[21](looprestoration_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[22](mc_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[23](filmgrain_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[24](ipred_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[25](loopfilter_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[26](looprestoration_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[27](mc_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[28](cdef16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[29](filmgrain16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[30](ipred16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[31](itx16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[32](loopfilter16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[33](looprestoration16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[34](mc16_avx512.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[35](cdef16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[36](filmgrain16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[37](ipred16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[38](itx16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[39](loopfilter16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[40](looprestoration16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[41](mc16_avx2.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[42](cdef16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[43](filmgrain16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[44](ipred16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[45](itx16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[46](loopfilter16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[47](looprestoration16_sse.obj)', assuming: macOS
+ld: warning: no platform load command found in '/Users/runner/work/finder-usta/finder-usta/kitaplik/x86_64/lib/libdav1d.a[48](mc16_sse.obj)', assuming: macOS
+== simge
+total 6592
+drwxr-xr-x  4 runner  staff      128 Dec 26 01:07 .
+drwxr-xr-x  5 runner  staff      160 Dec 26 01:06 ..
+-rw-r--r--  1 runner  staff  3283736 Dec 26 01:07 Assets.car
+-rw-r--r--  1 runner  staff    86095 Dec 26 01:07 FinderUsta.icns
+cikti/Finder Usta.app/Contents/Info.plist: OK
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaFilm.appex/Contents/Info.plist: OK
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaMenu.appex/Contents/Info.plist: OK
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaResim.appex/Contents/Info.plist: OK
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaMenu.appex: replacing existing signature
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaResim.appex: replacing existing signature
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaFilm.appex: replacing existing signature
+cikti/Finder Usta.app: replacing existing signature
+designated => identifier "local.finderusta.app"
+x86_64 arm64
+== paket
+-rw-r--r--@ 1 runner  staff  25199533 Dec 26 01:07 cikti/Finder-Usta-1.4.dmg
+26.7.3
+Applications
+Finder Usta.app
+== Finder tek başına (karşılaştırma)
+İYİ: Resimler açıldı (Resimler)
+İYİ: Resimler açıldı (Resimler)
+Finder kendi başına Resimler'i böyle açıyor: icon view
+
+== İlk açılış, izinler yokken
+İYİ: çalışıyor
+55 {
+    Height = 661;
+    Width = 540;
+    X = 242;
+    Y = 50;
+}
+İYİ: Finder bir kere yeniden açıldı
+İYİ: genel boyut ayarı (2)
+İYİ: açık pencere geri geldi (Yazilar)
+68 {
+    Height = 665;
+    Width = 540;
+    X = 242;
+    Y = 49;
+}
+19
+İYİ: pencere kapanınca çalışmaya devam ediyor
+İYİ: ilk açılış: hiç açılmamış klasörde boyut (1)
+  genel:         calculateAllSizes = 1;        calculateAllSizes = 1; 
+== Görünümü hatırlama
+İYİ: Resimler açıldı (Resimler)
+İYİ: Resimler liste yapıldı (list view)
+İYİ: Yazilar açıldı (Yazilar)
+defter:
+{
+  "/Users/runner/Deneme" : {
+    "bicim" : "simge",
+    "simge" : 64
+  },
+  "/Users/runner/Deneme/Resimler" : {
+    "bicim" : "liste",
+    "simge" : 64
+  },
+  "/Users/runner/Deneme/Yazilar" : {
+    "bicim" : "simge",
+    "simge" : 96
+  }
+}İYİ: Resimler açıldı (Resimler)
+İYİ: Resimler yine liste (list view)
+İYİ: Yazilar açıldı (Yazilar)
+İYİ: Yazilar yine simge (icon view)
+İYİ: Yazilar simge boyutu (96)
+İYİ: Ucuncu açıldı (Ucuncu)
+Hiç seçilmeyen klasör: list view
+İYİ: Üçüncü kaydedilmedi
+İYİ: Resimler açıldı (Resimler)
+İYİ: hızlı girişte de liste (list view)
+İYİ: Yazilar açıldı (Yazilar)
+İYİ: Resimler açıldı (Resimler)
+İYİ: Yazilar açıldı (Yazilar)
+İYİ: Resimler açıldı (Resimler)
+İYİ: Yazilar açıldı (Yazilar)
+İYİ: Resimler açıldı (Resimler)
+İYİ: yeni pencerede de simge (icon view)
+İYİ: görünümden sonra: hiç açılmamış klasörde boyut (1)
+  genel:         calculateAllSizes = 1;        calculateAllSizes = 1; 2026-12-26T01:10:05Z boyut /Users/runner/taze2/: 0
+2026-12-26T01:10:06Z boyut /Users/runner/taze2/: 2
+== Yeniden başlatınca
+İYİ: Resimler açıldı (Resimler)
+İYİ: yeniden başlatınca liste (list view)
+       Developer Name: (null)
+                 Type: app (0x2)
+          Disposition: [enabled, allowed, notified] (0xb)
+           Identifier: 2.local.finderusta.app
+    Bundle Identifier: local.finderusta.app
+                 Name: FinderUstaFilm.appex
+       Developer Name: (null)
+                 Type: quicklook (0x800)
+İYİ: yeniden başlayınca: hiç açılmamış klasörde boyut (1)
+  genel:         calculateAllSizes = 1;        calculateAllSizes = 1; 2026-12-26T01:10:37Z boyut /Users/runner/taze3/: 0
+2026-12-26T01:10:38Z boyut /Users/runner/taze3/: 2
+== Pencereyi Finder kendisi hatırlar
+
+
+İYİ: klasör bırakıldığı yerde ve boyda açılır (140, 120, 760, 540)
+
+İYİ: yeni pencere de (Yazilar 140, 120, 760, 540)
+
+İYİ: pencerelerden sonra: hiç açılmamış klasörde boyut (1)
+  genel:         calculateAllSizes = 1;        calculateAllSizes = 1; 2026-12-26T01:10:57Z boyut /Users/runner/taze4/: 0
+2026-12-26T01:10:58Z boyut /Users/runner/taze4/: 2
+== Son klasörden devam
+İYİ: yeni pencere son klasörde (Yazilar)
+İYİ: hepsi kapandı (0)
+İYİ: iki pencere birden kapandı: öndeki (Resimler)
+İYİ: teker teker kapandı: son kapanan (Resimler)
+İYİ: uygulama yeniden başlayınca da (Yazilar)
+İYİ: son klasör silinmişse yine pencere açılır (1)
+silinmiş klasörden sonra: runner
+/dev/disk31s1       	Apple_HFS                      	/Volumes/GECICI
+İYİ: diskte (GECICI)
+İYİ: disk çıkınca yine pencere açılır (1)
+diskten sonra: 
+The domain/default pair of (com.apple.finder, NewWindowTarget) does not exist
+İYİ: kapatınca Finder'ın kendi ayarı geri gelir
+== Klasör boyutu
+
+İYİ: yeni klasörde iki boyut (2)
+İYİ: kendi ayarı olan klasörde de (7)
+AXImage, AXTextField, AXDisclosureTriangle, AXStaticText, AXStaticText, AXStaticText, missing value, k_de, 0, Today at 1:07 AM, 3.1 MB, Folder
+İYİ: k1 açıldı (k1)
+İYİ: k1 içinde boyut (1)
+İYİ: k1 liste (list view)
+İYİ: k2 açıldı (k2)
+İYİ: k2 içinde boyut (1)
+İYİ: k2 liste (list view)
+İYİ: k3 açıldı (k3)
+İYİ: k3 içinde boyut (1)
+İYİ: k3 liste (list view)
+İYİ: k3 açıldı (k3)
+İYİ: ikinci girişte hemen (1)
+İYİ: k4 açıldı (k4)
+İYİ: bir şey seçiliyse seçim durur (1)
+İYİ: k4 açıldı (k4)
+İYİ: o klasör sonraki girişte (1)
+13
+İYİ: ⌘J listede doğru sayfayı gösterir (17)
+İYİ: k3 açıldı (k3)
+İYİ: bir klasör içeride de (17)
+İYİ: Finder dili de (1)
+İYİ: Finder dili tr (1)
+== Çift tıkla, üst klasöre çık
+İYİ: tek tık: kalır (Resimler)
+İYİ: simge görünümünde boş yere çift tık (Deneme)
+İYİ: bir daha: bir üst daha (runner)
+İYİ: listede (Deneme)
+İYİ: liste başlığında değil (Resimler)
+İYİ: sütunlarda (Deneme)
+İYİ: çerçeve çizince değil (Resimler)
+İYİ: başlıkta değil (Resimler)
+Yazilar: 290, 46
+ekranda: 503 146
+İYİ: klasöre çift tık yine içeri girer (Yazilar)
+İYİ: masaüstünde hiçbir şey (Yazilar 1)
+== Kes ve taşı
+İYİ: ⌘X ⌘V taşır (x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt )
+İYİ: ikinci ⌘V bir şey yapmaz (x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt )
+İYİ: ⌘C ⌘V yine kopyalar (2)
+İYİ: sonra başka şey kopyalanınca kopyalar (3)
+İYİ: klasör de taşınır (ic.txt
+iki.txt uc.txt )
+İYİ: ad yazarken ⌘X yazıyı keser (auc.txt iki.txt )
+İYİ: aynı klasörde ⌘V: dosya durur (auc.txt iki.txt )
+İYİ: yapıştırana kadar dosya yerinde
+
+
+İYİ: masaüstüne taşınır (auc.txt iki.txt )
+== Sağ tıkla yeni TXT
++    local.finderusta.app.menu(1.4)
+İYİ: menü eki açık
+-rw-r--r--@ 1 runner  staff    0 Dec 26 01:15 Yeni metin.txt
+İYİ: boş dosya oluştu (Yeni metin.txt 0)
+İYİ: adı hemen yazılabiliyor (liste.txt)
+İYİ: ikincisi numaralı (Yeni metin 2.txt Yeni metin.txt liste.txt )
+İYİ: dosyanın üstünde de (4)
+
+İYİ: masaüstünde (masada.txt)
+2026-12-26T01:16:04Z masaüstü: 2 simge, 2 ad, yeni: []
+2026-12-26T01:16:04Z bak
+2026-12-26T01:16:04Z masaüstü: 2 simge, 2 ad, yeni: []
+İYİ: masaüstü için pencere açılmaz (0)
+2026-12-26T01:16:02Z masada seçildi: 0 0
+== Aynı isimli klasörleri birleştir
+İYİ: taşı: Finder'ın sorusu kalmadı
+İYİ: içleri birleşti (alt/a.txt=a alt/b.txt=b bir.txt=1 iki.txt=2 )
+İYİ: eski klasör gitti
+İkisini de tut, Değiştir, Atla, “ayni.txt” zaten var, “Ayni” klasörleri birleşiyor ve bu dosya ikisinde de var.
+
+Buradaki: 6 bayt, 26 Aralık 2026, 01:16
+Gelen: 6 bayt, 26 Aralık 2026, 01:16
+
+Değiştirirsen buradaki dosya Çöp Sepeti’ne gider.
+İYİ: ikisini de tut (alt/a.txt=a alt/b.txt=b ayni 2.txt=gelen ayni.txt=duran bir.txt=1 iki.txt=2 )
+İYİ: ikisi: Finder'ın sorusu kalmadı
+İYİ: atla (alt/a.txt=a alt/b.txt=b ayni.txt=duran bir.txt=1 iki.txt=2 | Ayni/ayni.txt=gelen )
+İYİ: değiştir, hepsine (alt/a.txt=a alt/b.txt=b alt/c.txt=gelen ayni.txt=gelen başka.txt=gelen bir.txt=1 iki.txt=2 )
+4
+İYİ: üç şey birden: Finder'ın sorusu kalmadı
+İYİ: iki klasör ve bir dosya (Ayni/alt/a.txt=a Ayni/alt/b.txt=b Ayni/bir.txt=1 Ayni/iki.txt=2 tek.txt=tek İkinci/i=i İkinci/j=j  | )
+İYİ: ⌥ ile kopyala: Finder'ın sorusu kalmadı
+İYİ: kopyalayınca birleşti (alt/a.txt=a alt/b.txt=b bir.txt=1 iki.txt=2 | alt/a.txt=a bir.txt=1 )
+İYİ: kopyada atla: eskisi ezilmedi (alt/a.txt=a alt/b.txt=b ayni.txt=duran bir.txt=1 iki.txt=2 | alt/a.txt=a ayni.txt=gelen bir.txt=1 )
+İYİ: kopyada atla: Finder'ın sorusu kalmadı
+İYİ: kopyada ikisi (alt/a.txt=a alt/b.txt=b ayni 2.txt=gelen ayni.txt=duran bir.txt=1 iki.txt=2 | alt/a.txt=a ayni.txt=gelen bir.txt=1 )
+hedef: 660 106
+İYİ: klasör simgesine bırak: Finder'ın sorusu kalmadı
+2026-12-26T01:17:56Z bırakıldı: ["/Users/runner/Deneme/b1/Ayni"] -> ["/Users/runner/Deneme/b2/hedef", "/Users/runner/Deneme/b2"]
+2026-12-26T01:17:56Z birleştir /Users/runner/Deneme/b1/Ayni -> /Users/runner/Deneme/b2/hedef/Ayni: 2 yeni, 0 çakışan, Finder birleştirir mi: false
+2026-12-26T01:17:56Z birleşti: /Users/runner/Deneme/b2/hedef/Ayni []
+Ayni/alt/b.txt=b Ayni/iki.txt=2 hedef/Ayni/alt/a.txt=a hedef/Ayni/bir.txt=1 
+İYİ: o klasörün içinde birleşti (alt/a.txt=a bir.txt=1 )
+İYİ: yandaki aynı isimli klasöre dokunulmadı (alt/b.txt=b iki.txt=2 )
+İYİ: yine klasör simgesine: Finder'ın sorusu kalmadı
+İYİ: ikinci kere de doğru klasör (alt/a.txt=a bir.txt=1 h=dolu | alt/b.txt=b iki.txt=2 )
+İYİ: masaüstüne bırak: Finder'ın sorusu kalmadı
+İYİ: masaüstünde birleşti (alt/a.txt=a bir.txt=1 m=m )
+İYİ: ⌘X ⌘V: Finder'ın sorusu kalmadı
+İYİ: kes yapıştır birleşti (alt/a.txt=a alt/b.txt=b bir.txt=1 iki.txt=2 | )
+menü: 148 0
+yapıştır: 144 143
+İYİ: menüden yapıştır: Finder'ın sorusu kalmadı
+İYİ: menüden yapıştırınca da (alt/b.txt=b b3=b3 iki.txt=2 )
+İYİ: başka diske kopyala: Finder'ın sorusu kalmadı
+İYİ: başka diskte birleşti (alt/a.txt=a ayni.txt=duran bir.txt=1 o=o | alt/a.txt=a bir.txt=1 )
+İYİ: başka diske taşı, atlanan kaybolmaz (alt/a.txt=a ayni.txt=duran bir.txt=1 o=o | Ayni/ayni.txt=gelen )
+İYİ: uygulamalara karışmaz
+İYİ: tek dosyada Finder kendisi sorar
+İYİ: Almanca Finder: Finder'ın sorusu kalmadı
+İYİ: Almanca Finder'da da (alt/a.txt=a alt/b.txt=b bir.txt=1 iki.txt=2 )
+== USB'yi temiz tut
+/dev/disk31s1       	DOS_FAT_32                     	/Volumes/CUBUK
+önce: ./film/ic/._b ./film/._a.mp4 ./._benim 
+İYİ: açılışta eskiler silindi, not kaldı (./._benim )
+._benim ._buyuk.mkv ._kucuk.txt .fseventsd buyuk.mkv film kucuk.txt 
+._benim .fseventsd buyuk.mkv film kucuk.txt 
+İYİ: kopyalayınca iz kalmadı (./._benim )
+İYİ: büyük dosya sağlam
+İYİ: disk çıktı
+İYİ: çıkarınca da temiz (./._benim )
+._benim .fseventsd buyuk.mkv film kucuk.txt 
+İYİ: Mac biçimindeki diske dokunmaz
+
+İYİ: kapatınca menüden gider
+== Video önizlemesi
+İYİ: resim eki açık
+İYİ: film eki açık
+av1.webm 2 | 
+bozuk.mkv 2 | 
+eski.flv 2 | 
+film.wmv 2 | 
+h264.mkv 2 | 
+hevc10.mkv 2 | 
+siyah.mkv 2 | 
+tel.3gp 2 | 
+vp9.webm 2 | 
+xvid.avi 2 | 
+var av1.webm 256 144
+var eski.flv 256 144
+var film.wmv 256 144
+var h264.mkv 256 144
+var hevc10.mkv 256 144
+var siyah.mkv 256 144
+var tel.3gp 256 144
+var vp9.webm 256 144
+yok bozuk.mkv The operation couldn’t be completed. (QLThumbnailErrorDomain error 0.)
+yok xvid.avi The operation couldn’t be completed. (QLThumbnailErrorDomain error 0.)
+İYİ: küçük resim: h264.mkv
+İYİ: küçük resim: hevc10.mkv
+İYİ: küçük resim: siyah.mkv
+İYİ: küçük resim: vp9.webm
+İYİ: küçük resim: av1.webm
+İYİ: küçük resim: eski.flv
+İYİ: küçük resim: film.wmv
+İYİ: bozuk dosyada resim yok
+01:21:04.270 film.wmv 256x144 21 ms
+01:21:04.270 eski.flv 256x144 23 ms
+01:21:04.270 av1.webm 256x144 23 ms
+01:21:04.330 siyah.mkv 256x144 6 ms
+01:21:04.330 h264.mkv 256x144 12 ms
+01:21:04.331 hevc10.mkv 256x144 10 ms
+01:21:04.356 vp9.webm 256x144 8 ms
+avi: 
+01:21:24.525 hazır h264.mkv h264/aac 6.023000 sn, 616 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (565.0, 285.0), oyna true
+01:21:24.653 durum oynuyor 0.012777
+01:21:27.378 kapandı 2.840568
+İYİ: önizleme: h264.mkv
+İYİ: oynuyor: h264.mkv
+İYİ: kapanınca durur: h264.mkv
+01:21:24.525 hazır h264.mkv h264/aac 6.023000 sn, 616 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (565.0, 285.0), oyna true
+01:21:24.653 durum oynuyor 0.012777
+01:21:27.378 kapandı 2.840568
+01:21:29.509 hazır hevc10.mkv hevc/flac 6.000000 sn, 55 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+01:21:29.582 durum oynuyor 0.010456
+01:21:34.040 kapandı 4.425397
+İYİ: önizleme: hevc10.mkv
+İYİ: oynuyor: hevc10.mkv
+İYİ: kapanınca durur: hevc10.mkv
+01:21:34.040 kapandı 4.425397
+01:21:36.482 hazır vp9.webm vp9/opus 6.008000 sn, 109 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+01:21:36.545 durum oynuyor 0.008527
+01:21:41.048 kapandı 4.606747
+İYİ: önizleme: vp9.webm
+İYİ: oynuyor: vp9.webm
+İYİ: kapanınca durur: vp9.webm
+01:21:36.482 hazır vp9.webm vp9/opus 6.008000 sn, 109 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+01:21:36.545 durum oynuyor 0.008527
+01:21:41.048 kapandı 4.606747
+01:21:43.084 hazır av1.webm libdav1d/opus 6.008000 sn, 31 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+01:21:43.108 durum oynuyor 0.007083
+01:21:47.587 kapandı 4.486602
+İYİ: önizleme: av1.webm
+İYİ: oynuyor: av1.webm
+İYİ: kapanınca durur: av1.webm
+01:21:47.587 kapandı 4.486602
+01:21:49.700 hazır eski.flv flv/mp3 6.050000 sn, 47 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+01:21:49.712 durum oynuyor 0.056429
+01:21:54.315 kapandı 4.659131
+İYİ: önizleme: eski.flv
+İYİ: oynuyor: eski.flv
+İYİ: kapanınca durur: eski.flv
+01:21:54.315 kapandı 4.659131
+01:21:56.790 hazır film.wmv wmv2/wmav2 6.092000 sn, 60 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+01:21:56.798 durum oynuyor 0.049578
+01:22:01.377 kapandı 4.628806
+İYİ: önizleme: film.wmv
+İYİ: oynuyor: film.wmv
+İYİ: kapanınca durur: film.wmv
+Timestamp               Ty Process[PID:TID]
+hazır siyah.mkv h264/- 12.000000 sn, 58 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+durum oynuyor 0.003731
+durum duruyor 2.797130
+durum oynuyor 2.798522
+git 6.464183
+git 6.464183
+git 6.464183
+git 6.464183
+git 6.464183
+git 6.464183
+durum bitti 11.975228
+İYİ: tıklayınca durur
+İYİ: çubukla ileri gider
+İYİ: sonunda durur
+Timestamp               Ty Process[PID:TID]
+kapandı 11.975228
+hazır eski.flv flv/mp3 6.050000 sn, 38 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+durum oynuyor 0.061501
+hazır film.wmv wmv2/wmav2 6.092000 sn, 16 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (520.0, 293.0), oyna true
+durum oynuyor 0.067791
+İYİ: ok tuşuyla sonrakine geçer
+01:22:39.506 av1.webm 48x27 3 ms
+01:22:39.769 av1.webm 48x27 2 ms
+01:22:39.769 film.wmv 48x27 2 ms
+01:22:39.780 h264.mkv 48x27 4 ms
+01:22:39.783 eski.flv 48x27 1 ms
+01:22:39.787 siyah.mkv 48x27 2 ms
+01:22:39.838 vp9.webm 48x27 30 ms
+01:22:39.864 hevc10.mkv 48x27 6 ms
+01:22:39.885 açılmadı: bozuk.mkv
+01:22:39.916 hazır av1.webm libdav1d/opus 6.008000 sn, 32 ms, önce 526.000000x305.000000, pencere NSServiceViewControllerWindow (526.0, 305.0), oyna false
+01:22:42.066 siyah.mkv 48x27 9 ms
+01:22:42.113 hazır siyah.mkv h264/- 12.000000 sn, 54 ms, önce 526.000000x305.000000, pencere NSServiceViewControllerWindow (526.0, 305.0), oyna false
+01:22:45.404 kapandı 0.000000
+01:22:45.798 av1.webm 16x9 10 ms
+01:22:45.872 film.wmv 16x9 2 ms
+01:22:45.933 hevc10.mkv 16x9 19 ms
+01:22:46.004 siyah.mkv 16x9 4 ms
+01:22:46.016 eski.flv 16x9 0 ms
+01:22:46.025 h264.mkv 16x9 5 ms
+01:22:46.046 hazır siyah.mkv h264/- 12.000000 sn, 107 ms, önce 203.000000x212.000000, pencere NSServiceViewControllerWindow (203.0, 212.0), oyna false
+01:22:46.066 vp9.webm 16x9 2 ms
+  0.0  39008 /Applications/Finder Usta.app/Contents/PlugIns/FinderUstaResim.appex/Contents/MacOS/FinderUstaResim
+  0.0  79072 /Applications/Finder Usta.app/Contents/PlugIns/FinderUstaFilm.appex/Contents/MacOS/FinderUstaFilm
+== Yılan
+        arrangeBy = none;
+/dev/disk31s1       	Apple_HFS                      	/Volumes/2TB SSD
+önce:
+2TB SSD=0,1
+Bild.png=1,1
+documents=2,0
+film.mkv=5,1
+handbrake=1,0
+kerzen.mp4=4,3
+Macintosh HD=0,0
+menü gut.jpeg=0,3
+msn=2,2
+schrift.webp=0,4
+serbest.txt=5,3 (serbest)
+stuffs=3,1
+test1.mp4=1,3
+test2.mp4=0,2
+bir dosya geldi:
+2TB SSD=0,1
+Bild.png=1,1
+documents=2,0
+film.mkv=5,1
+handbrake=1,0
+indirilen.mp4=0,2
+kerzen.mp4=4,3
+Macintosh HD=0,0
+menü gut.jpeg=0,4
+msn=2,2
+schrift.webp=1,4
+serbest.txt=5,3 (serbest)
+stuffs=3,1
+test1.mp4=1,3
+test2.mp4=0,3
+İYİ: yeni dosya disklerin altında (0,2)
+İYİ: test2 aşağı (0,3)
+İYİ: menü aşağı (0,4)
+İYİ: schrift sola, boşluğa (1,4)
+İYİ: test1 yerinde (1,3)
+İYİ: Bild yerinde (1,1)
+İYİ: serbest yerinde (5,3 (serbest))
+klasör geldi:
+2TB SSD=0,1
+Bild.png=1,1
+documents=2,0
+film.mkv=5,1
+handbrake=1,0
+indirilen.mp4=0,3
+kerzen.mp4=4,3
+Macintosh HD=0,0
+menü gut.jpeg=1,4
+msn=2,2
+schrift.webp=1,3
+serbest.txt=5,3 (serbest)
+stuffs=3,1
+test1.mp4=1,2
+test2.mp4=0,4
+Ucuncu=0,2
+İYİ: gelen klasör başta (0,2)
+İYİ: indirilen aşağı (0,3)
+İYİ: schrift yukarı değil, sırada (1,3)
+İYİ: test1 bir yukarı (1,2)
+İYİ: Bild yerinde (1,1)
+İYİ: yarım inerken kaymaz (0,2)
+İYİ: inince başta (0,2)
+İYİ: ad değişince yerinde (0,2)
+/dev/disk32s1       	Apple_HFS                      	/Volumes/USB STICK
+USB takıldı:
+2TB SSD=0,1
+Bild.png=2,0
+documents=2,2
+film.mkv=5,1
+handbrake=2,1
+indirilen.mp4=1,4
+kerzen.mp4=4,3
+Macintosh HD=0,0
+menü gut.jpeg=1,2
+msn=2,3
+schrift.webp=1,1
+serbest.txt=5,3 (serbest)
+stuffs=3,1
+test1.mp4=1,0
+test2.mp4=1,3
+Ucuncu=0,4
+USB STICK=0,2
+yeni ad.mp4=0,3
+İYİ: USB üçüncü sırada (0,2)
+İYİ: dosya onun altında (0,3)
+İYİ: elle taşınan kalır (6,2)
+üç dosya birden:
+2TB SSD=0,1
+Bild.png=2,2
+çoklu 1.txt=0,2
+çoklu 2.txt=0,3
+çoklu 3.txt=0,4
+documents=2,4
+film.mkv=5,1
+handbrake=2,3
+indirilen.mp4=1,2
+kerzen.mp4=1,3
+Macintosh HD=0,0
+menü gut.jpeg=1,0
+msn=3,4
+schrift.webp=2,0
+serbest.txt=5,3 (serbest)
+stuffs=3,1
+test1.mp4=2,1
+test2.mp4=1,1
+Ucuncu=6,2
+yeni ad.mp4=1,4
+İYİ: USB'nin yeri boş, dosyalar ondan sonra (0,2 0,3 0,4)
+İYİ: üst üste binen yok
+İYİ: hiçbir dosya kaybolmadı
+        arrangeBy = none;
+== Yılan: değiştirmek kaydırmaz
+İYİ: elle taşınan dosyanın adı değişti: hiçbir şey kaymadı
+İYİ: Finder'da ad değişti: hiçbir şey kaymadı
+İYİ: klasörün adı değişti: hiçbir şey kaymadı
+İYİ: uzantı değişti: hiçbir şey kaymadı
+İYİ: içi değişti: hiçbir şey kaymadı
+İYİ: program üstüne kaydetti: hiçbir şey kaymadı
+İYİ: silip yeniden kaydetti: hiçbir şey kaymadı
+İYİ: bir anlık yardımcı dosya: hiçbir şey kaymadı
+İYİ: klasörün içine dosya kondu: hiçbir şey kaymadı
+İYİ: etiket kondu: hiçbir şey kaymadı
+İYİ: yorum yazıldı: hiçbir şey kaymadı
+İYİ: Finder yeniden başladı: hiçbir şey kaymadı
+İYİ: gerçekten yeni olan yine başta (0,2)
+== Yılan, büyük simgeler, en dar aralık, simge bilgisi açık
+2TB SSD|957|249
+Macintosh HD|958|71
+d01.txt|957|405
+d02.txt|957|561
+d03.txt|831|93
+d04.txt|831|249
+d05.txt|831|405
+d06.txt|831|561
+d07.txt|705|93
+d08.txt|705|249
+d09.txt|705|405
+d10.txt|705|561
+d11.txt|579|93
+d12.txt|579|249
+Gemini geldi:
+2TB SSD|957|249
+Macintosh HD|958|71
+Gemini.png|957|405
+d01.txt|957|561
+d02.txt|831|561
+d03.txt|705|93
+d04.txt|831|93
+d05.txt|831|249
+d06.txt|831|405
+d07.txt|705|249
+d08.txt|705|405
+d09.txt|705|561
+d10.txt|579|561
+d11.txt|579|93
+d12.txt|579|249
+İYİ: HD yerinde (958|71)
+İYİ: Gemini, d01'in eski yerinde (957|405)
+İYİ: d01, d02'nin eski yerinde (957|561)
+İYİ: Gemini diskin altında
+İYİ: üst üste binen yok
+/dev/disk32s1       	Apple_HFS                      	/Volumes/Solid-state drive
+İYİ: ikinci harici disk, dosyalardan önce (957|405)
+/dev/disk33s1       	Apple_HFS                      	/Volumes/UCUNCU
+İYİ: üçüncü harici disk hemen onun altında (957|561)
+İYİ: öbür diskler yerinde (957|405 957|249)
+İYİ: disklerden sonra üst üste binen yok
+== Yük
+  0.0  92736   0:00.74
+  0.0  92592   0:00.74
+== Uygulamanın günlüğü
+01:24:12Z Finder daha hazır değil
+01:24:13Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:15Z olay: ara dosya no 3122650
+01:24:16Z Finder daha hazır değil
+01:24:16Z olay: ara dosya no 3122650
+01:24:16Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:17Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:18Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:23Z olay: schrift.webp no 3122435
+01:24:23Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:24Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:25Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:26Z olay: schrift.webp no 3122435
+01:24:27Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:27Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:28Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:37Z masaüstü: 20 simge, 20 ad, yeni: []
+01:24:38Z olay: gercekten yeni.txt no 3122693
+01:24:38Z Finder daha hazır değil
+01:24:38Z Finder daha hazır değil
+01:24:39Z masaüstü: 21 simge, 21 ad, yeni: []
+01:24:39Z masaüstü: 21 simge, 21 ad, yeni: ["gercekten yeni.txt"]
+01:24:39Z yol Yilan(x0: 958.0, y0: 71.0, dx: 124.0, dy: 112.0, satir: 5, sutun: 8), taşınan: [FinderUsta.Simge(ad: "gercekten yeni.txt", disk: false, x: 958.0, y: 295.0), FinderUsta.Simge(ad: "yeni ad.mp4", disk: false, x: 834.0, y: 407.0), FinderUsta.Simge(ad: "çoklu 1.txt", disk: false, x: 958.0, y: 407.0), FinderUsta.Simge(ad: "çoklu 2.txt", disk: false, x: 958.0, y: 519.0), FinderUsta.Simge(ad: "çoklu 3.txt", disk: false, x: 834.0, y: 519.0)]
+01:24:40Z masaüstü: 21 simge, 21 ad, yeni: []
+01:24:41Z masaüstü: 21 simge, 21 ad, yeni: []
+01:25:04Z masaüstü: 14 simge, 14 ad, yeni: []
+01:25:08Z olay: Gemini.png no 3122849
+01:25:09Z Finder daha hazır değil
+01:25:09Z Finder daha hazır değil
+01:25:09Z Finder daha hazır değil
+01:25:09Z masaüstü: 15 simge, 15 ad, yeni: []
+01:25:10Z masaüstü: 15 simge, 15 ad, yeni: ["Gemini.png"]
+01:25:10Z yol Yilan(x0: 957.1826923076923, y0: 93.0, dx: 126.08653846153845, dy: 156.0, satir: 4, sutun: 8), taşınan: [FinderUsta.Simge(ad: "Gemini.png", disk: false, x: 957.0, y: 405.0), FinderUsta.Simge(ad: "d01.txt", disk: false, x: 957.0, y: 561.0), FinderUsta.Simge(ad: "d02.txt", disk: false, x: 831.0, y: 561.0), FinderUsta.Simge(ad: "d03.txt", disk: false, x: 705.0, y: 93.0), FinderUsta.Simge(ad: "d04.txt", disk: false, x: 831.0, y: 93.0), FinderUsta.Simge(ad: "d05.txt", disk: false, x: 831.0, y: 249.0), FinderUsta.Simge(ad: "d06.txt", disk: false, x: 831.0, y: 405.0), FinderUsta.Simge(ad: "d07.txt", disk: false, x: 705.0, y: 249.0), FinderUsta.Simge(ad: "d08.txt", disk: false, x: 705.0, y: 405.0), FinderUsta.Simge(ad: "d09.txt", disk: false, x: 705.0, y: 561.0), FinderUsta.Simge(ad: "d10.txt", disk: false, x: 579.0, y: 561.0)]
+01:25:10Z masaüstü: 15 simge, 15 ad, yeni: []
+01:25:12Z masaüstü: 15 simge, 15 ad, yeni: []
+01:25:14Z masaüstü: 16 simge, 16 ad, yeni: []
+01:25:14Z masaüstü: 16 simge, 16 ad, yeni: ["Solid-state drive"]
+01:25:14Z yol Yilan(x0: 957.1780303030303, y0: 93.00000000000003, dx: 126.07954545454544, dy: 156.0, satir: 4, sutun: 8), taşınan: [FinderUsta.Simge(ad: "Gemini.png", disk: false, x: 957.0, y: 561.0), FinderUsta.Simge(ad: "Solid-state drive", disk: true, x: 957.0, y: 405.0), FinderUsta.Simge(ad: "d01.txt", disk: false, x: 831.0, y: 561.0), FinderUsta.Simge(ad: "d02.txt", disk: false, x: 831.0, y: 405.0), FinderUsta.Simge(ad: "d03.txt", disk: false, x: 705.0, y: 249.0), FinderUsta.Simge(ad: "d04.txt", disk: false, x: 705.0, y: 93.0), FinderUsta.Simge(ad: "d05.txt", disk: false, x: 831.0, y: 93.0), FinderUsta.Simge(ad: "d06.txt", disk: false, x: 831.0, y: 249.0), FinderUsta.Simge(ad: "d07.txt", disk: false, x: 705.0, y: 405.0), FinderUsta.Simge(ad: "d08.txt", disk: false, x: 705.0, y: 561.0), FinderUsta.Simge(ad: "d09.txt", disk: false, x: 579.0, y: 561.0), FinderUsta.Simge(ad: "d10.txt", disk: false, x: 579.0, y: 405.0)]
+01:25:15Z masaüstü: 16 simge, 16 ad, yeni: []
+01:25:16Z masaüstü: 16 simge, 16 ad, yeni: []
+01:25:20Z masaüstü: 17 simge, 17 ad, yeni: []
+01:25:21Z masaüstü: 17 simge, 17 ad, yeni: ["UCUNCU"]
+01:25:21Z yol Yilan(x0: 957.1750000000001, y0: 93.0, dx: 126.075, dy: 156.0, satir: 4, sutun: 8), taşınan: [FinderUsta.Simge(ad: "Gemini.png", disk: false, x: 831.0, y: 561.0), FinderUsta.Simge(ad: "UCUNCU", disk: true, x: 957.0, y: 561.0), FinderUsta.Simge(ad: "d01.txt", disk: false, x: 831.0, y: 405.0), FinderUsta.Simge(ad: "d02.txt", disk: false, x: 831.0, y: 249.0), FinderUsta.Simge(ad: "d03.txt", disk: false, x: 705.0, y: 405.0), FinderUsta.Simge(ad: "d04.txt", disk: false, x: 705.0, y: 249.0), FinderUsta.Simge(ad: "d05.txt", disk: false, x: 705.0, y: 93.0), FinderUsta.Simge(ad: "d06.txt", disk: false, x: 831.0, y: 93.0), FinderUsta.Simge(ad: "d07.txt", disk: false, x: 705.0, y: 561.0), FinderUsta.Simge(ad: "d08.txt", disk: false, x: 579.0, y: 561.0), FinderUsta.Simge(ad: "d09.txt", disk: false, x: 579.0, y: 405.0), FinderUsta.Simge(ad: "d10.txt", disk: false, x: 579.0, y: 249.0), FinderUsta.Simge(ad: "d11.txt", disk: false, x: 453.0, y: 93.0), FinderUsta.Simge(ad: "d12.txt", disk: false, x: 579.0, y: 93.0)]
+01:25:21Z masaüstü: 17 simge, 17 ad, yeni: []
+01:25:22Z masaüstü: 17 simge, 17 ad, yeni: []
+SONUÇ: hepsi iyi
