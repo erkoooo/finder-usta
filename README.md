@@ -43,7 +43,7 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 
 ## Kurma ve deneme
 
-Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri, `[film]` varsa sadece video denenir. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
+Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri, `[film]` varsa sadece video denenir, `[hiz]` varsa Finder'ın yeni dosyaya ne kadar sürede yer verdiği ölçülür. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
 
 `main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
 

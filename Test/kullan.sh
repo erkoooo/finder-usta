@@ -292,21 +292,23 @@ koy() { fi_ "set desktop position of $1 to {$((958-$2*124)), $((71+$3*112))}" >/
 defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
 hdiutil create -size 20m -fs HFS+ -volname "2TB SSD" /tmp/a.dmg >/dev/null; hdiutil attach /tmp/a.dmg | tail -1; sleep 3
 pkill -x "$E"; sleep 1
+# Finder sometimes takes seconds until a new file has a place (measured without the app too). Only then the app can act.
+oturdu() { sleep 3; for i in $(seq 1 12); do osascript -e 'tell application "Finder" to get desktop position of every item of desktop whose class is not disk' 2>/dev/null | grep -q -- '-1, -1' || break; sleep 1; done; [ "$i" = 1 ] || sleep 2; }
 mkdir -p "$M"/{documents,handbrake,msn,stuffs}; for f in test1.mp4 test2.mp4 kerzen.mp4 schrift.webp "menü gut.jpeg" film.mkv "Bild.png" serbest.txt; do echo x > "$M/$f"; done; sleep 2
 koy 'disk "2TB SSD"' 0 1; koy 'item "test2.mp4" of desktop' 0 2; koy 'item "menü gut.jpeg" of desktop' 0 3; koy 'item "schrift.webp" of desktop' 0 4; koy 'item "test1.mp4" of desktop' 1 3; koy 'item "handbrake" of desktop' 1 0; koy 'item "documents" of desktop' 2 0; koy 'item "msn" of desktop' 2 2; koy 'item "stuffs" of desktop' 3 1; koy 'item "kerzen.mp4" of desktop' 4 3; koy 'item "film.mkv" of desktop' 5 1; koy 'item "Bild.png" of desktop' 1 1
 fi_ 'set desktop position of item "serbest.txt" of desktop to {395, 455}' >/dev/null
 open "$U"; sleep 4; se "keystroke \"w\" using command down"; sleep 1; echo "önce:"; bash /tmp/yer.sh; resim 6-masa-once
-echo x > "$M/indirilen.mp4"; sleep 3; echo "bir dosya geldi:"; bash /tmp/yer.sh; resim 7-masa-bir
+echo x > "$M/indirilen.mp4"; oturdu; echo "bir dosya geldi:"; bash /tmp/yer.sh; resim 7-masa-bir
 esit "yeni dosya disklerin altında" "$(nerede indirilen.mp4)" 0,2; esit "test2 aşağı" "$(nerede test2.mp4)" 0,3; esit "menü aşağı" "$(nerede "menü gut.jpeg")" 0,4; esit "schrift sola, boşluğa" "$(nerede schrift.webp)" 1,4
 esit "test1 yerinde" "$(nerede test1.mp4)" 1,3; esit "Bild yerinde" "$(nerede Bild.png)" 1,1; esit "serbest yerinde" "$(nerede serbest.txt)" "$(bash /tmp/yer.sh | grep ^serbest | cut -d= -f2)"
-mv "$T/Ucuncu" "$M/"; sleep 3; echo "klasör geldi:"; bash /tmp/yer.sh
+mv "$T/Ucuncu" "$M/"; oturdu; echo "klasör geldi:"; bash /tmp/yer.sh
 esit "gelen klasör başta" "$(nerede Ucuncu)" 0,2; esit "indirilen aşağı" "$(nerede indirilen.mp4)" 0,3; esit "schrift yukarı değil, sırada" "$(nerede schrift.webp)" 1,3; esit "test1 bir yukarı" "$(nerede test1.mp4)" 1,2; esit "Bild yerinde" "$(nerede Bild.png)" 1,1
-echo x > "$M/uzun.mp4.crdownload"; sleep 2.5; K=$(nerede Ucuncu); esit "yarım inerken kaymaz" "$K" 0,2; mv "$M/uzun.mp4.crdownload" "$M/uzun.mp4"; sleep 3; esit "inince başta" "$(nerede uzun.mp4)" 0,2
+echo x > "$M/uzun.mp4.crdownload"; sleep 2.5; K=$(nerede Ucuncu); esit "yarım inerken kaymaz" "$K" 0,2; mv "$M/uzun.mp4.crdownload" "$M/uzun.mp4"; oturdu; esit "inince başta" "$(nerede uzun.mp4)" 0,2
 mv "$M/uzun.mp4" "$M/yeni ad.mp4"; sleep 3; esit "ad değişince yerinde" "$(nerede "yeni ad.mp4")" 0,2
 hdiutil create -size 20m -fs HFS+ -volname "USB STICK" /tmp/b.dmg >/dev/null; hdiutil attach /tmp/b.dmg | tail -1; sleep 5; echo "USB takıldı:"; bash /tmp/yer.sh; resim 8-masa-usb
 esit "USB üçüncü sırada" "$(nerede "USB STICK")" 0,2; esit "dosya onun altında" "$(nerede "yeni ad.mp4")" 0,3
 koy 'item "kerzen.mp4" of desktop' 0 4; koy 'item "Ucuncu" of desktop' 6 2; sleep 2; esit "elle taşınan kalır" "$(nerede Ucuncu)" 6,2
-hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo x > "$M/çoklu $i.txt"; done; sleep 3; echo "üç dosya birden:"; bash /tmp/yer.sh; esit "USB'nin yeri boş, dosyalar ondan sonra" "$(nerede "çoklu 1.txt") $(nerede "çoklu 2.txt") $(nerede "çoklu 3.txt")" "0,2 0,3 0,4"; bash /tmp/yer.sh | cut -d= -f2 | grep -v serbest | sort | uniq -d | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"; resim 9-masa-son
+hdiutil detach "/Volumes/USB STICK" >/dev/null; sleep 4; for i in 1 2 3; do echo x > "$M/çoklu $i.txt"; done; oturdu; echo "üç dosya birden:"; bash /tmp/yer.sh; esit "USB'nin yeri boş, dosyalar ondan sonra" "$(nerede "çoklu 1.txt") $(nerede "çoklu 2.txt") $(nerede "çoklu 3.txt")" "0,2 0,3 0,4"; bash /tmp/yer.sh | cut -d= -f2 | grep -v serbest | sort | uniq -d | grep . && kotu "üst üste binen var" || iyi "üst üste binen yok"; resim 9-masa-son
 [ "$(ls "$M" | wc -l | tr -d ' ')" = 18 ] && iyi "hiçbir dosya kaybolmadı" || kotu "dosya sayısı $(ls "$M" | wc -l)"
 defaults read com.apple.finder DesktopViewSettings | grep -E 'arrangeBy|GroupBy'
 echo "== Yılan: değiştirmek kaydırmaz"
@@ -327,7 +329,7 @@ echo d > "$M/seyler/icerde.txt"; mkdir "$M/seyler/alt"; ayniMi "klasörün için
 fi_ 'set label index of item "schrift.webp" of desktop to 2' >/dev/null; ayniMi "etiket kondu" x x
 fi_ 'set comment of item "schrift.webp" of desktop to "not"' >/dev/null; ayniMi "yorum yazıldı" x x
 finder_yeni; ayniMi "Finder yeniden başladı" x x
-ILK=$(tablo | wc -l); echo e > "$M/gercekten yeni.txt"; sleep 3; esit "gerçekten yeni olan yine başta" "$(nerede "gercekten yeni.txt")" 0,2
+ILK=$(tablo | wc -l); echo e > "$M/gercekten yeni.txt"; oturdu; esit "gerçekten yeni olan yine başta" "$(nerede "gercekten yeni.txt")" 0,2
 echo "== Yılan, büyük simgeler, en dar aralık, simge bilgisi açık"
 pkill -x "$E"; sleep 1; mkdir -p ~/Eski; mv "$M"/* ~/Eski/; P=~/Library/Preferences/com.apple.finder.plist
 ayar() { /usr/libexec/PlistBuddy -c "Set :DesktopViewSettings:IconViewSettings:$1 $3" $P 2>/dev/null || /usr/libexec/PlistBuddy -c "Add :DesktopViewSettings:IconViewSettings:$1 $2 $3" $P; }
@@ -335,7 +337,7 @@ killall cfprefsd; ayar iconSize real 104; ayar gridSpacing real 1; ayar showItem
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do echo x > "$M/d$i.txt"; sleep .4; done; sleep 2
 hepsi() { osascript -e 'tell application "Finder" to set {n, p} to {name, desktop position} of every item of desktop' -e 'set o to ""' -e 'repeat with i from 1 to count n' -e 'set o to o & item i of n & "|" & item 1 of item i of p & "|" & item 2 of item i of p & linefeed' -e 'end repeat' -e 'return o' | grep .; }
 hepsi | tee /tmp/b1.txt; D1=$(ls -d /Volumes/2TB* >/dev/null && echo "2TB SSD"); open "$U"; sleep 4; se "keystroke \"w\" using command down"
-hepsi > /tmp/b1.txt; resim 10-buyuk-once; echo x > "$M/Gemini.png"; sleep 3; for i in 1 2 3 4 5 6 7 8; do hepsi | grep -q "^Gemini.png|-1" || break; sleep 1; done; sleep 2; echo "Gemini geldi:"; hepsi | tee /tmp/b2.txt; resim 11-buyuk-sonra
+hepsi > /tmp/b1.txt; resim 10-buyuk-once; echo x > "$M/Gemini.png"; oturdu; echo "Gemini geldi:"; hepsi | tee /tmp/b2.txt; resim 11-buyuk-sonra
 b() { grep "^$2|" "$1" | cut -d'|' -f"$3"; }
 esit "HD yerinde" "$(b /tmp/b2.txt "Macintosh HD" 2,3)" "$(b /tmp/b1.txt "Macintosh HD" 2,3)"; esit "Gemini, d01'in eski yerinde" "$(b /tmp/b2.txt Gemini.png 2,3)" "$(b /tmp/b1.txt d01.txt 2,3)"; esit "d01, d02'nin eski yerinde" "$(b /tmp/b2.txt d01.txt 2,3)" "$(b /tmp/b1.txt d02.txt 2,3)"
 [ "$(b /tmp/b2.txt Gemini.png 3)" -gt "$(b /tmp/b2.txt "2TB SSD" 3)" ] && iyi "Gemini diskin altında" || kotu "Gemini diskin altında değil"
