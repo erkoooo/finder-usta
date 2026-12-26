@@ -313,7 +313,7 @@ killall cfprefsd; ayar iconSize real 104; ayar gridSpacing real 1; ayar showItem
 for i in 01 02 03 04 05 06 07 08 09 10 11 12; do echo x > "$M/d$i.txt"; sleep .4; done; sleep 2
 hepsi() { osascript -e 'tell application "Finder" to set {n, p} to {name, desktop position} of every item of desktop' -e 'set o to ""' -e 'repeat with i from 1 to count n' -e 'set o to o & item i of n & "|" & item 1 of item i of p & "|" & item 2 of item i of p & linefeed' -e 'end repeat' -e 'return o' | grep .; }
 hepsi | tee /tmp/b1.txt; D1=$(ls -d /Volumes/2TB* >/dev/null && echo "2TB SSD"); open "$U"; sleep 4; se "keystroke \"w\" using command down"
-hepsi > /tmp/b1.txt; resim 10-buyuk-once; echo x > "$M/Gemini.png"; sleep 3; echo "Gemini geldi:"; hepsi | tee /tmp/b2.txt; resim 11-buyuk-sonra
+hepsi > /tmp/b1.txt; resim 10-buyuk-once; echo x > "$M/Gemini.png"; sleep 3; for i in 1 2 3 4 5 6 7 8; do hepsi | grep -q "^Gemini.png|-1" || break; sleep 1; done; sleep 2; echo "Gemini geldi:"; hepsi | tee /tmp/b2.txt; resim 11-buyuk-sonra
 b() { grep "^$2|" "$1" | cut -d'|' -f"$3"; }
 esit "HD yerinde" "$(b /tmp/b2.txt "Macintosh HD" 2,3)" "$(b /tmp/b1.txt "Macintosh HD" 2,3)"; esit "Gemini, d01'in eski yerinde" "$(b /tmp/b2.txt Gemini.png 2,3)" "$(b /tmp/b1.txt d01.txt 2,3)"; esit "d01, d02'nin eski yerinde" "$(b /tmp/b2.txt d01.txt 2,3)" "$(b /tmp/b1.txt d02.txt 2,3)"
 [ "$(b /tmp/b2.txt Gemini.png 3)" -gt "$(b /tmp/b2.txt "2TB SSD" 3)" ] && iyi "Gemini diskin altında" || kotu "Gemini diskin altında değil"
