@@ -1,0 +1,96 @@
+Xcode 26.6
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+İYİ: oynatıcı h264.mkv 1.52 1.52 1.52 4.00 5.16 6.11 0.96 oynuyor,duruyor,oynuyor,bitti,oynuyor
+İYİ: oynatıcı hevc10.mkv 1.19 1.19 1.19 4.00 4.80 5.98 0.74 oynuyor,duruyor,oynuyor,bitti,oynuyor
+İYİ: oynatıcı vp9.webm 1.65 1.65 1.65 4.00 5.16 6.04 0.94 oynuyor,duruyor,oynuyor,bitti,oynuyor
+İYİ: oynatıcı av1.webm 1.48 1.48 1.48 4.00 5.12 6.03 0.85 oynuyor,duruyor,oynuyor,bitti,oynuyor
+İYİ: oynatıcı eski.flv 1.63 1.63 1.63 4.01 5.08 6.07 0.82 oynuyor,duruyor,oynuyor,bitti,oynuyor
+HATA: oynatıcı xvid.avi 1.66 1.67 1.67 4.00 5.16 6.13 1.09 oynuyor,duruyor,oynuyor,bitti,oynuyor
+İYİ: oynatıcı film.wmv 1.53 1.53 1.53 4.01 5.04 6.06 0.95 oynuyor,duruyor,oynuyor,bitti,oynuyor
+İYİ: oynatıcı tel.3gp 1.47 1.47 1.47 4.00 5.07 6.09 0.84 oynuyor,duruyor,oynuyor,bitti,oynuyor
+Test/video/tel.3gp hiz0 tur0: h263/aac kare 150 0.00-5.96 ses 47 bicim 34323076 son 0
+ git 1
+Test/video/tel.3gp hiz0 tur1: h263/aac kare 150 0.00-5.96 ses 47 bicim 34323076 son 0
+ git 1
+Test/video/tel.3gp hiz0 tur2: h263/aac kare 150 0.00-5.96 ses 47 bicim 34323076 son 0
+ git 1
+Test/video/tel.3gp hiz1 tur0: h263/aac kare 150 0.00-5.96 ses 47 bicim 34323076 son 0
+ git 1
+Test/video/tel.3gp hiz1 tur1: h263/aac kare 150 0.00-5.96 ses 47 bicim 34323076 son 0
+ git 1
+Test/video/tel.3gp hiz1 tur2: h263/aac kare 150 0.00-5.96 ses 47 bicim 34323076 son 0
+ git 1
+Test/video/eski.flv hiz0 tur0: flv/mp3 kare 150 0.05-6.01 ses 232 bicim 34323076 son 0
+ git 1
+Test/video/eski.flv hiz0 tur1: flv/mp3 kare 150 0.05-6.01 ses 230 bicim 34323076 son 0
+ git 1
+Test/video/eski.flv hiz0 tur2: flv/mp3 kare 150 0.05-6.01 ses 230 bicim 34323076 son 0
+ git 1
+Test/video/eski.flv hiz1 tur0: flv/mp3 kare 150 0.05-6.01 ses 232 bicim 34323076 son 0
+ git 1
+Test/video/eski.flv hiz1 tur1: flv/mp3 kare 150 0.05-6.01 ses 230 bicim 34323076 son 0
+ git 1
+Test/video/eski.flv hiz1 tur2: flv/mp3 kare 150 0.05-6.01 ses 230 bicim 34323076 son 0
+ git 1
+Test/video/h264.mkv hiz0 tur0: h264/aac kare 150 0.00-5.96 ses 259 bicim 34323076 son 0
+ git 1
+Test/video/h264.mkv hiz0 tur1: h264/aac kare 150 0.00-5.96 ses 260 bicim 34323076 son 0
+ git 1
+Test/video/h264.mkv hiz0 tur2: h264/aac kare 150 0.00-5.96 ses 260 bicim 34323076 son 0
+ git 1
+Test/video/h264.mkv hiz1 tur0: h264/aac kare 150 0.00-5.96 ses 259 bicim 34323076 son 0
+ git 1
+Test/video/h264.mkv hiz1 tur1: h264/aac kare 150 0.00-5.96 ses 260 bicim 34323076 son 0
+ git 1
+Test/video/h264.mkv hiz1 tur2: h264/aac kare 150 0.00-5.96 ses 260 bicim 34323076 son 0
+ git 1
+cikti/Finder Usta.app/Contents/PlugIns/FinderUstaResim.appex/Contents/Info.plist: OK
+designated => identifier "local.finderusta.app"
+x86_64 arm64
+== paket
+-rw-r--r--@ 1 runner  staff  25197656 Dec 26 01:31 cikti/Finder-Usta-1.4.dmg
+Audio:
+
+    Devices:
+
+        Null Audio Device:
+
+          Default Input Device: Yes
+          Default Output Device: Yes
+          Default System Output Device: Yes
+          Input Channels: 2
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Virtual
+          Input Source: Data Source Item 0
+          Output Source: Data Source Item 0
+
+Timestamp               Ty Process[PID:TID]
+2026-12-26 01:32:05.926 Df FinderUstaFilm[12378:9b08] [local.finderusta:film] SES kuruluyor 44100.000000 1
+2026-12-26 01:32:06.271 Df FinderUstaFilm[12378:9b08] [local.finderusta:film] SES motor çalışıyor, aygıt 48
+2026-12-26 01:32:06.363 Df FinderUstaFilm[12378:9aed] [local.finderusta:film] hazır h264.mkv h264/aac 6.023000 sn, 555 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (790.0, 457.0), oyna true
+2026-12-26 01:32:06.379 Df FinderUstaFilm[12378:9aed] [local.finderusta:film] durum oynuyor 0.010433
+2026-12-26 01:32:07.069 Df FinderUstaFilm[12378:9b0c] [local.finderusta:film] SES seviye 0.090381 konum 0.824769
+2026-12-26 01:32:07.869 Df FinderUstaFilm[12378:9af6] [local.finderusta:film] SES seviye 0.090827 konum 1.625857
+2026-12-26 01:32:08.716 Df FinderUstaFilm[12378:9af6] [local.finderusta:film] SES seviye 0.089493 konum 2.426946
+2026-12-26 01:32:09.452 Df FinderUstaFilm[12378:9aed] [local.finderusta:film] kapandı 3.177071
+2026-12-26 01:32:09.463 Df FinderUstaFilm[12378:9af5] [local.finderusta:film] SES seviye 0.091144 konum -1.000000
+2026-12-26 01:32:11.602 Df FinderUstaFilm[12468:9c80] [local.finderusta:film] SES kuruluyor 48000.000000 1
+2026-12-26 01:32:11.894 Df FinderUstaFilm[12468:9c80] [local.finderusta:film] SES motor çalışıyor, aygıt 48
+2026-12-26 01:32:11.926 Df FinderUstaFilm[12468:9c76] [local.finderusta:film] hazır vp9.webm vp9/opus 6.008000 sn, 410 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (790.0, 457.0), oyna true
+2026-12-26 01:32:11.934 Df FinderUstaFilm[12468:9c76] [local.finderusta:film] durum oynuyor 0.003621
+2026-12-26 01:32:12.696 Df FinderUstaFilm[12468:9c96] [local.finderusta:film] SES seviye 0.088575 konum 0.905438
+2026-12-26 01:32:13.495 Df FinderUstaFilm[12468:9c80] [local.finderusta:film] SES seviye 0.088604 konum 1.706521
+2026-12-26 01:32:14.295 Df FinderUstaFilm[12468:9c80] [local.finderusta:film] SES seviye 0.088746 konum 2.507625
+2026-12-26 01:32:15.096 Df FinderUstaFilm[12468:9c96] [local.finderusta:film] SES seviye 0.088819 konum 3.308708
+2026-12-26 01:32:15.910 Df FinderUstaFilm[12468:9c80] [local.finderusta:film] SES seviye 0.088793 konum 4.109792
+2026-12-26 01:32:16.263 Df FinderUstaFilm[12468:9c76] [local.finderusta:film] kapandı 4.468494
+2026-12-26 01:32:25.972 Df FinderUstaFilm[12912:a198] [local.finderusta:film] SES kuruluyor 44100.000000 1
+2026-12-26 01:32:26.273 Df FinderUstaFilm[12912:a198] [local.finderusta:film] SES motor çalışıyor, aygıt 48
+2026-12-26 01:32:26.291 Df FinderUstaFilm[12912:a18e] [local.finderusta:film] hazır film.wmv wmv2/wmav2 6.092000 sn, 568 ms, önce 0.000000x0.000000, pencere NSServiceViewControllerWindow (790.0, 457.0), oyna true
+2026-12-26 01:32:26.311 Df FinderUstaFilm[12912:a18e] [local.finderusta:film] durum oynuyor 0.059086
+2026-12-26 01:32:27.071 Df FinderUstaFilm[12912:a1be] [local.finderusta:film] SES seviye 0.088682 konum 0.823429
+2026-12-26 01:32:27.873 Df FinderUstaFilm[12912:a1be] [local.finderusta:film] SES seviye 0.088716 konum 1.623519
+2026-12-26 01:32:28.679 Df FinderUstaFilm[12912:a23c] [local.finderusta:film] SES seviye 0.088952 konum 2.424608
+2026-12-26 01:32:29.412 Df FinderUstaFilm[12912:a18e] [local.finderusta:film] kapandı 3.160481
