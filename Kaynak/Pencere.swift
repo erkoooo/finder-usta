@@ -9,7 +9,8 @@ struct AnaPencere: View {
     VStack(spacing: 0) {
       Toggle("Finder Usta", isOn: $d.etkin)
         .font(.system(size: 20, weight: .bold))
-        .frame(height: 58)
+        .disabled(d.duraklatildi)
+        .frame(height: 52)
       Divider()
       ScrollView {
         VStack(alignment: .leading, spacing: 0) {
@@ -24,9 +25,14 @@ struct AnaPencere: View {
             }
           }
           ForEach(liste) { o in
-            Toggle(o.ad, isOn: Binding(get: { o.id == "mission" ? d.missionAcik : d.acik.contains(o.id) },
+            HStack(spacing: 10) {
+              Toggle(o.ad, isOn: Binding(get: { o.id == "mission" ? d.missionAcik : d.acik.contains(o.id) },
                                       set: { d.degistir(o.id, $0) }))
-              .disabled(!o.hazir || !d.etkin || (o.id == "mission" && !d.erisim))
+              .labelsHidden()
+              Text(o.ad)
+              Spacer(minLength: 0)
+            }
+              .disabled(!o.hazir || !d.etkinSimdi || (o.id == "mission" && !d.erisim))
               .help(o.aciklama)
               .frame(height: 41)
             if o.id != liste.last?.id { Divider() }
@@ -34,12 +40,27 @@ struct AnaPencere: View {
         }
         .padding(.trailing, 5)
       }
-      .frame(height: min(max(150, yukseklik - 115), CGFloat(liste.count * 42) + ek))
+      .frame(height: min(max(150, yukseklik - 158), CGFloat(liste.count * 42) + ek))
+      Divider()
+      HStack {
+        Button {
+          d.duraklatildi.toggle()
+        } label: {
+          Label(d.duraklatildi ? "Devam et" : "Duraklat",
+                systemImage: d.duraklatildi ? "play.fill" : "pause.fill")
+        }
+        .disabled(!d.etkin)
+        .help("Seçimlerini değiştirmeden Finder Usta’yı geçici olarak duraklatır.")
+        Spacer()
+        Button("Çık") { NSApp.terminate(nil) }
+          .help("Finder Usta’dan çık")
+      }
+      .frame(height: 44)
     }
     .toggleStyle(.switch)
     .tint(.green)
     .padding(.horizontal, 18)
-    .padding(.bottom, 10)
+    .padding(.bottom, 2)
     .frame(width: 355)
     .fixedSize()
   }

@@ -30,6 +30,11 @@ struct Ozellik: Identifiable {
 final class Durum: ObservableObject {
   private let d = UserDefaults.standard
   @Published var etkin: Bool { didSet { d.set(etkin, forKey: "etkin"); uygula(); acilis() } }
+  // Geçici duraklatma, kayıtlı seçimleri ve giriş öğesini değiştirmez.
+  @Published var duraklatildi = false {
+    didSet { if oldValue != duraklatildi { uygula() } }
+  }
+  var etkinSimdi: Bool { etkin && !duraklatildi }
   @Published private(set) var acik: Set<String>
   @Published private(set) var erisim = Izin.erisim
   @Published private(set) var finder = false
@@ -63,7 +68,7 @@ final class Durum: ObservableObject {
   }
 
   private func tekerlekAyarla() {
-    let gerekli = etkin && erisim && acik.contains("mission")
+    let gerekli = etkinSimdi && erisim && acik.contains("mission")
     if gerekli { mission.basla() } else { mission.dur() }
     if missionAcik != mission.calisiyor { missionAcik = mission.calisiyor }
     if gerekli && !missionAcik {
@@ -76,6 +81,7 @@ final class Durum: ObservableObject {
   }
 
   func uygula() {
+    let etkin = etkinSimdi
     tekerlekAyarla()
     izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "son", "boyut"]) : [])
     // Not with the main switch: Finder has to start anew for this one.
