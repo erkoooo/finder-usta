@@ -24,9 +24,9 @@ struct AnaPencere: View {
             }
           }
           ForEach(liste) { o in
-            Toggle(o.ad, isOn: Binding(get: { d.acik.contains(o.id) },
+            Toggle(o.ad, isOn: Binding(get: { o.id == "mission" ? d.missionAcik : d.acik.contains(o.id) },
                                       set: { d.degistir(o.id, $0) }))
-              .disabled(!o.hazir || !d.etkin)
+              .disabled(!o.hazir || !d.etkin || (o.id == "mission" && !d.erisim))
               .help(o.aciklama)
               .frame(height: 41)
             if o.id != liste.last?.id { Divider() }

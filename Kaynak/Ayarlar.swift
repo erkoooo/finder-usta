@@ -19,6 +19,8 @@ struct Ozellik: Identifiable {
       .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Ad sormadan boş bir TXT dosyası oluşturur. Aynı ad varsa sonuna 2, 3 diye numara ekler.", hazir: true),
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
       .init(id: "birlestir", ad: "Klasörleri birleştir", aciklama: "Aynı isimli klasörlerin içi birleşir. Aynı isimli dosya çıkarsa sana sorar.", hazir: true)]),
+    ("Deney", [
+      .init(id: "mission", ad: "Mission Control (deneysel)", aciklama: "Boş masaüstünde tekerleği yukarı çevirerek aç, aşağı çevirerek kapat. Erişilebilirlik izni gerekir.", hazir: true)]),
     ("USB", [
       .init(id: "usb", ad: "USB’yi temiz tut", aciklama: "USB belleklerdeki gizli .DS_Store ve ._ dosyalarını hemen siler. Mac biçimindeki disklere dokunmaz.", hazir: true)])
   ]
@@ -35,6 +37,9 @@ final class Durum: ObservableObject {
   /// The size of the main screen as System Settings shows it. The snake reads it anew every time, so it fits every Mac.
   @Published private(set) var ekran = Durum.ekranBoyu
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
+  private let mission = Tekerlek()
+  private var bakiliyor = false
+  @Published private(set) var missionAcik = false
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
   private var saat: Timer?, ilk = true, videoAcik = false
@@ -54,10 +59,24 @@ final class Durum: ObservableObject {
   func degistir(_ id: String, _ deger: Bool) {
     if deger { acik.insert(id) } else { acik.remove(id) }
     d.set(deger, forKey: id)
-    uygula()
+    if id == "mission" { tekerlekAyarla() } else { uygula() }
+  }
+
+  private func tekerlekAyarla() {
+    let gerekli = etkin && erisim && acik.contains("mission")
+    if gerekli { mission.basla() } else { mission.dur() }
+    if missionAcik != mission.calisiyor { missionAcik = mission.calisiyor }
+    if gerekli && !missionAcik {
+      acik.remove("mission")
+      d.set(false, forKey: "mission")
+      let uyari = NSAlert()
+      uyari.messageText = "Fare tekerleği izlenemedi. Erişilebilirlik iznini kontrol edin."
+      uyari.runModal()
+    }
   }
 
   func uygula() {
+    tekerlekAyarla()
     izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "son", "boyut"]) : [])
     // Not with the main switch: Finder has to start anew for this one.
     if etkin && finder { Boyut.genel(acik.contains("boyut"), finder: izci.finder) }
@@ -88,18 +107,23 @@ final class Durum: ObservableObject {
   }
 
   /// Asks macOS what is allowed by now.
-  func bak(_ sonra: (() -> Void)? = nil) {
+  func bak() {
+    guard !bakiliyor else { return }
+    bakiliyor = true
     DispatchQueue.global().async {
       var f = Izin.finder(sor: false)
       for _ in 0..<60 where f == nil { sleep(1); f = Izin.finder(sor: false) }
       DispatchQueue.main.async {
         let e = Izin.erisim, yeni = e != self.erisim
+        self.bakiliyor = false
+        let finderDegisti = f.map { $0 != self.finder } ?? false
+        guard self.ilk || yeni || finderDegisti else { return }
         if yeni { self.erisim = e }
         if let f = f, f != self.finder { self.finder = f }
         // Keys can only be heard by a listener that was made after the permission.
         if yeni { self.izci.ayarla([]) }
         self.uygula()
-        sonra?()
+        if self.izinTamam { self.bekle(false) }
       }
     }
   }
