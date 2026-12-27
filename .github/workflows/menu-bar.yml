@@ -5,13 +5,13 @@ on:
     paths: ['Kaynak/**', 'Ek/**', 'Motor/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/menu-bar.yml']
 permissions:
   contents: read
-concurrency:
-  group: finder-usta-menu-test
-  cancel-in-progress: true
 jobs:
-  build:
+  kontrol:
+    concurrency:
+      group: finder-usta-menu-kontrol
+      cancel-in-progress: true
     runs-on: macos-26-intel
-    timeout-minutes: 45
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -46,6 +46,17 @@ jobs:
           SWIFT
           xcrun swiftc -D TXT_TEST Kaynak/YeniTxt.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/txt"
           for dil in tr de en; do "$RUNNER_TEMP/txt" -AppleLanguages "($dil)"; done
+  build:
+    needs: kontrol
+    concurrency:
+      group: finder-usta-menu-test
+      cancel-in-progress: true
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - id: motor
         uses: actions/cache@v4
         with: { path: kitaplik, key: "kitaplik-${{ hashFiles('Motor/kur.sh') }}" }
