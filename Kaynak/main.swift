@@ -47,7 +47,11 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     let oge = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     simge = oge
     if let b = oge.button {
-      b.image = NSImage(systemSymbolName: "folder.fill", accessibilityDescription: "Finder Usta")
+      let baret = NSImage(named: "BaretTemplate")
+      baret?.isTemplate = true
+      baret?.accessibilityDescription = "Finder Usta"
+      b.image = baret
+      b.title = baret == nil ? "FU" : ""
       b.toolTip = "Finder Usta"
       b.target = self
       b.action = #selector(degistir)

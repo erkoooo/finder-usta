@@ -30,6 +30,7 @@ ek FinderUstaResim film Ek/Resim/Resim.swift
 ek FinderUstaFilm film Ek/Film/Film.swift Ek/Film/Oynatici.swift
 echo "== simge"
 perl -e 'alarm shift; exec @ARGV' 150 xcrun actool Simge/FinderUsta.icon --compile "$A/Contents/Resources" --platform macosx --minimum-deployment-target 12.0 --app-icon FinderUsta --output-partial-info-plist cikti/ara/simge.plist | grep -iE 'error|warning' || true
+cp Simge/BaretTemplate.png Simge/BaretTemplate@2x.png "$A/Contents/Resources/"
 ls -la "$A/Contents/Resources"; [ -f "$A/Contents/Resources/Assets.car" ]
 if [ ! -f "$A/Contents/Resources/FinderUsta.icns" ]; then
   I=cikti/ara/FinderUsta.iconset; mkdir -p $I
