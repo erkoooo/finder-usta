@@ -46,6 +46,16 @@ tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for
 pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
 se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
 se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
+echo "== Menü çubuğu"
+ps_() { sure 15 osascript -e "tell application \"System Events\" to tell process \"$E\" to $1" 2>&1; }
+CB='menu bar item 1 of menu bar 2'; resim 2-cubuk; echo "simge: $(ps_ "get position of $CB") $(ps_ "get size of $CB")"
+esit "pencere kapalı" "$(ps_ 'count windows')" 0; ps_ "click $CB" >/dev/null; sleep 2; esit "simgeye tıklayınca pencere açılır" "$(ps_ 'count windows')" 1; pencere 2-cubuk-pencere; resim 2-cubuk-acik
+kasket() { sure 40 osascript -e "tell application \"System Events\" to tell process \"$E\" to click (first UI element of (entire contents of window 1) whose description is \"Kasklı simge\")" >/dev/null 2>&1; sleep 1.5; }
+kasket; ps_ "exists $CB" | grep -q true && kotu "düğme simgeyi kapatmadı" || iyi "düğme simgeyi kapatır"; kasket; [ "$(ps_ "exists $CB")" = true ] && iyi "düğme simgeyi geri getirir" || kotu "simge geri gelmedi"
+ps_ "get description of UI elements of window 1" | cut -c1-300
+fi_ activate >/dev/null; ps_ "click $CB" >/dev/null; sleep 1; esit "pencere öne gelir" "$(sure 9 osascript -e 'tell application "System Events" to get name of first process whose frontmost is true')" "$E"
+se "keystroke \"w\" using command down"; sleep 1
+[[ $AD == *"[cubuk]"* ]] && { [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
 if [[ $AD == *"[hiz]"* ]]; then

@@ -41,7 +41,7 @@ struct AnaPencere: View {
   @ObservedObject var d: Durum
   @State private var boy: CGFloat = 600
   /// The list scrolls when the screen is too small for all of it.
-  private var enCok: CGFloat { max(240, (NSScreen.main?.visibleFrame.height ?? 900) - (d.yerinde && d.izinTamam ? 165 : 285)) }
+  private var enCok: CGFloat { max(240, (NSScreen.main?.visibleFrame.height ?? 900) - (d.yerinde && d.izinTamam ? 175 : 295)) }
 
   private func satir(_ o: Ozellik) -> some View {
     HStack(spacing: 14) {
@@ -79,7 +79,8 @@ struct AnaPencere: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack {
+      HStack(spacing: 12) {
+        Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high).frame(width: 58, height: 58).padding(.leading, -5).accessibilityHidden(true)
         VStack(alignment: .leading, spacing: 2) {
           Text("Finder Usta").font(.system(size: 25, weight: .bold)).foregroundColor(koyu)
           Text(durum).font(.system(size: 13)).foregroundColor(soluk)

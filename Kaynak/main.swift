@@ -14,6 +14,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSWindowDelegate {
     menu.addItem(uyg)
     NSApp.mainMenu = menu
     let kendiliginden = acilistaMi()
+    durum.cubuk.tiklandi = { [weak self] in self?.goster() }
     durum.acilis()
     durum.bak { [weak self] in
       guard let self = self else { return }

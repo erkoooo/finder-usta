@@ -20,7 +20,9 @@ struct Ozellik: Identifiable {
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
       .init(id: "birlestir", ad: "Klasörleri birleştir", aciklama: "Aynı isimli klasörlerin içi birleşir. Aynı isimli dosya çıkarsa sana sorar.", hazir: true)]),
     ("USB", [
-      .init(id: "usb", ad: "USB’yi temiz tut", aciklama: "USB belleklerdeki gizli .DS_Store ve ._ dosyalarını hemen siler. Mac biçimindeki disklere dokunmaz.", hazir: true)])
+      .init(id: "usb", ad: "USB’yi temiz tut", aciklama: "USB belleklerdeki gizli .DS_Store ve ._ dosyalarını hemen siler. Mac biçimindeki disklere dokunmaz.", hazir: true)]),
+    ("Menü çubuğu", [
+      .init(id: "cubuk", ad: "Kasklı simge", aciklama: "Yukarıdaki menü çubuğunda durur, tıklayınca bu pencere açılır.", hazir: true)])
   ]
 }
 
@@ -37,10 +39,11 @@ final class Durum: ObservableObject {
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
+  let cubuk = Cubuk()
   private var saat: Timer?, ilk = true, videoAcik = false
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true, "cubuk": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -58,6 +61,7 @@ final class Durum: ObservableObject {
   }
 
   func uygula() {
+    cubuk.goster(acik.contains("cubuk"))
     izci.ayarla(etkin && finder ? acik.intersection(["gorunum", "son", "boyut"]) : [])
     // Not with the main switch: Finder has to start anew for this one.
     if etkin && finder { Boyut.genel(acik.contains("boyut"), finder: izci.finder) }

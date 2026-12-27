@@ -2,7 +2,7 @@
 # Builds "Finder Usta.app" for both kinds of Mac and packs it into a disk image. Runs in a fresh checkout.
 set -euo pipefail
 cd "$(dirname "$0")"
-V=1.4; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
+V=1.4.1; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
 mkdir -p cikti/ara; A="cikti/$E.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Kaynak/Yilan.swift Kaynak/Birlesme.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
 echo "== uygulama"
@@ -28,7 +28,7 @@ ek() { # name, "film" if it needs the video engine, source files
 ek FinderUstaMenu - Ek/Menu.swift
 ek FinderUstaResim film Ek/Resim/Resim.swift
 ek FinderUstaFilm film Ek/Film/Film.swift Ek/Film/Oynatici.swift
-echo "== simge"
+echo "== simge"; cp Simge/cubuk/*.png "$A/Contents/Resources/"
 perl -e 'alarm shift; exec @ARGV' 150 xcrun actool Simge/FinderUsta.icon --compile "$A/Contents/Resources" --platform macosx --minimum-deployment-target 13.0 --app-icon FinderUsta --output-partial-info-plist cikti/ara/simge.plist | grep -iE 'error|warning' || true
 ls -la "$A/Contents/Resources"; [ -f "$A/Contents/Resources/Assets.car" ]
 if [ ! -f "$A/Contents/Resources/FinderUsta.icns" ]; then

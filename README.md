@@ -1,6 +1,6 @@
 # Finder Usta
 
-Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çalışır, menü çubuğunda simgesi yoktur. Ayar penceresi, uygulama Uygulamalar klasöründen tekrar açılınca gelir. Dil Türkçe, görünüm açık cam ve gruplu (taslak C), simge taslak 1.
+Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çalışır, menü çubuğunda kasklı klasör simgesi durur (kapatılabilir, 1.4.1). Ayar penceresi simgeye tıklayınca ya da uygulama Uygulamalar klasöründen tekrar açılınca gelir. Dil Türkçe, görünüm açık cam ve gruplu (taslak C), simge taslak 1.
 
 ## Durum
 
@@ -24,6 +24,7 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `Takip.swift`: Bir değişikliği kullanıcı mı yaptı, yoksa Finder önceki klasörden mi taşıdı, buna karar verir. `Defter` klasörlerin görünümünü `~/Library/Application Support/Finder Usta/klasorler.json` dosyasına yazar.
 - `Finder.swift`: Finder ile Apple Events üzerinden konuşur, izinleri sorar.
 - `Izci.swift`: Tıklama, tuş ve Finder'ın kendi haberlerinden sonra bakar. Sürekli çalışan bir saat yoktur.
+- `Cubuk.swift`: Menü çubuğundaki simge. Resimleri `Simge/cubuk` içinde, logonun koyu karesiz hâli.
 - `Yilan.swift`: Masaüstündeki yolu hesaplar: sağ sütundan aşağı, bir sola, yukarı, bir sola, aşağı. Önce diskler, sonra yeni gelen. Yolda duranlar ilk boşluğa kadar birer adım kayar. Kilit yoktur, yolun yanına konan simgeye dokunulmaz.
   Simge aralığı ve satırlar, kullanıcının kendi simgelerinden okunur. Ekran boyutu her seferinde Sistem Ayarları'ndaki değerdir (HiDPI dahil), elle yazılmaz.
   Sadece eklenen kaydırır. Ad, içerik, etiket ya da yer değişikliği kaydırmaz: dosyalar diskteki numarasından tanınır (`Fark`), bir an kaybolup dönen dosya da yeni sayılmaz.
