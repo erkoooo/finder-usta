@@ -37,7 +37,7 @@ struct AnaPencere: View {
       .frame(height: min(max(150, yukseklik - 115), CGFloat(liste.count * 42) + ek))
     }
     .toggleStyle(.switch)
-    .tint(.blue)
+    .tint(.green)
     .padding(.horizontal, 18)
     .padding(.bottom, 10)
     .frame(width: 355)

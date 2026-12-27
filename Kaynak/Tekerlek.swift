@@ -58,9 +58,7 @@ final class Tekerlek {
       var act = false
       if up && visible == false {
         act = Self.desktop(point)
-        if !act && UserDefaults.standard.bool(forKey: "missionProbe") {
-          Self.probe(point)
-        }
+
       } else if !up && own && visible == true {
         act = true
       }
@@ -100,51 +98,21 @@ final class Tekerlek {
   }
 
   private static func desktop(_ point: CGPoint) -> Bool {
-    let path = Ekranda.noktada(point)
-    guard let hit = path.first, let root = path.last,
-          Ekranda.yazi(root, kAXRoleAttribute) == kAXApplicationRole,
-          [kAXScrollAreaRole, kAXListRole, kAXGroupRole].contains(Ekranda.yazi(hit, kAXRoleAttribute)),
-          !path.contains(where: { [kAXWindowRole, "AXImage", "AXButton", "AXStaticText"].contains(Ekranda.yazi($0, kAXRoleAttribute)) }),
-          let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String:Any]],
+    guard let windows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String:Any]],
           let finder = FinderGozu.pid else { return false }
     for window in windows {
       guard let rect = window[kCGWindowBounds as String] as? NSDictionary,
             let frame = CGRect(dictionaryRepresentation: rect as CFDictionary) else { return false }
       guard frame.contains(point) else { continue }
-      return (window[kCGWindowOwnerPID as String] as? Int32) == finder &&
-        (window[kCGWindowLayer as String] as? Int32) == CGWindowLevelForKey(.desktopIconWindow)
+      guard (window[kCGWindowOwnerPID as String] as? Int32) == finder &&
+        (window[kCGWindowLayer as String] as? Int32) == CGWindowLevelForKey(.desktopIconWindow) else { return false }
+      let path = Ekranda.noktada(point)
+      guard let hit = path.first, let root = path.last,
+            Ekranda.yazi(root, kAXRoleAttribute) == kAXApplicationRole,
+            [kAXScrollAreaRole, kAXListRole, kAXGroupRole].contains(Ekranda.yazi(hit, kAXRoleAttribute)),
+            !path.contains(where: { [kAXWindowRole, "AXImage", "AXButton", "AXStaticText"].contains(Ekranda.yazi($0, kAXRoleAttribute)) }) else { return false }
+      return true
     }
     return false
-  }
-
-  // Opt-in diagnostic only. No titles, values or coordinates are logged.
-  private static func probe(_ point: CGPoint) {
-    let system = AXUIElementCreateSystemWide()
-    AXUIElementSetMessagingTimeout(system, 0.05)
-    var hit: AXUIElement?
-    guard AXUIElementCopyElementAtPosition(system, Float(point.x), Float(point.y), &hit) == .success,
-          let element = hit else { return }
-    AXUIElementSetMessagingTimeout(element, 0.05)
-    var targets = [element]
-    var node = element
-    for _ in 0..<6 {
-      if let bar = Ekranda.al(node, kAXVerticalScrollBarAttribute), CFGetTypeID(bar) == AXUIElementGetTypeID() {
-        targets.append(bar as! AXUIElement)
-        break
-      }
-      guard let parent = Ekranda.al(node, kAXParentAttribute), CFGetTypeID(parent) == AXUIElementGetTypeID() else { break }
-      node = parent as! AXUIElement
-    }
-    let values = targets.compactMap { t -> (AXUIElement, NSNumber)? in
-      guard let n = Ekranda.al(t, kAXValueAttribute) as? NSNumber else { return nil }
-      return (t,n)
-    }
-    guard !values.isEmpty else { return }
-    Thread.sleep(forTimeInterval: 0.08)
-    let changed = values.contains { t, n in
-      guard let next = Ekranda.al(t, kAXValueAttribute) as? NSNumber else { return false }
-      return next != n
-    }
-    NSLog("%@", changed ? "Mission Control: değişiklik var" : "Mission Control: belirsiz")
   }
 }
