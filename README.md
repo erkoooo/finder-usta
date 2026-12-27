@@ -1,6 +1,6 @@
 # Finder Usta
 
-Finder'ın eksiklerini tamamlayan küçük bir Mac uygulaması. Arka planda çalışır, menü çubuğunda simgesi yoktur. Ayar penceresi, uygulama Uygulamalar klasöründen tekrar açılınca gelir. Dil Türkçe, görünüm açık cam ve gruplu (taslak C), simge taslak 1.
+Finder Usta menü çubuğundaki klasör simgesinden yönetilir. Ana düğme ve on özellik tek listede görünür. Ayrı bir ayar penceresi açılmaz. Ana düğme kapalıyken simge yerinde kalır.
 
 ## Durum
 
@@ -38,7 +38,7 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `YeniTxt.swift`, `Ek/Menu.swift`: Sağ tık menüsündeki satır uygulamanın içindeki küçük bir Finder ekinden gelir, dosyayı uygulama oluşturur.
 - `Motor/`: Video motoru. `kur.sh` FFmpeg'in sadece okuyan ve çözen parçalarını ve AV1 için dav1d'yi kurar, `film.c` bunları birkaç basit işleve indirir. FFmpeg LGPL 2.1, dav1d BSD lisanslıdır, kaynakları `kur.sh` içindeki adreslerdedir.
 - `Ek/Resim`: Finder'daki küçük resim. Film biraz ileriden bir kare verir, siyah kareyi atlar. `Ek/Film`: boşluk tuşundaki önizleme, oynatıcısı `Oynatici.swift`. `Ekler.swift` bunları macOS'a açar ve kapatır.
-- `Pencere.swift`, `main.swift`: Pencere, açılış, Mac ile birlikte başlama.
+- `Pencere.swift`, `main.swift`: Menü çubuğu simgesi, düğmeler ve açılış.
 - Hiç seçilmemiş klasörde Finder ne yapıyorsa o olur.
 
 ## Kurma ve deneme
