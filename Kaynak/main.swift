@@ -7,12 +7,6 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   private var simge: NSStatusItem?
 
   func applicationDidFinishLaunching(_ n: Notification) {
-    let menu = NSMenu(), uygulama = NSMenuItem(), alt = NSMenu(title: "Finder Usta")
-    alt.addItem(withTitle: "Finder Usta uygulamasından çık", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
-    uygulama.submenu = alt
-    menu.addItem(uygulama)
-    NSApp.mainMenu = menu
-
     let oge = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     simge = oge
     if let b = oge.button {
@@ -35,10 +29,9 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     guard let b = simge?.button, !panel.isShown else { return }
     let yukseklik = b.window?.screen?.visibleFrame.height ?? 800
     let ic = NSHostingController(rootView: AnaPencere(d: durum, yukseklik: yukseklik))
+    ic.sizingOptions = [.preferredContentSize]
     panel.contentViewController = ic
     panel.contentSize = ic.view.fittingSize
-    // Keep the application menu available even when clicking it dismisses the popover.
-    NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
     panel.show(relativeTo: b.bounds, of: b, preferredEdge: .minY)
     durum.bak()
@@ -48,10 +41,6 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   func popoverDidClose(_ notification: Notification) {
     durum.bekle(false)
     durum.izci.defter.kaydet()
-  }
-
-  func applicationDidResignActive(_ notification: Notification) {
-    NSApp.setActivationPolicy(.accessory)
   }
 
   func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool {
