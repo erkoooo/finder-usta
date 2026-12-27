@@ -80,7 +80,8 @@ final class Durum: ObservableObject {
 
   /// Starts with the Mac, as long as the main switch is on.
   func acilis() {
-    guard yerinde else { return }
+    // Monterey users manage login items in Users & Groups.
+    guard #available(macOS 13.0, *), yerinde else { return }
     do {
       if etkin, SMAppService.mainApp.status != .enabled { try SMAppService.mainApp.register() }
       if !etkin, SMAppService.mainApp.status == .enabled { try SMAppService.mainApp.unregister() }
