@@ -1,41 +1,34 @@
 import AppKit
+import Darwin
 
-/// Makes an empty text file where the person has clicked. The menu entry itself lives in a small extension (`Ek/Menu.swift`), because only that way it gets into Finder's menu.
+enum BosMetin {
+  static func olustur(_ klasor: URL, ad: String) throws -> URL {
+    var i = 1
+    while true {
+      let isim = i == 1 ? ad : "\(ad) \(i)"
+      let url = klasor.appendingPathComponent(isim + ".txt", isDirectory: false)
+      // Adı tek işlemde al. Var olan dosyayı veya simgesel bağı açma.
+      let fd = url.withUnsafeFileSystemRepresentation { yol -> Int32 in
+        guard let yol = yol else { errno = EINVAL; return -1 }
+        return Darwin.open(yol, O_WRONLY | O_CREAT | O_EXCL, mode_t(0o666))
+      }
+      if fd >= 0 {
+        Darwin.close(fd)
+        return url
+      }
+      let hata = errno
+      guard hata == EEXIST else { throw POSIXError(POSIXErrorCode(rawValue: hata) ?? .EIO) }
+      i += 1
+    }
+  }
+}
+
+#if !TXT_TEST
 final class YeniTxt {
   static let haber = Notification.Name("local.finderusta.app.yenitxt")
-  private static let metin = """
-  on yap(p, masa)
-    with timeout of 5 seconds
-      tell application id "com.apple.finder"
-        set k to (POSIX file p) as alias
-        set n to "Yeni metin.txt"
-        set i to 2
-        repeat while exists item n of k
-          set n to "Yeni metin " & i & ".txt"
-          set i to i + 1
-        end repeat
-        set f to make new file at k with properties {name:n}
-        -- On the desktop this would open a window.
-        if not masa then select f
-        return n
-      end tell
-    end timeout
-  end yap
-
-  on secili(n)
-    with timeout of 3 seconds
-      tell application id "com.apple.finder"
-        set s to (get selection)
-        return (count of s) is 1 and name of item 1 of s is n
-      end tell
-    end timeout
-  end secili
-  """
-  private let betik = Betik(YeniTxt.metin)
+  private let kuyruk = DispatchQueue(label: "local.finderusta.txt", qos: .userInitiated)
   private var uyari: NSObjectProtocol?
   var calisiyor: Bool { uyari != nil }
-  /// Is the snake on? Then the new file first goes to its place.
-  var yilan = false
 
   func basla() {
     dur()
@@ -51,35 +44,17 @@ final class YeniTxt {
   }
 
   private func yap(_ yol: String) {
-    let masa = yol == FileManager.default.urls(for: .desktopDirectory, in: .userDomainMask).first?.path && YeniTxt.masada()
-    guard let ad = betik.cagir("yap", [.init(string: yol), .init(boolean: masa)])?.stringValue else { return NSSound.beep() }
-    iz("yeni txt \(yol)/\(ad)")
-    // The name is ready to be typed, as on Windows.
-    DispatchQueue.main.asyncAfter(deadline: .now() + (masa ? (yilan ? 1.6 : 0.8) : 0.4)) {
-      if masa { YeniTxt.masadaSec(ad) }
-      guard let pid = FinderGozu.pid, NSWorkspace.shared.frontmostApplication?.processIdentifier == pid, self.betik.cagir("secili", [.init(string: ad)])?.booleanValue == true else { return }
-      for basili in [true, false] { CGEvent(keyboardEventSource: nil, virtualKey: 36, keyDown: basili)?.postToPid(pid) }
-    }
-  }
-
-  /// Was the menu opened on the desktop itself, and not in a window that shows it?
-  private static func masada() -> Bool {
-    guard let pid = FinderGozu.pid else { return false }
-    let w = Ekranda.al(AXUIElementCreateApplication(pid), kAXFocusedWindowAttribute)
-    return w.map { Ekranda.yazi($0 as! AXUIElement, kAXIdentifierAttribute) != "FinderWindow" } ?? true
-  }
-
-  /// Selects a file on the desktop without a window.
-  private static func masadaSec(_ ad: String) {
-    guard let pid = FinderGozu.pid else { return }
-    for a in Ekranda.cocuklar(AXUIElementCreateApplication(pid)) where Ekranda.yazi(a, kAXRoleAttribute) == kAXScrollAreaRole {
-      for g in Ekranda.cocuklar(a) {
-        let hepsi = Ekranda.icinde(g, 2), adi = { (e: AXUIElement) -> String? in (Ekranda.al(e, kAXURLAttribute) as? URL).flatMap { ($0 as NSURL).filePathURL?.lastPathComponent } }
-        guard let i = hepsi.first(where: { adi($0) == ad || Ekranda.yazi($0, "AXFilename") == ad }) else { iz("masada yok: \(hepsi.map { Ekranda.yazi($0, "AXFilename") })"); continue }
-        let r = AXUIElementSetAttributeValue(g, kAXSelectedChildrenAttribute as CFString, [i] as CFArray)
-        let q = r == .success ? r : AXUIElementSetAttributeValue(i, kAXSelectedAttribute as CFString, kCFBooleanTrue)
-        iz("masada seçildi: \(r.rawValue) \(q.rawValue)")
+    guard calisiyor, yol.hasPrefix("/") else { return }
+    let ad = NSDocument().defaultDraftName()
+    kuyruk.async {
+      do {
+        let dosya = try BosMetin.olustur(URL(fileURLWithPath: yol, isDirectory: true), ad: ad)
+        iz("yeni txt \(dosya.path)")
+      } catch {
+        gunluk("TXT oluşturulamadı: \(error.localizedDescription)")
+        DispatchQueue.main.async { NSSound.beep() }
       }
     }
   }
 }
+#endif
