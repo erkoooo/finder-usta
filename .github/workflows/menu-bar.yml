@@ -25,6 +25,8 @@ jobs:
         run: |
           cat > "$RUNNER_TEMP/main.swift" <<'SWIFT'
           import AppKit
+          @main struct TxtKontrol {
+          @MainActor static func main() throws {
           let fm = FileManager.default
           let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
           try fm.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -44,8 +46,10 @@ jobs:
           let eski = try Data(contentsOf: ilk)
           precondition(eski == Data([42]))
           print("TXT tamam", ad)
+          }
+          }
           SWIFT
-          xcrun swiftc -D TXT_TEST Kaynak/YeniTxt.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/txt"
+          xcrun swiftc -parse-as-library -D TXT_TEST Kaynak/YeniTxt.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/txt"
           "$RUNNER_TEMP/txt" tr-TR "Yeni metin"
           "$RUNNER_TEMP/txt" de-CH "Neuer Text"
           "$RUNNER_TEMP/txt" en-US "New text"
