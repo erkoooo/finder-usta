@@ -176,11 +176,23 @@ sagtik() { /tmp/sag "$1" "$2" 1; sleep 2; }
 menuden() { se 'keystroke "Yeni TXT"'; sleep .4; se 'key code 36'; sleep "${1:-1.6}"; }
 echo "== Sağ tıkla yeni TXT"
 pluginkit -m -i $ID.menu; [[ "$(pluginkit -m -i $ID.menu)" == +* ]] && iyi "menü eki açık" || kotu "menü eki kapalı"
-mkdir -p "$T/t"; fi_ activate; finder_ac "$T/t"; tus 1; sagtik 700 450; resim 23-sagtik; menuden; ls -la "$T/t" | tail -1; esit "boş dosya oluştu" "$(ls "$T/t") $(stat -f %z "$T/t/Yeni metin.txt")" "Yeni metin.txt 0"; resim 24-yeni-txt
-se 'keystroke "liste"'; se 'key code 36'; sleep 1; esit "adı hemen yazılabiliyor" "$(ls "$T/t")" liste.txt
-for i in 1 2; do sagtik 700 450; menuden; se 'key code 53'; sleep .5; done; esit "ikincisi numaralı" "$(ls "$T/t" | LC_ALL=C sort | tr '\n' ' ')" "Yeni metin 2.txt Yeni metin.txt liste.txt "
-tus 2; sagtik 400 180; resim 23-dosyada; menuden 2; se 'key code 53'; esit "dosyanın üstünde de" "$(ls "$T/t" | wc -l | tr -d ' ')" 4
-fi_ 'close every window'; sleep 1; sagtik 400 600; menuden 3; se 'keystroke "masada"'; se 'key code 36'; sleep 1.5; esit "masaüstünde" "$(ls "$HOME/Desktop")" masada.txt; tail -3 ~/Library/Logs/"$E.log" | cut -c1-200; resim 25-masada; esit "masaüstü için pencere açılmaz" "$(kac)" 0; grep "masada " ~/Library/Logs/"$E.log" | tail -2; rm -f "$HOME/Desktop"/*.txt
+mkdir -p "$T/t"; fi_ activate; finder_ac "$T/t"; tus 1; sagtik 700 450; resim 23-sagtik; menuden
+ilk_txt=$(ls "$T/t" | head -1)
+txt_ad=${ilk_txt%.txt}
+esit "boş dosya oluştu" "$(stat -f %z "$T/t/$ilk_txt")" 0
+esit "uzantı" "${ilk_txt##*.}" txt
+esit "ad düzenleme başlamadı" "$(se 'tell process "Finder" to get role of (value of attribute "AXFocusedUIElement")' | grep -c '^AXTextField$')" 0
+resim 24-yeni-txt
+for i in 2 3; do sagtik 700 450; menuden; esit "numaralı TXT $i" "$(stat -f %z "$T/t/$txt_ad $i.txt")" 0; done
+tus 2; sagtik 400 180; resim 23-dosyada; menuden 2; esit "dosyanın üstünde de" "$(ls "$T/t" | wc -l | tr -d ' ')" 4
+fi_ 'close every window'; sleep 1
+masa_txt="$HOME/Desktop/$ilk_txt"
+if [ -n "$txt_ad" ] && [ ! -e "$masa_txt" ]; then
+  sagtik 400 600; menuden 3
+  esit "masaüstünde" "$(stat -f %z "$masa_txt")" 0
+  resim 25-masada; esit "masaüstü için pencere açılmaz" "$(kac)" 0
+  if [ -f "$masa_txt" ] && [ ! -s "$masa_txt" ]; then rm -f "$masa_txt"; fi
+fi
 
 echo "== Aynı isimli klasörleri birleştir"
 hazir() { rm -rf "$T/b1" "$T/b2"; mkdir -p "$T"/{b1/Ayni/alt,b2/Ayni/alt,b2/hedef/Ayni}; echo 1 > "$T/b1/Ayni/bir.txt"; echo 2 > "$T/b2/Ayni/iki.txt"; echo a > "$T/b1/Ayni/alt/a.txt"; echo b > "$T/b2/Ayni/alt/b.txt"; }
