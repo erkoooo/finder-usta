@@ -15,7 +15,8 @@ final class Cubuk: NSObject {
     r?.accessibilityDescription = "Finder Usta"
     o.button?.image = r
     o.button?.toolTip = "Finder Usta"
-    (o.button?.target, o.button?.action) = (self, #selector(tikla))
+    o.button?.target = self
+    o.button?.action = #selector(tikla)
     oge = o
   }
 
