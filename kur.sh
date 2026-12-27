@@ -6,7 +6,7 @@ V=1.4; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
 mkdir -p cikti/ara; A="cikti/$E.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Kaynak/Yilan.swift Kaynak/Birlesme.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
 echo "== uygulama"
-for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos13.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
+for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos12.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
 lipo -create cikti/ara/arm64 cikti/ara/x86_64 -output "$A/Contents/MacOS/$E"
 # What Finder starts itself are programs of their own inside the app: the entry in its menu, the pictures and the preview of films.
 MOTOR="${MOTOR:-$PWD/kitaplik}"
@@ -16,12 +16,12 @@ ek() { # name, "film" if it needs the video engine, source files
   for m in arm64 x86_64; do
     b=()
     if [ "$f" = film ]; then
-      xcrun clang -O2 -arch $m -mmacosx-version-min=13.0 -Wall -c Motor/film.c -I"$MOTOR/$m/include" -o cikti/ara/film-$m.o
+      xcrun clang -O2 -arch $m -mmacosx-version-min=12.0 -Wall -c Motor/film.c -I"$MOTOR/$m/include" -o cikti/ara/film-$m.o
       b=(-import-objc-header Motor/film.h cikti/ara/film-$m.o)
       for l in avformat avcodec swresample swscale avutil dav1d; do b+=("$MOTOR/$m/lib/lib$l.a"); done
       for l in VideoToolbox CoreMedia CoreVideo CoreFoundation Security; do b+=(-framework $l); done
     fi
-    xcrun swiftc -O -target $m-apple-macos13.0 -parse-as-library -application-extension -module-name $n "$@" ${b[@]+"${b[@]}"} -Xlinker -dead_strip -Xlinker -e -Xlinker _NSExtensionMain -o cikti/ara/$n-$m
+    xcrun swiftc -O -target $m-apple-macos12.0 -parse-as-library -application-extension -module-name $n "$@" ${b[@]+"${b[@]}"} -Xlinker -dead_strip -Xlinker -e -Xlinker _NSExtensionMain -o cikti/ara/$n-$m
   done
   lipo -create cikti/ara/$n-arm64 cikti/ara/$n-x86_64 -output "$A/Contents/PlugIns/$n.appex/Contents/MacOS/$n"
 }
@@ -29,7 +29,7 @@ ek FinderUstaMenu - Ek/Menu.swift
 ek FinderUstaResim film Ek/Resim/Resim.swift
 ek FinderUstaFilm film Ek/Film/Film.swift Ek/Film/Oynatici.swift
 echo "== simge"
-perl -e 'alarm shift; exec @ARGV' 150 xcrun actool Simge/FinderUsta.icon --compile "$A/Contents/Resources" --platform macosx --minimum-deployment-target 13.0 --app-icon FinderUsta --output-partial-info-plist cikti/ara/simge.plist | grep -iE 'error|warning' || true
+perl -e 'alarm shift; exec @ARGV' 150 xcrun actool Simge/FinderUsta.icon --compile "$A/Contents/Resources" --platform macosx --minimum-deployment-target 12.0 --app-icon FinderUsta --output-partial-info-plist cikti/ara/simge.plist | grep -iE 'error|warning' || true
 ls -la "$A/Contents/Resources"; [ -f "$A/Contents/Resources/Assets.car" ]
 if [ ! -f "$A/Contents/Resources/FinderUsta.icns" ]; then
   I=cikti/ara/FinderUsta.iconset; mkdir -p $I
@@ -46,7 +46,7 @@ cat > "$A/Contents/Info.plist" <<P
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>$E</string><key>CFBundleIdentifier</key><string>$ID</string><key>CFBundleName</key><string>$E</string><key>CFBundleDisplayName</key><string>$E</string>
 <key>CFBundlePackageType</key><string>APPL</string><key>CFBundleShortVersionString</key><string>$V</string><key>CFBundleVersion</key><string>$NO</string><key>CFBundleDevelopmentRegion</key><string>tr</string>
-<key>CFBundleIconName</key><string>FinderUsta</string><key>CFBundleIconFile</key><string>FinderUsta</string><key>LSMinimumSystemVersion</key><string>13.0</string><key>LSUIElement</key><true/><key>NSHighResolutionCapable</key><true/>
+<key>CFBundleIconName</key><string>FinderUsta</string><key>CFBundleIconFile</key><string>FinderUsta</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>LSUIElement</key><true/><key>NSHighResolutionCapable</key><true/>
 <key>NSAppleEventsUsageDescription</key><string>Finder Usta klasörlerinin görünümünü okur ve geri getirir.</string>
 <key>NSRemovableVolumesUsageDescription</key><string>USB’deki gizli Mac dosyalarını silmek ve klasörleri birleştirmek için.</string><key>NSNetworkVolumesUsageDescription</key><string>Aynı isimli klasörleri birleştirmek için.</string>
 <key>UTImportedTypeDeclarations</key><array>$(tur org.matroska.mkv "Matroska video" mkv video/x-matroska)$(tur org.webmproject.webm "WebM video" webm video/webm)$(tur com.adobe.flash.video "Flash video" flv video/x-flv)</array>
@@ -59,7 +59,7 @@ ekbilgi() { # name, id, extension point, attributes
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>$1</string><key>CFBundleIdentifier</key><string>$ID.$2</string><key>CFBundleName</key><string>$E</string><key>CFBundleDisplayName</key><string>$E</string>
-<key>CFBundlePackageType</key><string>XPC!</string><key>CFBundleShortVersionString</key><string>$V</string><key>CFBundleVersion</key><string>$NO</string><key>CFBundleDevelopmentRegion</key><string>tr</string><key>LSMinimumSystemVersion</key><string>13.0</string><key>LSUIElement</key><true/>
+<key>CFBundlePackageType</key><string>XPC!</string><key>CFBundleShortVersionString</key><string>$V</string><key>CFBundleVersion</key><string>$NO</string><key>CFBundleDevelopmentRegion</key><string>tr</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>LSUIElement</key><true/>
 <key>NSExtension</key><dict><key>NSExtensionPointIdentifier</key><string>$3</string><key>NSExtensionPrincipalClass</key><string>$1</string><key>NSExtensionAttributes</key><dict>$4</dict></dict>
 </dict></plist>
 P
