@@ -1,0 +1,37 @@
+name: Finder Usta menu bar test
+on:
+  push:
+    branches: [feature/menu-bar]
+    paths: ['Kaynak/**', 'Ek/**', 'Motor/**', 'Test/**', 'Simge/**', 'kur.sh', '.github/workflows/menu-bar.yml']
+permissions:
+  contents: read
+concurrency:
+  group: finder-usta-menu-test
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Check Monterey compatibility for Intel and Apple Silicon
+        run: |
+          for m in arm64 x86_64; do
+            xcrun swiftc -typecheck -target "$m-apple-macos12.0" -module-name FinderUsta Kaynak/*.swift
+          done
+      - id: motor
+        uses: actions/cache@v4
+        with: { path: kitaplik, key: "kitaplik-${{ hashFiles('Motor/kur.sh') }}" }
+      - if: steps.motor.outputs.cache-hit != 'true'
+        run: |
+          brew install nasm pkgconf >/dev/null 2>&1; python3 -m venv /tmp/p && /tmp/p/bin/pip -q install meson ninja; export PATH="/tmp/p/bin:$PATH"
+          for m in arm64 x86_64; do Motor/kur.sh "$PWD/kitaplik/$m" $m; done
+      - name: Build universal DMG and run rule tests
+        run: bash kur.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Finder-Usta-menu-test
+          path: cikti/*.dmg
+          if-no-files-found: error
