@@ -8,7 +8,7 @@ mkdir -p "$1"; O="$(cd "$1" && pwd)"; M="${2:-}"; W="$(mktemp -d)"; cd "$W"
 [ -d dav1d ] || git clone -q --depth 1 -b $DAV https://github.com/videolan/dav1d.git dav1d
 EK=(); N=$(getconf _NPROCESSORS_ONLN); CAP=""
 if [ -n "$M" ]; then
-  SDK=$(xcrun --show-sdk-path); CAP="-arch $M -mmacosx-version-min=13.0 -isysroot $SDK"
+  SDK=$(xcrun --show-sdk-path); CAP="-arch $M -mmacosx-version-min=12.0 -isysroot $SDK"
   EK=(--enable-cross-compile --target-os=darwin --arch=$M --cc=clang "--extra-cflags=$CAP" "--extra-ldflags=$CAP" --enable-videotoolbox --enable-hwaccel=h264_videotoolbox,hevc_videotoolbox,vp9_videotoolbox,av1_videotoolbox,mpeg4_videotoolbox,mpeg2_videotoolbox)
   C=$M; [ $M = arm64 ] && C=aarch64
   L=$(for a in $CAP; do printf "'%s'," "$a"; done)
