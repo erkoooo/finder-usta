@@ -29,7 +29,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     guard let b = simge?.button, !panel.isShown else { return }
     let yukseklik = b.window?.screen?.visibleFrame.height ?? 800
     let ic = NSHostingController(rootView: AnaPencere(d: durum, yukseklik: yukseklik))
-    ic.sizingOptions = [.preferredContentSize]
+    if #available(macOS 13.0, *) { ic.sizingOptions = [.preferredContentSize] }
     panel.contentViewController = ic
     panel.contentSize = ic.view.fittingSize
     NSApp.activate(ignoringOtherApps: true)
