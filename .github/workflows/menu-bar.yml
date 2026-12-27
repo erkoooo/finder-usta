@@ -21,6 +21,31 @@ jobs:
           for m in arm64 x86_64; do
             xcrun swiftc -typecheck -target "$m-apple-macos12.0" -module-name FinderUsta Kaynak/*.swift
           done
+      - name: Boş TXT dosyalarını ve ad çakışmalarını denetle
+        run: |
+          cat > "$RUNNER_TEMP/main.swift" <<'SWIFT'
+          import AppKit
+          let fm = FileManager.default
+          let dir = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+          try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+          defer { try? fm.removeItem(at: dir) }
+          let ad = NSDocument().defaultDraftName()
+          precondition(!ad.isEmpty)
+          let ilk = try BosMetin.olustur(dir, ad: ad)
+          let veri = try Data(contentsOf: ilk)
+          precondition(ilk.lastPathComponent == ad + ".txt" && veri.isEmpty)
+          try Data([42]).write(to: ilk)
+          for i in 2...3 {
+            let yeni = try BosMetin.olustur(dir, ad: ad)
+            let bos = try Data(contentsOf: yeni)
+            precondition(yeni.lastPathComponent == "\(ad) \(i).txt" && bos.isEmpty)
+          }
+          let eski = try Data(contentsOf: ilk)
+          precondition(eski == Data([42]))
+          print("TXT tamam", ad)
+          SWIFT
+          xcrun swiftc -D TXT_TEST Kaynak/YeniTxt.swift "$RUNNER_TEMP/main.swift" -o "$RUNNER_TEMP/txt"
+          for dil in tr de en; do "$RUNNER_TEMP/txt" -AppleLanguages "($dil)"; done
       - id: motor
         uses: actions/cache@v4
         with: { path: kitaplik, key: "kitaplik-${{ hashFiles('Motor/kur.sh') }}" }
