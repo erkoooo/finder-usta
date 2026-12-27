@@ -16,7 +16,7 @@ struct Ozellik: Identifiable {
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
       .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır.", hazir: true),
-      .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Sağ tık menüsünden boş bir metin dosyası oluşturur.", hazir: true),
+      .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Ad sormadan boş bir TXT dosyası oluşturur. Aynı ad varsa sonuna 2, 3 diye numara ekler.", hazir: true),
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
       .init(id: "birlestir", ad: "Klasörleri birleştir", aciklama: "Aynı isimli klasörlerin içi birleşir. Aynı isimli dosya çıkarsa sana sorar.", hazir: true)]),
     ("USB", [
@@ -73,7 +73,6 @@ final class Durum: ObservableObject {
     if ilk || video != videoAcik { videoAcik = video; if video { Ekler.ac(Ekler.video) } else { Ekler.kapat(Ekler.video) } }
     ilk = false
     cevir(etkin && acik.contains("usb"), usb.calisiyor, usb.basla, usb.dur)
-    txt.yilan = etkin && acik.contains("yilan")
     let yilan = etkin && finder && acik.contains("yilan")
     cevir(yilan, masaustu.calisiyor, masaustu.basla, masaustu.dur)
   }
