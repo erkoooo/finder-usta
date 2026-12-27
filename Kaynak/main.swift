@@ -1,76 +1,68 @@
 import AppKit
 import SwiftUI
 
-final class Uygulama: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
   private let durum = Durum()
-  private var pencere: NSWindow?
+  private let panel = NSPopover()
+  private var simge: NSStatusItem?
 
   func applicationDidFinishLaunching(_ n: Notification) {
-    let menu = NSMenu(), uyg = NSMenuItem(), alt = NSMenu()
-    // Closing is all a person can do by mistake. The main switch ends the app.
-    alt.addItem(withTitle: "Pencereyi Kapat", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
-    alt.addItem(withTitle: "Pencereyi Kapat", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "q")
-    uyg.submenu = alt
-    menu.addItem(uyg)
+    let menu = NSMenu(), uygulama = NSMenuItem(), alt = NSMenu(title: "Finder Usta")
+    alt.addItem(withTitle: "Finder Usta uygulamasından çık", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q").target = NSApp
+    uygulama.submenu = alt
+    menu.addItem(uygulama)
     NSApp.mainMenu = menu
-    let kendiliginden = acilistaMi()
-    durum.acilis()
-    durum.bak { [weak self] in
-      guard let self = self else { return }
-      if !(kendiliginden && self.durum.etkin && self.durum.izinTamam) { self.goster() }
+
+    let oge = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    simge = oge
+    if let b = oge.button {
+      b.image = NSImage(systemSymbolName: "folder.fill", accessibilityDescription: "Finder Usta")
+      b.toolTip = "Finder Usta"
+      b.target = self
+      b.action = #selector(degistir)
     }
+    panel.behavior = .transient
+    panel.delegate = self
+    durum.acilis()
+    durum.bak()
   }
 
-  /// Started by macOS at login and not by a person?
-  private func acilistaMi() -> Bool {
-    let kod = { (s: String) -> UInt32 in s.utf8.reduce(0) { $0 << 8 | UInt32($1) } }
-    if NSAppleEventManager.shared().currentAppleEvent?.paramDescriptor(forKeyword: kod("prdt"))?.enumCodeValue == kod("lgit") { return true }
-    guard let f = NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).first?.launchDate else { return false }
-    // Not when this app itself has just started Finder anew
-    return Date().timeIntervalSince(f) < 25 && abs(UserDefaults.standard.double(forKey: "finderAcildi") - f.timeIntervalSince1970) > 10
+  @objc private func degistir() {
+    if panel.isShown { panel.performClose(nil) } else { goster() }
   }
-
-  /// Opened again from the Applications folder
-  func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { goster(); return false }
-  func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
-  func applicationWillTerminate(_ n: Notification) { durum.izci.ayarla([]); durum.izci.defter.kaydet() }
 
   private func goster() {
-    if pencere == nil {
-      let p = NSWindow(contentRect: .init(x: 0, y: 0, width: 540, height: 700), styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView], backing: .buffered, defer: false)
-      p.title = "Finder Usta"
-      p.titleVisibility = .hidden
-      p.titlebarAppearsTransparent = true
-      p.isMovableByWindowBackground = true
-      p.isOpaque = false
-      p.backgroundColor = .clear
-      p.appearance = NSAppearance(named: .aqua)
-      p.isReleasedWhenClosed = false
-      p.delegate = self
-      let ic = NSHostingController(rootView: AnaPencere(d: durum))
-      ic.sizingOptions = [.preferredContentSize]
-      p.contentViewController = ic
-      p.setContentSize(ic.view.fittingSize)
-      ortala(p)
-      pencere = p
-    }
-    durum.bak()
-    durum.bekle(true)
+    guard let b = simge?.button, !panel.isShown else { return }
+    let yukseklik = b.window?.screen?.visibleFrame.height ?? 800
+    let ic = NSHostingController(rootView: AnaPencere(d: durum, yukseklik: yukseklik))
+    panel.contentViewController = ic
+    panel.contentSize = ic.view.fittingSize
+    // Keep the application menu available even when clicking it dismisses the popover.
+    NSApp.setActivationPolicy(.regular)
     NSApp.activate(ignoringOtherApps: true)
-    pencere?.makeKeyAndOrderFront(nil)
+    panel.show(relativeTo: b.bounds, of: b, preferredEdge: .minY)
+    durum.bak()
+    durum.bekle(!durum.izinTamam)
   }
 
-  /// In the middle, and never with the title above the screen.
-  private func ortala(_ p: NSWindow) {
-    guard let e = (NSScreen.main ?? NSScreen.screens.first)?.visibleFrame else { p.center(); return }
-    let b = p.frame.size, alt = e.midY - b.height / 2 + max(0, e.height - b.height) * 0.08
-    p.setFrameOrigin(.init(x: e.midX - b.width / 2, y: min(alt, e.maxY - b.height)))
-  }
-
-  func windowWillClose(_ n: Notification) {
+  func popoverDidClose(_ notification: Notification) {
     durum.bekle(false)
     durum.izci.defter.kaydet()
-    if !durum.etkin { DispatchQueue.main.async { NSApp.terminate(nil) } }
+  }
+
+  func applicationDidResignActive(_ notification: Notification) {
+    NSApp.setActivationPolicy(.accessory)
+  }
+
+  func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool {
+    goster()
+    return false
+  }
+
+  func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
+  func applicationWillTerminate(_ n: Notification) {
+    durum.izci.ayarla([])
+    durum.izci.defter.kaydet()
   }
 }
 
