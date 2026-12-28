@@ -44,7 +44,7 @@ final class Durum: ObservableObject {
   private static var ekranBoyu: String { NSScreen.screens.first.map { "\(Int($0.frame.width)) × \(Int($0.frame.height))" } ?? "bulunamadı" }
   private let mission = Tekerlek()
   private var bakiliyor = false
-  @Published private(set) var missionAcik = false
+  @Published private(set) var missionHata: String?
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
   private var saat: Timer?, ilk = true, videoAcik = false
@@ -64,19 +64,16 @@ final class Durum: ObservableObject {
   func degistir(_ id: String, _ deger: Bool) {
     if deger { acik.insert(id) } else { acik.remove(id) }
     d.set(deger, forKey: id)
-    if id == "mission" { tekerlekAyarla() } else { uygula() }
+    if id == "mission" { missionHata = nil; tekerlekAyarla() } else { uygula() }
   }
 
-  private func tekerlekAyarla() {
+  func tekerlekAyarla() {
+    mission.hata = { [weak self] mesaj in self?.missionHata = mesaj }
     let gerekli = etkinSimdi && erisim && acik.contains("mission")
     if gerekli { mission.basla() } else { mission.dur() }
-    if missionAcik != mission.calisiyor { missionAcik = mission.calisiyor }
-    if gerekli && !missionAcik {
-      acik.remove("mission")
-      d.set(false, forKey: "mission")
-      let uyari = NSAlert()
-      uyari.messageText = "Fare tekerleği izlenemedi. Erişilebilirlik iznini kontrol edin."
-      uyari.runModal()
+    if !gerekli { missionHata = nil }
+    else if !mission.calisiyor {
+      missionHata = "Fare tekerleği etkinleştirilemedi. Kapatıp tekrar aç."
     }
   }
 

@@ -26,13 +26,19 @@ struct AnaPencere: View {
           }
           ForEach(liste) { o in
             HStack(spacing: 10) {
-              Toggle(o.ad, isOn: Binding(get: { o.id == "mission" ? d.missionAcik : d.acik.contains(o.id) },
+              Toggle(o.ad, isOn: Binding(get: { d.acik.contains(o.id) },
                                       set: { d.degistir(o.id, $0) }))
               .labelsHidden()
-              Text(o.ad)
+              .tint(o.id == "mission" && (d.missionHata != nil || !d.erisim) ? .orange : .green)
+              VStack(alignment: .leading, spacing: 1) {
+                Text(o.ad)
+                if o.id == "mission", let hata = d.missionHata {
+                  Text(hata).font(.caption).foregroundColor(.orange).lineLimit(1).help(hata)
+                }
+              }
               Spacer(minLength: 0)
             }
-              .disabled(!o.hazir || !d.etkinSimdi || (o.id == "mission" && !d.erisim))
+              .disabled(!o.hazir || !d.etkinSimdi || (o.id == "mission" && !d.erisim && !d.acik.contains(o.id)))
               .help(o.aciklama)
               .frame(height: 41)
             if o.id != liste.last?.id { Divider() }

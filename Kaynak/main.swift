@@ -59,6 +59,8 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     panel.behavior = .transient
     panel.delegate = self
     durumGoster()
+    // Finder otomasyon izninin yanıtını beklemeden kayıtlı seçimi uygula.
+    durum.tekerlekAyarla()
     durum.acilis()
     durum.bak()
   }

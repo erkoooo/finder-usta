@@ -4,6 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")"
 V=1.4; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
 mkdir -p cikti/ara; A="cikti/$E.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
+echo "== tekerlek"
+xcrun swiftc -parse-as-library Kaynak/TekerlekKurali.swift Test/tekerlek.swift -o cikti/ara/tekerlek
+cikti/ara/tekerlek
 echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Kaynak/Yilan.swift Kaynak/Birlesme.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
 echo "== uygulama"
 for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos12.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
@@ -80,4 +83,4 @@ codesign --force --sign - --identifier $ID -r="designated => identifier \"$ID\""
 codesign --verify --strict "$A"; codesign -d -r- "$A" 2>&1 | tail -1; lipo -archs "$A/Contents/MacOS/$E"
 echo "== paket"
 mkdir -p cikti/dmg; ditto "$A" "cikti/dmg/$E.app"; ln -s /Applications cikti/dmg/Applications
-hdiutil create -volname "$E" -srcfolder cikti/dmg -format UDZO -ov "cikti/Finder-Usta-$V.dmg" >/dev/null; ls -la cikti/*.dmg
+hdiutil create -volname "$E" -srcfolder cikti/dmg -format UDZO -ov "cikti/Finder-Usta-$V-tekerlek.dmg" >/dev/null; ls -la cikti/*.dmg
