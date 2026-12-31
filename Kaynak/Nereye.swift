@@ -215,7 +215,7 @@ final class NereyeSecim: ObservableObject {
   @Published var yazi = "" { didSet { if yazi != oldValue { ara() } } }
   @Published private(set) var yerler = [Yer]()
   @Published var secili = 0
-  @Published private(set) var resimler = [NSImage]()
+  @Published private(set) var resimler = [NSImage?]()
   @Published private(set) var boy: Int64?
   let neler: [String]
   var sec: (String) -> Void = { _ in }, vazgec: () -> Void = {}
@@ -231,11 +231,13 @@ final class NereyeSecim: ObservableObject {
       let b = neler.reduce(Int64(0)) { $0 + NereyeSecim.boyu($1) }
       DispatchQueue.main.async { self?.boy = b; self?.ara() }
     }
+    // The pictures come later. The field never waits for them.
+    resimler = neler.prefix(3).map { _ in nil }
     for (i, y) in neler.prefix(3).enumerated() {
-      resimler.append(NSWorkspace.shared.icon(forFile: y))
+      let koy = { (r: NSImage) in DispatchQueue.main.async { [weak self] in self?.resimler[i] = r } }
       let r = QLThumbnailGenerator.Request(fileAt: URL(fileURLWithPath: y), size: CGSize(width: 34, height: 24), scale: 2, representationTypes: .thumbnail)
       QLThumbnailGenerator.shared.generateBestRepresentation(for: r) { t, _ in
-        if let t = t { DispatchQueue.main.async { [weak self] in self?.resimler[i] = t.nsImage } }
+        if let t = t { koy(t.nsImage) } else { DispatchQueue.global().async { koy(NSWorkspace.shared.icon(forFile: y)) } }
       }
     }
   }
@@ -392,7 +394,7 @@ private struct NereyeGorunumu: View {
         Spacer(minLength: 0)
         HStack(spacing: -9) {
           ForEach(Array(s.resimler.enumerated()), id: \.offset) { _, r in
-            Image(nsImage: r).resizable().scaledToFit().frame(width: 34, height: 26).clipShape(RoundedRectangle(cornerRadius: 4)).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
+            (r.map { Image(nsImage: $0) } ?? Image(systemName: "doc.fill")).resizable().scaledToFit().frame(width: 34, height: 26).clipShape(RoundedRectangle(cornerRadius: 4)).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
           }
         }
       }
