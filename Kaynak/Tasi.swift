@@ -103,7 +103,10 @@ enum Tasi {
       for p in a.reversed() {
         guard let s = bilgi(p.yol) else { continue }
         guard s.no == p.no, s.tur == p.tur, p.tur == S_IFDIR || p.tur == S_IFLNK || (p.yol as NSString).lastPathComponent == ".DS_Store" || (s.boy == p.boy && s.zaman == p.zaman) else { kalan = p.yol; continue }
-        if (p.tur == S_IFDIR ? rmdir(p.yol) : unlink(p.yol)) != 0 { kalan = p.yol }
+        if (p.tur == S_IFDIR ? rmdir(p.yol) : unlink(p.yol)) == 0 { continue }
+        // Finder may have written its own note about the folder meanwhile. Only that one may go too.
+        if p.tur == S_IFDIR, icinde(p.yol) == [".DS_Store"], unlink(p.yol + "/.DS_Store") == 0, rmdir(p.yol) == 0 { continue }
+        kalan = p.yol
       }
     }
     return kalan
