@@ -35,7 +35,7 @@ sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu 
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
 nereye_dene() {
-MB='menu bar item 1 of menu bar 2'; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 2-liste; se 'key code 53'; sleep .5
+MB='menu bar item 1 of menu bar 1'; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 2-liste; se 'key code 53'; sleep .5
 echo "== Nereye? (⌘esc)"
 N="$HOME/N"; mkdir -p "$N" "$HOME/Movies/Videos" "$HOME/Documents/AI Videos" "$HOME/Çalışma"; for i in 1 2 3 4 5 6 7 8 9; do echo $i > "$N/n$i.txt"; done; dd if=/dev/urandom of="$N/buyuk.bin" bs=1m count=900 2>/dev/null; dd if=/dev/urandom of="$N/dev.bin" bs=1m count=60 2>/dev/null; cp Test/video/h264.mkv Test/video/vp9.webm "$N/"
 disk() { hdiutil create -size $2 -fs ${3:-APFS} -volname "$1" -type SPARSE "/tmp/$1" >/dev/null; hdiutil attach "/tmp/$1.sparseimage" >/dev/null; }
@@ -47,7 +47,7 @@ sec() { local l=; for f in "$@"; do l="$l,file \"$f\" of front Finder window"; d
 nac() { se 'key code 53 using command down'; sleep 1.2; }
 nyaz() { se "keystroke \"$1\""; sleep 1.5; }
 finder_ac "$N"; tus 2; O=$(fi_ 'get id of front Finder window')
-sec h264.mkv vp9.webm n1.txt; nac; esit "⌘esc alanı açar" "$(npan)" 1; resim 41-bos; nyaz vid; resim 42-vid; gun 2; gun 1 | grep -q "Uzak Videos" && iyi "SSD'deki klasör bulunur" || kotu "SSD'deki klasör yok"; gun 1 | grep -q "Cubuk" && kotu "çubuk gösteriliyor" || iyi "küçük çubuk gösterilmez"
+sec h264.mkv vp9.webm n1.txt; nac; [ "$(npan)" = 1 ] || { echo "alan yok: $(npan)"; sample "$E" 2 -mayDie 2>/dev/null | grep -A45 "main-thread" | cut -c1-200; ls ~/Library/Logs/DiagnosticReports; }; esit "⌘esc alanı açar" "$(npan)" 1; [ "$(npan)" = 1 ] || { H=1; return; }; resim 41-bos; nyaz vid; resim 42-vid; gun 2; gun 1 | grep -q "Uzak Videos" && iyi "SSD'deki klasör bulunur" || kotu "SSD'deki klasör yok"; gun 1 | grep -q "Cubuk" && kotu "çubuk gösteriliyor" || iyi "küçük çubuk gösterilmez"
 se 'key code 53'; sleep .5; esit "esc kapatır" "$(npan)" 0; esit "esc hiçbir şey taşımaz" "$(ls "$N" | wc -l | tr -d ' ')" 13
 sec n1.txt n2.txt; nac; nyaz "AI vid"; se 'key code 36'; sleep 2; esit "aynı diskte taşır" "$(ls "$HOME/Documents/AI Videos" | tr '\n' ' ')" "n1.txt n2.txt "; ls "$N" | grep -qE 'n[12].txt' && kotu "eskisi kaldı" || iyi "eskisi gitti"
 esit "ek pencere kalmaz" "$(kac 2>/dev/null || fi_ 'count Finder windows')" 1; esit "aynı pencere önde" "$(fi_ 'get id of front Finder window')" "$O"; esit "aynı klasör" "$(yer)" N
