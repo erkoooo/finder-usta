@@ -6,6 +6,8 @@ final class Kes {
   /// The clipboard as it was right before the cut, and what it was right after it
   private var once: Int?, kesik: Int?, tasindi: Int?
   private(set) var calisiyor = false
+  /// Cut files were moved into the folder in front.
+  var tasidi: (() -> Void)?
 
   func basla() {
     dur()
@@ -77,6 +79,7 @@ final class Kes {
       // These files have moved already. There is nothing left to paste.
       if n == tasindi { return (0, []) }
       (kesik, tasindi) = (nil, n)
+      DispatchQueue.main.async { [weak self] in self?.tasidi?() }
       return (9, [.maskCommand, .maskAlternate])
     }
     return nil

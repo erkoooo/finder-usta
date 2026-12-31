@@ -44,8 +44,37 @@ echo "== İlk açılış, izinler yokken"
 open "$U"; sleep 12; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
 pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
-se "tell process \"$E\" to get entire contents of window 1" | tr ',' '\n' | grep -c button
-se "keystroke \"w\" using command down"; sleep 1; pgrep -x "$E" >/dev/null && iyi "pencere kapanınca çalışmaya devam ediyor" || kotu "pencere kapanınca kapandı"
+MB='menu bar item 1 of menu bar 2'; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 2-liste; se 'key code 53'; sleep .5
+if [[ $AD == *"[nereye]"* || $AD != *"["* ]]; then
+echo "== Nereye? (⌘esc)"
+N="$HOME/N"; mkdir -p "$N" "$HOME/Movies/Videos" "$HOME/Documents/AI Videos" "$HOME/Çalışma"; for i in 1 2 3 4 5 6 7 8 9; do echo $i > "$N/n$i.txt"; done; dd if=/dev/urandom of="$N/buyuk.bin" bs=1m count=900 2>/dev/null; dd if=/dev/urandom of="$N/dev.bin" bs=1m count=60 2>/dev/null; cp Test/video/h264.mkv Test/video/vp9.webm "$N/"
+disk() { hdiutil create -size $2 -fs ${3:-APFS} -volname "$1" -type SPARSE "/tmp/$1" >/dev/null; hdiutil attach "/tmp/$1.sparseimage" >/dev/null; }
+disk SSD 400g; disk Cubuk 2g; mkdir -p "/Volumes/SSD/Uzak Videos" "/Volumes/Cubuk/Cubuk Videos"; sudo mdutil -i on / /Volumes/SSD /Volumes/Cubuk >/dev/null
+for i in $(seq 1 40); do [ -n "$(mdfind -onlyin /Volumes/SSD 'kMDItemFSName == "Uzak Videos"')" ] && [ -n "$(mdfind 'kMDItemFSName == "AI Videos"')" ] && break; sleep 2; done; mdfind 'kMDItemContentType == "public.folder" && kMDItemFSName == "*videos*"cd' | head -8
+gun() { grep "nereye" ~/Library/Logs/"$E.log" | tail -${1:-3} | cut -c1-600; }
+npan() { sure 9 osascript -e "tell application \"System Events\" to tell process \"$E\" to count (windows whose title is \"Nereye\")" 2>&1; }
+sec() { local l=; for f in "$@"; do l="$l,file \"$f\" of front Finder window"; done; fi_ "select {${l#,}}" >/dev/null; sleep .5; }
+nac() { se 'key code 53 using command down'; sleep 1.2; }
+nyaz() { se "keystroke \"$1\""; sleep 1.5; }
+finder_ac "$N"; tus 2; O=$(fi_ 'get id of front Finder window')
+sec h264.mkv vp9.webm n1.txt; nac; esit "⌘esc alanı açar" "$(npan)" 1; resim 41-bos; nyaz vid; resim 42-vid; gun 2; gun 1 | grep -q "Uzak Videos" && iyi "SSD'deki klasör bulunur" || kotu "SSD'deki klasör yok"; gun 1 | grep -q "Cubuk" && kotu "çubuk gösteriliyor" || iyi "küçük çubuk gösterilmez"
+se 'key code 53'; sleep .5; esit "esc kapatır" "$(npan)" 0; esit "esc hiçbir şey taşımaz" "$(ls "$N" | wc -l | tr -d ' ')" 13
+sec n1.txt n2.txt; nac; nyaz "AI vid"; se 'key code 36'; sleep 2; esit "aynı diskte taşır" "$(ls "$HOME/Documents/AI Videos" | tr '\n' ' ')" "n1.txt n2.txt "; ls "$N" | grep -qE 'n[12].txt' && kotu "eskisi kaldı" || iyi "eskisi gitti"
+esit "ek pencere kalmaz" "$(kac 2>/dev/null || fi_ 'count Finder windows')" 1; esit "aynı pencere önde" "$(fi_ 'get id of front Finder window')" "$O"; esit "aynı klasör" "$(yer)" N
+se 'keystroke "z" using command down'; sleep 2; esit "⌘Z geri getirir" "$(ls "$N" | grep -cE 'n[12].txt')" 2
+sec buyuk.bin n3.txt; nac; nyaz uzak; se 'key code 36'; sleep 1.6; resim 43-tasiniyor; for i in $(seq 1 30); do [ -e "$N/buyuk.bin" ] || break; sleep 1; done; sleep 1; esit "SSD'ye taşır" "$(ls "/Volumes/SSD/Uzak Videos" | tr '\n' ' ')$(ls "$N" | grep -cE 'buyuk|n3')" "buyuk.bin n3.txt 0"
+sec n4.txt; nac; sleep .5; gun 1; gun 1 | grep -q -- '-> \["/Volumes/SSD/Uzak Videos' && iyi "son kullanılan en üstte" || kotu "son kullanılan üstte değil"; se 'key code 36'; sleep 2.5; [ -e "/Volumes/SSD/Uzak Videos/n4.txt" ] && iyi "sadece Enter yeter" || kotu "Enter ile gitmedi"
+echo eski > "$HOME/Çalışma/n5.txt"; sec n5.txt; nac; nyaz calis; se 'key code 36'; sleep 2.5; resim 44-ayni-isim; esit "aynı isimde kendi yerinde bekler" "$(cat "$HOME/Çalışma/n5.txt") $(cat "$N/n5.txt")" "eski 5"; se 'key code 53'; sleep 1.5; esit "vazgeçince ikisi de durur" "$(cat "$HOME/Çalışma/n5.txt") $(cat "$N/n5.txt")" "eski 5"
+fi_ 'close every window' >/dev/null; finder_ac "$N"; mkdir -p "$N/alt"; sleep 1; se 'key code 53'; fi_ 'set selection to {}' >/dev/null; nac; resim 45-git; nyaz "AI vid"; se 'key code 36'; sleep 2; esit "seçim yoksa klasöre gider" "$(yer)" "AI Videos"
+echo m > "$HOME/Desktop/masa.txt"; sleep 3; fi_ 'close every window' >/dev/null; fi_ 'select file "masa.txt" of desktop' >/dev/null; sleep .5; nac; nyaz uzak; se 'key code 36'; sleep 3; [ -e "/Volumes/SSD/Uzak Videos/masa.txt" ] && [ ! -e "$HOME/Desktop/masa.txt" ] && iyi "masaüstünden taşır" || kotu "masaüstünden taşımadı"; esit "masaüstünde pencere kalmaz" "$(fi_ 'count Finder windows')" 0
+echo "-- dolu disk"; B=$(df -m /Volumes/SSD | tail -1 | awk '{print $4}'); echo "SSD boş: $B MB, Mac boş: $(df -m / | tail -1 | awk '{print $4}') MB"
+hdiutil detach /Volumes/Cubuk >/dev/null; disk Dolu 400g HFS+; mkdir "/Volumes/Dolu/Dolu Videos"; sudo mdutil -i on /Volumes/Dolu >/dev/null; mkfile -n 372g /Volumes/Dolu/dolgu 2>&1 | tail -1; df -h /Volumes/Dolu | tail -1
+finder_ac "$N"; mkfile -n 30g "$N/dev30.bin"; sleep 1; sec dev30.bin; for i in $(seq 1 20); do [ -n "$(mdfind -onlyin /Volumes/Dolu 'kMDItemFSName == "Dolu Videos"')" ] && break; sleep 2; done; nac; nyaz videos; resim 46-kirmizi; gun 1; gun 1 | grep -q 'Dolu Videos kırmızı' && iyi "dolu disk kırmızı" || kotu "dolu disk kırmızı değil"; gun 1 | grep -q 'AI Videos yeşil' && iyi "yer olan yeşil" || kotu "yeşil yok"
+nyaz " dolu"; se 'key code 36'; sleep 1.5; esit "kırmızıya Enter taşımaz" "$(npan) $(ls "$N" | grep -c dev30)" "1 1"; resim 47-kirmizi; se 'key code 53'; rm -f "$N/dev30.bin"
+sec n6.txt; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 48-liste; se 'key code 53'; sleep .5; grep -vE 'nereye|görünüm|son klas' ~/Library/Logs/"$E.log" | tail -5; ls ~/Library/Logs/DiagnosticReports | grep -i finder
+fi_ 'close every window' >/dev/null; for v in SSD Dolu; do hdiutil detach -force /Volumes/$v >/dev/null; done; rm -rf "$N"
+[[ $AD == *"[nereye]"* ]] && { [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
+fi
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
 if [[ $AD == *"[hiz]"* ]]; then

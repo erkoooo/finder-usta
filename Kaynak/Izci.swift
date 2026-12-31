@@ -96,8 +96,12 @@ final class Izci {
     DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: is_)
   }
 
+  /// While "Nereye?" moves files, a window opens for a moment that must not count.
+  private var bekler = false
+  func beklet(_ evet: Bool) { bekler = evet; if !evet { sirala([0.1]) } }
+
   private func simdi() {
-    guard calisiyor, finderOnde, saat - son > 0.03 else { return }
+    guard !bekler, calisiyor, finderOnde, saat - son > 0.03 else { return }
     guard let p = finder.onPencere() else { son = saat; return }
     let t = saat
     if isler.contains("gorunum") {

@@ -15,6 +15,7 @@ struct Ozellik: Identifiable {
     ("Masaüstü", [
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
+      .init(id: "nereye", ad: "Nereye? (⌘esc)", aciklama: "Dosyaları seç, ⌘esc’ye bas, klasörün adını yaz, Enter ile taşı. Kırmızı klasörün diskinde yer yetmiyor.", hazir: true),
       .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır.", hazir: true),
       .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Ad sormadan boş bir TXT dosyası oluşturur. Aynı ad varsa sonuna 2, 3 diye numara ekler.", hazir: true),
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
@@ -47,10 +48,11 @@ final class Durum: ObservableObject {
   @Published private(set) var missionHata: String?
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
+  private lazy var nereye = Nereye(izci)
   private var saat: Timer?, ilk = true, videoAcik = false
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true, "nereye": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -86,6 +88,8 @@ final class Durum: ObservableObject {
     let cevir = { (olsun: Bool, acikMi: Bool, ac: () -> Void, kapat: () -> Void) in if olsun != acikMi { if olsun { ac() } else { kapat() } } }
     let tus = etkin && erisim
     cevir(tus && acik.contains("kes"), kes.calisiyor, kes.basla, kes.dur)
+    kes.tasidi = { [weak self] in if let s = self, s.nereye.calisiyor, let p = s.izci.finder.onPencere() { s.nereye.ogren(p.yol) } }
+    cevir(tus && finder && acik.contains("nereye"), nereye.calisiyor, nereye.basla, nereye.dur)
     cevir(tus && acik.contains("ust"), ust.calisiyor, ust.basla, ust.dur)
     cevir(tus && finder && acik.contains("birlestir"), birlestir.calisiyor, birlestir.basla, birlestir.dur)
     cevir(etkin && finder && acik.contains("txt"), txt.calisiyor, txt.basla, txt.dur)
