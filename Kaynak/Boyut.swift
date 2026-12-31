@@ -2,7 +2,7 @@ import AppKit
 
 /// Has Finder write the size of every folder in its lists. Finder counts itself, this only switches its own "Calculate all sizes" on.
 final class Boyut {
-  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0), adim = (yol: "", no: 0, son: -1)
+  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0), adim = (yol: "", no: 0, son: -1), sonrakiGiris = -1.0
   private static var suruyor = false
   /// Folders with list settings of their own where this app switched the sizes on
   private static var acilan: [String] {
@@ -24,6 +24,7 @@ final class Boyut {
       return nil
     }
     guard !tamam.contains(p.yol) else { return nil }
+    if giris.zaman == sonrakiGiris { return nil }
     if t - giris.zaman < 1 { return 1.1 - (t - giris.zaman) }
     if NSEvent.pressedMouseButtons != 0 { return 1 }
     if Boyut.gorunuyor() == false {
@@ -37,7 +38,7 @@ final class Boyut {
       if adim.no == 1, r == 0 { return 1.2 }
       if adim.no < 6, r == 3 { return 0.6 }
       // Something is selected: then not now, but the next time the folder is entered.
-      if r == 1 { return nil }
+      if r == 1 { (sonrakiGiris, adim) = (giris.zaman, ("", 0, -1)); return nil }
       if adim.no < 5, r == 2 { return 1.2 }
     }
     tamam.insert(p.yol)

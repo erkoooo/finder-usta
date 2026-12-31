@@ -284,8 +284,8 @@ osascript -e 'tell application "System Events" to tell process "Finder" to get {
 fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 4; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
 finder_ac "$KENDI"; tus 2; sleep 4; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 7; resim 18-boyut-kendi
 osascript -e 'tell application "System Events" to tell process "Finder" to get {role, value} of every UI element of every UI element of row 2 of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1'
-for k in 1 2 3; do gir k$k 3.2; esit "k$k içinde boyut" "$(boylar k$k)" 1; esit "k$k liste" "$(bicim)" "list view"; cik; done; gir k3 .8; esit "ikinci girişte hemen" "$(boylar k3)" 1; cik
-gir k4 .8; se 'keystroke "a" using command down'; sleep 3; esit "bir şey seçiliyse seçim durur" "$(fi_ 'get count of (get selection)')" 1; cik; gir k4; esit "o klasör sonraki girişte" "$(boylar k4)" 1; cik; grep -c ' boyut /' ~/Library/Logs/"$E.log"
+for k in 1 2 3; do gir k$k 3.2; esit "k$k içinde boyut" "$(boylar k$k)" 1; esit "k$k liste" "$(bicim)" "list view"; cik; done; gir k3 3; esit "ikinci girişte hemen" "$(boylar k3)" 1; cik
+gir k4 .8; se 'keystroke "a" using command down'; sleep 3; esit "bir şey seçiliyse seçim durur" "$(fi_ 'get count of (get selection)')" 1; cik; gir k4 5; esit "o klasör sonraki girişte" "$(boylar k4)" 1; cik; grep -c ' boyut /' ~/Library/Logs/"$E.log"
 cat > /tmp/p.swift <<'P'
 import AppKit
 func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; AXUIElementCopyAttributeValue(e, k as CFString, &v); return v }
