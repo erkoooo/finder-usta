@@ -327,13 +327,16 @@ final class NereyeSecim: ObservableObject {
       if bos {
         // Without a word: what was used last, then the usual folders in their usual order
         ilk = listele(NereyeKurali.sirala(eldeki.filter { son[$0] != nil }, "", son, simdi, enCok: 20) + (bilinen + diskler).filter(olur), ilk)
-        return DispatchQueue.main.async { self?.goster(no, a, ilk, true) }
+        let l = ilk
+        return DispatchQueue.main.async { self?.goster(no, a, l, true) }
       }
       ilk = listele(NereyeKurali.sirala(eldeki, a, son, simdi, enCok: 20), ilk)
       // Without any, the list waits for macOS.
-      if !ilk.isEmpty { DispatchQueue.main.async { self?.goster(no, a, ilk, ilk.count == NereyeSecim.enCok) } }
+      if !ilk.isEmpty { let l = ilk; DispatchQueue.main.async { self?.goster(no, a, l, false) } }
       let s = eski.yazi == a ? eski.yollar : NereyeSecim.spotlight(a)
-      let hepsi = listele(NereyeKurali.sirala((s + (self?.ustler ?? [])).filter(olur) + eldeki, a, son, simdi, enCok: 40), ilk)
+      ilk = listele(NereyeKurali.sirala(s.filter(olur) + eldeki, a, son, simdi, enCok: 40), ilk)
+      if !ilk.isEmpty { let l = ilk; DispatchQueue.main.async { self?.goster(no, a, l, false) } }
+      let hepsi = ilk.count == NereyeSecim.enCok ? ilk : listele(NereyeKurali.sirala((self?.ustler ?? []).filter(olur), a, son, simdi, enCok: 40), ilk)
       DispatchQueue.main.async {
         if self?.yazi == a { self?.bulunan = (a, s) }
         self?.goster(no, a, hepsi, true)
