@@ -21,7 +21,12 @@ final class Yapistir {
   private let betik = Betik(Yapistir.metin), kuyruk = DispatchQueue(label: "local.finderusta.yapistir", qos: .userInitiated)
   private lazy var tus = Kisayol("v", .maskCommand, benim: { Yapistir.varMi(.general) }) { [weak self] in self?.yap() }
   var calisiyor: Bool { tus.calisiyor }
-  func basla() { tus.basla() }
+  func basla() {
+    tus.basla()
+    // The first look at the clipboard and the first script take a while. Better now than at the first ⌘V.
+    DispatchQueue.global(qos: .utility).async { _ = Yapistir.varMi(.general) }
+    DispatchQueue.main.async { [weak self] in _ = self?.betik.cagir("yer", []) }
+  }
   func dur() { tus.dur() }
 
   private static func resimMi(_ p: NSPasteboard) -> Bool {
@@ -38,6 +43,7 @@ final class Yapistir {
 
   private func yap() {
     let p = NSPasteboard.general
+    iz("yapıştır: \(p.types?.count ?? 0) tür")
     guard Yapistir.varMi(p), let y = betik.cagir("yer", [])?.stringValue, access(y, W_OK) == 0 else { return NSSound.beep() }
     let klasor = URL(fileURLWithPath: y, isDirectory: true)
     guard Yapistir.resimMi(p) else {

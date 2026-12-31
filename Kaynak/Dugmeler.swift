@@ -42,7 +42,11 @@ final class Dugmeler {
     end timeout
   end kapat
   """
-  private struct On { let id: Int, yol: String, yer: [Int] }
+  private struct On {
+    let id: Int, yol: String, yer: [Int]
+    /// Finder has no folder to name for a search, or names the file it is kept in.
+    var aramaMi: Bool { yol.isEmpty || yol.hasSuffix(".savedSearch") }
+  }
   private let betik = Betik(Dugmeler.metin), kuyruk = DispatchQueue(label: "local.finderusta.dugme", qos: .userInitiated)
   private var uyari: NSObjectProtocol?
   /// Which are switched on
@@ -86,7 +90,7 @@ final class Dugmeler {
   /// macOS finds the files, so the window shows the real ones, to be opened, moved and deleted as ever. It lies exactly on the window of the folder, which stays as it is.
   private func ara(_ tur: String) {
     guard var o = on() else { return NSSound.beep() }
-    if let a = aramalar[o.id], o.yol.hasSuffix(".savedSearch") {
+    if let a = aramalar[o.id], o.aramaMi {
       // Pressed again: back to the folder
       _ = betik.cagir("kapat", [.init(int32: Int32(o.id))])
       aramalar[o.id] = nil
@@ -102,7 +106,7 @@ final class Dugmeler {
   }
 
   private func yerlestir(_ eski: On, _ tur: String, _ klasor: String, _ deneme: Int) {
-    if let y = on(), y.id != eski.id, y.yol.hasSuffix(".savedSearch") {
+    if let y = on(), y.id != eski.id, y.aramaMi {
       aramalar[y.id] = (tur, klasor)
       _ = betik.cagir("duzelt", ([y.id] + eski.yer).map { .init(int32: Int32($0)) })
       return iz("arama açıldı \(tur) \(klasor)")
@@ -124,7 +128,7 @@ final class Dugmeler {
     let no = y.utf8.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) }, k = klasor.appendingPathComponent(String(no, radix: 36), isDirectory: true)
     try FileManager.default.createDirectory(at: k, withIntermediateDirectories: true)
     let d: [String: Any] = ["CompatibleVersion": 1, "RawQuery": s,
-      "RawQueryDict": ["FinderFilesOnly": true, "RawQuery": s, "SearchScopes": [y], "UserFilesOnly": true],
+      "RawQueryDict": ["FinderFilesOnly": true, "RawQuery": s, "SearchScopes": [y], "UserFilesOnly": false],
       "SearchCriteria": ["FXScopeArrayOfPaths": [y], "CurrentFolderPath": [y]]]
     var u = k.appendingPathComponent(String(ad.prefix(120)) + ".savedSearch")
     try PropertyListSerialization.data(fromPropertyList: d, format: .xml, options: 0).write(to: u)

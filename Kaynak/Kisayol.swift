@@ -42,7 +42,7 @@ final class Kisayol {
   }
 
   private func gelen(_ tur: CGEventType, _ e: CGEvent) -> Bool {
-    if tur == .tapDisabledByTimeout, let m = musluk { CGEvent.tapEnable(tap: m, enable: true); return false }
+    if tur == .tapDisabledByTimeout, let m = musluk { iz("kısayol \(harf): geç kaldı"); CGEvent.tapEnable(tap: m, enable: true); return false }
     guard tur == .keyDown, e.flags.intersection([.maskCommand, .maskAlternate, .maskShift, .maskControl]) == yaninda else { return false }
     var n = 0, h = [UniChar](repeating: 0, count: 4)
     e.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &n, unicodeString: &h)
