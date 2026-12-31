@@ -35,6 +35,18 @@ sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu 
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
 nereye_dene() {
+# Presses the stop button in Finder's progress window
+cat > /tmp/durdur.swift <<'P'
+import AppKit
+func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; AXUIElementCopyAttributeValue(e, k as CFString, &v); return v }
+func icinde(_ e: AXUIElement, _ n: Int) -> [AXUIElement] { n < 0 ? [] : [e] + ((al(e, kAXChildrenAttribute) as? [AXUIElement]) ?? []).flatMap { icinde($0, n - 1) } }
+let f = AXUIElementCreateApplication(NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder")[0].processIdentifier)
+for w in al(f, kAXWindowsAttribute) as? [AXUIElement] ?? [] where al(w, kAXIdentifierAttribute) as? String == "Progress" {
+  for e in icinde(w, 5) where al(e, kAXRoleAttribute) as? String == kAXButtonRole && al(e, kAXSubroleAttribute) == nil { print(AXUIElementPerformAction(e, kAXPressAction as CFString) == .success ? "basıldı" : "basılamadı"); exit(0) }
+  print("düğme yok:", icinde(w, 5).map { "\(al($0, kAXRoleAttribute) ?? "-" as CFString)/\(al($0, kAXSubroleAttribute) ?? "-" as CFString)/\(al($0, kAXDescriptionAttribute) ?? "-" as CFString)" })
+}
+P
+xcrun swiftc /tmp/durdur.swift -o /tmp/durdur
 MB='menu bar item 1 of menu bar 1'; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 2-liste; se 'key code 53'; sleep .5
 echo "== Nereye? (⌘esc)"
 N="$HOME/N"; mkdir -p "$N" "$HOME/Movies/Videos" "$HOME/Documents/AI Videos" "$HOME/Çalışma"; for i in 1 2 3 4 5 6 7 8 9; do echo $i > "$N/n$i.txt"; done; dd if=/dev/urandom of="$N/buyuk.bin" bs=1m count=900 2>/dev/null; dd if=/dev/urandom of="$N/dev.bin" bs=1m count=60 2>/dev/null; cp Test/video/h264.mkv Test/video/vp9.webm "$N/"
@@ -57,12 +69,12 @@ sec n4.txt; nac; sleep .5; gun 1; gun 1 | grep -q -- '-> \["/Volumes/SSD/Uzak Vi
 echo "-- hızlı Enter"; mkdir -p "$HOME/Hizli Yer" "$HOME/Baska Yer"; sleep 8; for k in 1 2 3; do echo h > "$N/h$k.txt"; done; sleep 1; for k in 1 2 3; do sec h$k.txt; se 'key code 53 using command down'; sleep .7; osascript -e 'tell application "System Events"' -e 'keystroke "hizli yer"' -e 'key code 36' -e 'end tell'; for q in $(seq 1 20); do [ -e "$N/h$k.txt" ] || break; sleep .5; done; sleep .5; done; esit "yazıp hemen Enter doğru klasöre gider" "$(ls "$HOME/Hizli Yer" | tr '\n' ' ')" "h1.txt h2.txt h3.txt "
 echo eski > "$HOME/Çalışma/n5.txt"; sec n5.txt; nac; nyaz calis; se 'key code 36'; sleep 2.5; resim 44-ayni-isim; esit "aynı isimde kendi yerinde bekler" "$(cat "$HOME/Çalışma/n5.txt") $(cat "$N/n5.txt")" "eski 5"; se 'key code 53'; sleep 1.5; esit "vazgeçince ikisi de durur" "$(cat "$HOME/Çalışma/n5.txt") $(cat "$N/n5.txt")" "eski 5"
 fi_ 'close every window' >/dev/null; finder_ac "$N"; mkdir -p "$N/alt"; sleep 1; se 'key code 53'; fi_ 'set selection to {}' >/dev/null; nac; resim 45-git; nyaz "AI vid"; se 'key code 36'; sleep 2; esit "seçim yoksa klasöre gider" "$(yer)" "AI Videos"
-echo m > "$HOME/Desktop/masa.txt"; sleep 3; fi_ 'close every window' >/dev/null; fi_ 'select file "masa.txt" of desktop' >/dev/null; sleep .5; nac; nyaz uzak; se 'key code 36'; sleep 3; [ -e "/Volumes/SSD/Uzak Videos/masa.txt" ] && [ ! -e "$HOME/Desktop/masa.txt" ] && iyi "masaüstünden taşır" || kotu "masaüstünden taşımadı"; esit "masaüstünde pencere kalmaz" "$(fi_ 'count Finder windows')" 0
+echo m > "$HOME/Desktop/masa.txt"; sleep 3; fi_ 'close every window' >/dev/null; fi_ 'select file "masa.txt" of desktop' >/dev/null; sleep .5; W0=$(fi_ 'count Finder windows'); nac; nyaz uzak; se 'key code 36'; sleep 3; [ -e "/Volumes/SSD/Uzak Videos/masa.txt" ] && [ ! -e "$HOME/Desktop/masa.txt" ] && iyi "masaüstünden taşır" || kotu "masaüstünden taşımadı"; esit "masaüstünde pencere kalmaz" "$(fi_ 'count Finder windows')" "$W0"
 echo "-- hiçbir şey kaybolmaz"; pgrep -x Finder >/dev/null; finder_ac "$N"; tus 2
 mkdir -p "$N/Klasör/alt"; for i in 1 2 3; do dd if=/dev/urandom of="$N/Klasör/alt/d$i" bs=1m count=20 2>/dev/null; done; dd if=/dev/urandom of="$N/film.bin" bs=1m count=700 2>/dev/null; oz() { (cd "$1" && find "Klasör" film.bin -type f ! -name .DS_Store -exec md5 -r {} + | sort); }; oz "$N" > /tmp/oz1; sleep 1
 sec "Klasör" film.bin; nac; nyaz uzak; se 'key code 36'; for i in $(seq 1 90); do [ -e "$N/film.bin" ] || [ -e "$N/Klasör" ] || break; sleep 1; done; sleep 1; oz "/Volumes/SSD/Uzak Videos" > /tmp/oz2; cmp -s /tmp/oz1 /tmp/oz2 && [ "$(wc -l < /tmp/oz2 | tr -d ' ')" = 4 ] && iyi "taşınan her dosya bire bir aynı" || kotu "dosyalar aynı değil: $(wc -l < /tmp/oz2)"
 dd if=/dev/urandom of="$N/yarim.bin" bs=1m count=4000 2>/dev/null; Y1=$(md5 -q "$N/yarim.bin"); sleep 1; sec yarim.bin; nac; nyaz uzak; se 'key code 36'
-for i in $(seq 1 60); do R=$(osascript -e 'tell application "System Events" to tell process "Finder" to click (first button of (first window whose value of attribute "AXIdentifier" is "Progress") whose description is not "minimize button" and description is not "close button" and description is not "zoom button")' 2>&1); [[ "$R" == button* ]] && break; sleep .2; done; echo "durdur: $R"; resim 49-durdur; sleep 4
+for i in $(seq 1 60); do R=$(/tmp/durdur 2>&1); [ "$R" = basıldı ] && break; sleep .2; done; echo "durdur: $R"; resim 49-durdur; sleep 4
 esit "yarıda durdurunca dosya yerinde ve sağlam" "$(md5 -q "$N/yarim.bin")" "$Y1"; ls -la "/Volumes/SSD/Uzak Videos" | grep yarim; rm -f "/Volumes/SSD/Uzak Videos/yarim.bin"; se 'key code 53'
 sec yarim.bin; nac; nyaz uzak; se 'key code 36'; sleep 2.5; hdiutil detach -force /Volumes/SSD | tail -1; sleep 5; resim 49-cekildi; esit "SSD yarıda çekilirse dosya yerinde ve sağlam" "$(md5 -q "$N/yarim.bin")" "$Y1"; se 'key code 36'; sleep 1; rm -f "$N/yarim.bin"; hdiutil attach /tmp/SSD.sparseimage >/dev/null; sleep 2
 echo "-- dolu disk"; B=$(df -m /Volumes/SSD | tail -1 | awk '{print $4}'); echo "SSD boş: $B MB, Mac boş: $(df -m / | tail -1 | awk '{print $4}') MB"

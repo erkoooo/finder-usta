@@ -276,6 +276,26 @@ final class NereyeSecim: ObservableObject {
   }
 
   private var bulunan = (yazi: "", yollar: [String]())
+  /// The upper folders of the disks and of the home, read once per field. So they are found even where the index of macOS has gaps. Only on the queue.
+  private lazy var ustler: [String] = {
+    let m = FileManager.default, basla = Date()
+    var r = [String]()
+    for kok in NereyeSecim.diskler() + [ev] {
+      var sirada = [kok]
+      for _ in 0..<2 {
+        var alt = [String]()
+        for y in sirada where Date().timeIntervalSince(basla) < 1.5 && r.count < 5000 {
+          let u = (try? m.contentsOfDirectory(at: URL(fileURLWithPath: y), includingPropertiesForKeys: [.isDirectoryKey, .isPackageKey], options: [.skipsHiddenFiles])) ?? []
+          for x in u { if let d = try? x.resourceValues(forKeys: [.isDirectoryKey, .isPackageKey]), d.isDirectory == true, d.isPackage != true { alt.append(y + "/" + x.lastPathComponent) } }
+        }
+        // What macOS protects in the home stays closed here, or it would ask for each of them.
+        if kok == ev { r += alt; break }
+        r += alt
+        sirada = alt
+      }
+    }
+    return r
+  }()
 
   /// Shows the folders known already at once, and what macOS finds a moment later, below them. What is on the screen never changes its place under the finger.
   private func ara() {
@@ -313,7 +333,7 @@ final class NereyeSecim: ObservableObject {
       // Without any, the list waits for macOS.
       if !ilk.isEmpty { DispatchQueue.main.async { self?.goster(no, a, ilk, ilk.count == NereyeSecim.enCok) } }
       let s = eski.yazi == a ? eski.yollar : NereyeSecim.spotlight(a)
-      let hepsi = listele(NereyeKurali.sirala(s.filter(olur) + eldeki, a, son, simdi, enCok: 40), ilk)
+      let hepsi = listele(NereyeKurali.sirala((s + (self?.ustler ?? [])).filter(olur) + eldeki, a, son, simdi, enCok: 40), ilk)
       DispatchQueue.main.async {
         if self?.yazi == a { self?.bulunan = (a, s) }
         self?.goster(no, a, hepsi, true)
