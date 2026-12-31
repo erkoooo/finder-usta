@@ -115,7 +115,7 @@ enum Tasi {
     var adlar = Set<String>(), uzak = [[Parca]]()
     for y in neler {
       let ad = (y as NSString).lastPathComponent
-      guard let p = bilgi(y), adlar.insert(NereyeKurali.sade(ad)).inserted, bilgi(klasor + "/" + ad) == nil, errno == ENOENT else { return .pencere }
+      guard let p = bilgi(y), adlar.insert(ad.precomposedStringWithCanonicalMapping.lowercased()).inserted, bilgi(klasor + "/" + ad) == nil, errno == ENOENT else { return .pencere }
       if p.disk == h.disk { continue }
       guard access((y as NSString).deletingLastPathComponent, W_OK) == 0, let a = agac(y) else { return .pencere }
       uzak.append(a)

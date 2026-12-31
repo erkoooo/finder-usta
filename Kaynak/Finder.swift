@@ -130,7 +130,7 @@ final class FinderBag {
 
   /// The front window, unless it shows something that is not a folder, such as a search.
   func onPencere() -> Pencere? {
-    guard let d = betik.cagir("oku", []), d.numberOfItems == 4, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue else { return nil }
+    guard let d = betik.cagir("oku", []), d.numberOfItems == 4, let yol = d.atIndex(2)?.stringValue, let bicim = d.atIndex(3)?.stringValue, !yol.hasSuffix(".savedSearch") else { return nil }
     let g = Gorunum(bicim: bicim, simge: Int(d.atIndex(4)?.int32Value ?? 64))
     return Pencere(id: Int(d.atIndex(1)?.int32Value ?? 0), yol: yol, gorunum: g)
   }

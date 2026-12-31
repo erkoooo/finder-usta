@@ -97,7 +97,7 @@ final class Izci {
   }
 
   /// While "Nereye?" moves files, a window opens for a moment that must not count.
-  private var bekler = false
+  private(set) var bekler = false
   func beklet(_ evet: Bool) { bekler = evet; if !evet { sirala([0.1]) } }
 
   private func simdi() {

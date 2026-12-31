@@ -2,7 +2,9 @@ import Foundation
 
 /// The small programs inside this app that Finder starts itself: for its menu, for the pictures and for the preview.
 enum Ekler {
-  static let menu = ["FinderUstaMenu"], video = ["FinderUstaResim", "FinderUstaFilm"]
+  static let menu = ["FinderUstaMenu"], video = ["FinderUstaResim", "FinderUstaFilm"], bosalt = ["FinderUstaBosalt"], klasor = ["FinderUstaKlasor"], zip = ["FinderUstaZip"]
+  /// The buttons in Finder's toolbar, one program each, because each may have only one
+  static let dugmeler = ["duz": "FinderUstaDuz", "filmler": "FinderUstaFilmler", "yeniler": "FinderUstaYeniler", "gizli": "FinderUstaGizli"]
   static func kimlik(_ ad: String) -> String { "local.finderusta.app." + ad.dropFirst("FinderUsta".count).lowercased() }
 
   static func ac(_ adlar: [String]) {
@@ -10,6 +12,25 @@ enum Ekler {
       let yol = Bundle.main.bundleURL.appendingPathComponent("Contents/PlugIns/\(ad).appex").path
       return [["-a", yol], ["-e", "use", "-i", kimlik(ad)]]
     })
+  }
+  /// Finder puts a button into its toolbar only the first time. When it is switched on again, Finder has to forget that it has done so.
+  /// If it was on already, nothing is touched: the person may have taken the button out by hand.
+  static func dugmeAc(_ ad: String) {
+    sira.async {
+      let p = Process(), b = Pipe()
+      (p.executableURL, p.arguments, p.standardOutput) = (URL(fileURLWithPath: "/usr/bin/pluginkit"), ["-m", "-i", kimlik(ad)], b)
+      guard (try? p.run()) != nil else { return }
+      let s = String(decoding: b.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+      p.waitUntilExit()
+      if s.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("+") { return }
+      let k = "FXSyncExtensionToolbarItemsAutomaticallyAdded" as CFString, f = Izci.finderKimligi as CFString
+      CFPreferencesAppSynchronize(f)
+      if let l = CFPreferencesCopyAppValue(k, f) as? [String], l.contains(kimlik(ad)) {
+        CFPreferencesSetAppValue(k, l.filter { $0 != kimlik(ad) } as CFArray, f)
+        CFPreferencesAppSynchronize(f)
+      }
+    }
+    ac([ad])
   }
   static func kapat(_ adlar: [String]) { calistir(adlar.map { ["-e", "ignore", "-i", kimlik($0)] }) }
 

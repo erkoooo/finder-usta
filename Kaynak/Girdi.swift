@@ -42,17 +42,6 @@ final class Kes {
     (musluk, dongu, once, kesik, tasindi, calisiyor) = (nil, nil, nil, nil, nil, false)
   }
 
-  /// Is the person writing, for instance a new name? Or is another window on top, such as Spotlight? Then the keys stay as they are.
-  private var yaziyor: Bool {
-    let s = AXUIElementCreateSystemWide()
-    AXUIElementSetMessagingTimeout(s, 0.3)
-    guard let v = Ekranda.al(s, kAXFocusedUIElementAttribute) else { return false }
-    let e = v as! AXUIElement
-    var pid: pid_t = 0
-    AXUIElementGetPid(e, &pid)
-    return pid != FinderGozu.pid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(Ekranda.yazi(e, kAXRoleAttribute))
-  }
-
   /// - Returns: the key that goes to Finder instead, or nothing if this one stays as it is
   private func gelen(_ tur: CGEventType, _ e: CGEvent) -> (kod: CGKeyCode, yaninda: CGEventFlags)? {
     // macOS switches the listener off when a key took too long.
@@ -61,7 +50,7 @@ final class Kes {
     var n = 0, h = [UniChar](repeating: 0, count: 4)
     e.keyboardGetUnicodeString(maxStringLength: 4, actualStringLength: &n, unicodeString: &h)
     let harf = String(utf16CodeUnits: h, count: n).lowercased(), pano = NSPasteboard.general
-    if harf == "x", !yaziyor {
+    if harf == "x", !Ekranda.yaziyor {
       // Still held
       if e.getIntegerValueField(.keyboardEventAutorepeat) != 0 { return (0, []) }
       let o = pano.changeCount
@@ -75,7 +64,7 @@ final class Kes {
       kesildiMi()
       // Something else was copied since? Then it is an ordinary paste.
       let n = pano.changeCount
-      guard n == kesik || n == tasindi, !yaziyor else { return nil }
+      guard n == kesik || n == tasindi, !Ekranda.yaziyor else { return nil }
       // These files have moved already. There is nothing left to paste.
       if n == tasindi { return (0, []) }
       (kesik, tasindi) = (nil, n)

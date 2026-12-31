@@ -34,6 +34,19 @@ enum NereyeKurali {
     return kaynak.isEmpty || kaynak.contains { ($0 as NSString).deletingLastPathComponent != hedef }
   }
 
+  /// The folder these files lie in. Nothing if they come from several.
+  static func ortakYer(_ neler: [String]) -> String? {
+    let y = Set(neler.map { ($0 as NSString).deletingLastPathComponent })
+    return y.count == 1 ? y.first : nil
+  }
+
+  /// The name of a new folder, as it may stand on the disk. Nothing if it can't be one.
+  static func yeniAd(_ yazi: String) -> String? {
+    // Finder shows a colon on the disk as "/", so what is written as "/" is a colon there.
+    let a = yazi.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: ":", with: "-").replacingOccurrences(of: "/", with: ":")
+    return a.isEmpty || a.hasPrefix(".") || a.utf8.count > 240 || a.unicodeScalars.contains { $0.properties.generalCategory == .control } ? nil : a
+  }
+
   /// The folders every home has, by the names Finder shows for them in Turkish and German
   private static let adlar = ["Desktop": ["masaustu", "schreibtisch"], "Downloads": ["indirilenler"], "Documents": ["belgeler", "dokumente"], "Movies": ["filmler", "filme"], "Pictures": ["resimler", "bilder"], "Music": ["muzik", "musik"]]
 

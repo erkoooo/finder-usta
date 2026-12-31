@@ -34,6 +34,96 @@ TN=0; taze() { TN=$((TN+1)); local k="$HOME/taze$TN"; mkdir -p "$k/a"; dd if=/de
 sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu cikti/*.dmg >/dev/null; ls /tmp/fu; ditto "/tmp/fu/$E.app" "$U"; hdiutil detach /tmp/fu >/dev/null
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
+kac() { fi_ 'get count of Finder windows'; }
+gun() { grep "nereye" ~/Library/Logs/"$E.log" | tail -${1:-3} | cut -c1-600; }
+npan() { sure 9 osascript -e "tell application \"System Events\" to tell process \"$E\" to count (windows whose title is \"Nereye\")" 2>&1; }
+nac() { se 'key code 53 using command down'; sleep 1.2; }
+nyaz() { se "keystroke \"$1\""; sleep 1.5; }
+
+yenilik_dene() {
+echo "== 1.6"; sec() { local l=; for f in "$@"; do l="$l,item \"$f\" of front Finder window"; done; fi_ "select {${l#,}}" >/dev/null; sleep .5; }
+cat > /tmp/ara16.swift <<'P'
+import AppKit
+func al(_ e: AXUIElement, _ k: String) -> CFTypeRef? { var v: CFTypeRef?; AXUIElementCopyAttributeValue(e, k as CFString, &v); return v }
+func y(_ e: AXUIElement, _ k: String) -> String { al(e, k) as? String ?? "" }
+func hepsi(_ e: AXUIElement, _ d: Int) -> [AXUIElement] { d < 0 ? [] : [e] + (al(e, kAXChildrenAttribute) as? [AXUIElement] ?? []).flatMap { hepsi($0, d - 1) } }
+let a = CommandLine.arguments
+if a[1] == "haber" { DistributedNotificationCenter.default().postNotificationName(.init("local.finderusta.app." + a[2]), object: a[3], userInfo: nil, deliverImmediately: true); usleep(300000); exit(0) }
+if a[1] == "pano" {
+  let p = NSPasteboard.general; p.clearContents()
+  for x in a.dropFirst(2) { let i = x.firstIndex(of: "=")!, t = String(x[..<i]), v = String(x[x.index(after: i)...])
+    if t == "dosya" { p.writeObjects([NSURL(fileURLWithPath: v)]) } else if v.hasPrefix("@") { p.setData(try! Data(contentsOf: URL(fileURLWithPath: String(v.dropFirst()))), forType: .init(t)) } else { p.setString(v, forType: .init(t)) } }
+  exit(0)
+}
+let f = AXUIElementCreateApplication(NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder")[0].processIdentifier)
+let w = (al(f, kAXWindowsAttribute) as? [AXUIElement] ?? []).first { y($0, kAXIdentifierAttribute) == "FinderWindow" }
+let cubuk = w.map { hepsi($0, 1).filter { y($0, kAXRoleAttribute) == "AXToolbar" }.flatMap { hepsi($0, 3) } } ?? []
+if a[1] == "dugmeler" { print(cubuk.map { y($0, kAXDescriptionAttribute) }.filter { ["Tüm dosyalar", "Sadece videolar", "En yeniler üstte", "Gizli dosyalar"].contains($0) }.joined(separator: ", ")) }
+if a[1] == "bas" { guard let d = cubuk.first(where: { y($0, kAXDescriptionAttribute) == a[2] }) else { print("düğme yok: \(a[2])"); exit(1) }
+  var k: AXValue?, b: AXValue?; k = (al(d, kAXPositionAttribute) as! AXValue); b = (al(d, kAXSizeAttribute) as! AXValue); var o = CGPoint.zero, s = CGSize.zero; AXValueGetValue(k!, .cgPoint, &o); AXValueGetValue(b!, .cgSize, &s)
+  for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] { CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: CGPoint(x: o.x + s.width / 2, y: o.y + s.height / 2), mouseButton: .left)?.post(tap: .cghidEventTap); usleep(90000) } }
+if a[1] == "sira" { for m in hepsi(al(f, kAXMenuBarAttribute) as! AXUIElement, 5) where (al(m, kAXMenuItemCmdModifiersAttribute) as? Int) == 6 && !y(m, kAXMenuItemMarkCharAttribute).isEmpty { print(y(m, kAXMenuItemCmdCharAttribute)) } }
+P
+xcrun swiftc /tmp/ara16.swift -o /tmp/y16; Y="$HOME/Y"; mkdir -p "$Y"; son() { grep -v "nereye\|görünüm" ~/Library/Logs/"$E.log" | tail -${1:-3} | cut -c12-400; }
+defaults write NSGlobalDomain AppleShowAllExtensions -bool false; bas() { /tmp/y16 bas "$1"; sleep "${2:-2.5}"; }; cz() { se 'keystroke "z" using command down'; sleep 2.5; }
+echo "-- düğmeler"; pluginkit -m | grep finderusta; finder_ac "$Y"; fi_ 'set bounds of front Finder window to {100, 120, 1300, 800}' >/dev/null; sleep 1
+esit "dört düğme kendiliğinden çubukta" "$(/tmp/y16 dugmeler)" "Tüm dosyalar, Sadece videolar, En yeniler üstte, Gizli dosyalar"; resim 60-dugmeler
+mkdir -p "$Y/D/bir/iki ş" "$Y/D/üç" "$Y/D/Prog.app/Contents"; for i in 1 2 3; do echo $i > "$Y/D/ust$i.txt"; echo $i > "$Y/D/bir/iki ş/alt$i.txt"; done; cp Test/video/h264.mkv "$Y/D/bir/"; cp Test/video/vp9.webm "$Y/D/üç/"; cp Test/video/xvid.avi "$Y/D/"; echo g > "$Y/D/.gizli.txt"; screencapture -x "$Y/D/üç/ekran.png"; sudo mdutil -i on / >/dev/null 2>&1
+oge() { fi_ 'get name of every item of front Finder window' | tr ',' '\n' | sed 's/^ *//' | sort | tr '\n' ' '; }
+finder_ac "$Y/D"; fi_ 'set bounds of front Finder window to {100, 120, 1300, 800}' >/dev/null; tus 1; O=$(fi_ 'get id of front Finder window'); bas "Tüm dosyalar" 3; resim 61-duz; for q in $(seq 1 15); do [ "$(oge | wc -w | tr -d ' ')" -ge 12 ] && break; sleep 2; done; oge; son 2
+esit "tüm dosyalar tek listede" "$(oge)" "Prog.app alt1.txt alt2.txt alt3.txt ekran.png h264.mkv ust1.txt ust2.txt ust3.txt vp9.webm xvid.avi "; esit "listede" "$(bicim)" "list view"; esit "klasörün tam üstünde" "$(fi_ 'get bounds of front Finder window')" "100, 120, 1300, 800"; resim 62-duz
+bas "Tüm dosyalar"; esit "bir daha: klasöre döner" "$(fi_ 'get id of front Finder window') $(bicim) $(kac)" "$O icon view 1"
+bas "Sadece videolar" 4; esit "sadece videolar" "$(oge)" "h264.mkv vp9.webm xvid.avi "; resim 63-videolar; bas "Tüm dosyalar" 4; esit "videolardan tüm dosyalara" "$(oge | wc -w | tr -d ' ') $(kac)" "11 2"; bas "Tüm dosyalar"; esit "sonra klasör" "$(yer) $(kac)" "D 1"
+echo "yeni" > "$Y/D/bir/sonradan.txt"; bas "Tüm dosyalar" 3; for q in $(seq 1 12); do oge | grep -q sonradan && break; sleep 2; done; oge | grep -q sonradan && iyi "yeni dosya da gelir" || kotu "yeni dosya listede yok"; se 'keystroke "w" using command down'; sleep 1; esit "⌘W ile kapatınca klasör durur" "$(yer) $(kac)" "D 1"
+for v in 1 2; do tus $v; S0=$(/tmp/y16 sira); bas "En yeniler üstte"; esit "en yeniler: eklenme tarihi (görünüm $v)" "$(/tmp/y16 sira)" 4; resim 64-yeniler-$v; bas "En yeniler üstte"; esit "eski sıraya döner (görünüm $v)" "$(/tmp/y16 sira)" "${S0:-0}"; done; tus 1
+bas "Gizli dosyalar"; resim 65-gizli; esit "gizli dosyalar görünür" "$(defaults read com.apple.finder AppleShowAllFiles 2>&1 | tail -1 | grep -ciE '^(1|true|yes)$')" 1; bas "Gizli dosyalar"; esit "yine saklanır" "$(defaults read com.apple.finder AppleShowAllFiles 2>&1 | tail -1 | grep -ciE '^(1|true|yes)$')" 0
+
+echo "-- boşluk"; mkdir -p "$Y/Ön/alt klasör"; for i in 1 2 3; do sips -r $((i*90)) -s format jpeg "$Y/D/üç/ekran.png" --out "$Y/Ön/resim $i.jpg" >/dev/null; done; cp Test/video/{h264.mkv,vp9.webm,xvid.avi,eski.flv,av1.webm} "$Y/Ön/"; cp "$(find /System/Library -name '*.mov' -size -4000k 2>/dev/null | head -1)" "$Y/Ön/film.mov"; echo m > "$Y/Ön/not.txt"; for i in $(seq 1 30); do cp "$Y/Ön/resim 1.jpg" "$Y/Ön/z $i.jpg"; done; mkdir -p "$Y/Sadece alt/x"; cp "$Y/Ön/resim 1.jpg" "$Y/Sadece alt/x/"; mkdir -p "$Y/Boş"; (cd "$Y" && zip -qr "Arşiv.zip" D "Sadece alt"); echo bozuk > "$Y/Bozuk.zip"
+bosluk() { finder_ac "$Y"; tus 1; fi_ "select (POSIX file \"$Y/$1\" as alias)" >/dev/null; sleep .6; se 'keystroke " "'; sleep "${3:-4}"; resim "$2"; }
+bosluk Ön 66-on 7; esit "Quick Look açık" "$(se 'count (windows of process "Finder" whose subrole is "Quick Look")')" 1; se 'keystroke " "'; sleep 1; esit "boşluk kapatır" "$(se 'count (windows of process "Finder" whose subrole is "Quick Look")')" 0
+bosluk "Sadece alt" 67-alt; se 'key code 124'; sleep 2; resim 67-ok; se 'key code 53'; bosluk Boş 68-bos; se 'key code 53'; bosluk Arşiv.zip 69-zip; se 'key code 53'; bosluk Bozuk.zip 70-bozuk; se 'key code 53'; sleep 1
+log show --last 3m --style compact --predicate 'subsystem == "local.finderusta" && category == "klasor"' | tail -6 | cut -c1-260
+
+echo "-- yapıştır"; W=/tmp/www; mkdir -p $W "$Y/P"; sips -Z 900 -s format jpeg "$Y/D/üç/ekran.png" --out $W/foto.jpg >/dev/null; sips -Z 200 -s format jpeg $W/foto.jpg --out $W/kucuk.jpg >/dev/null; sips -s format tiff $W/foto.jpg --out $W/foto.tiff >/dev/null; sips -Z 900 "$Y/D/üç/ekran.png" --out $W/foto.png >/dev/null
+/tmp/pilp 2>/dev/null; python3 -m venv /tmp/pv && /tmp/pv/bin/pip -q install pillow 2>/dev/null; /tmp/pv/bin/python -c "from PIL import Image; Image.open('$W/foto.png').convert('RGB').save('$W/foto.webp',quality=80)"; (cd $W && python3 -m http.server 8123 >/dev/null 2>&1 & echo $! > /tmp/www.pid); sleep 2
+finder_ac "$Y/P"; tus 1; yap() { finder_ac "$Y/P"; se 'keystroke "v" using command down'; sleep "${1:-3}"; }; HT() { echo "public.html=<meta charset='utf-8'><img src=\"http://localhost:8123/$1\" alt=\"x\"/>"; }
+/tmp/y16 pano "$(HT foto.jpg)" "public.tiff=@$W/foto.tiff"; yap; ls "$Y/P"; cmp "$Y/P/Resim.jpg" $W/foto.jpg && iyi "JPG aslıyla bire bir" || kotu "JPG aynı değil"; resim 71-ad; se 'keystroke "Kedi"'; se 'key code 36'; sleep 1; esit "ad hemen yazılır" "$(ls "$Y/P")" "Kedi.jpg"; cmp -s "$Y/P/Kedi.jpg" $W/foto.jpg || kotu "adlandırınca bozuldu"
+/tmp/y16 pano "$(HT foto.webp)" "public.tiff=@$W/foto.tiff"; yap; se 'key code 53'; cmp "$Y/P/Resim.webp" $W/foto.webp && iyi "WebP WebP kalır" || kotu "WebP"; /tmp/y16 pano "$(HT foto.png)" "public.tiff=@$W/foto.tiff"; yap; se 'key code 53'; cmp "$Y/P/Resim.png" $W/foto.png && iyi "PNG PNG kalır" || kotu "PNG"
+/tmp/y16 pano "$(HT kucuk.jpg)" "public.tiff=@$W/foto.tiff"; yap; se 'key code 53'; esit "adres küçük resim verirse kopyalanan büyük resim" "$(sips -g pixelWidth "$Y/P/Resim 2.png" 2>/dev/null | tail -1 | tr -dc 0-9)" 900
+/tmp/y16 pano "$(HT yok.jpg)" "public.tiff=@$W/foto.tiff"; yap; se 'key code 53'; [ -e "$Y/P/Resim 3.png" ] && iyi "adres yoksa PNG, numarayla" || kotu "yedek: $(ls "$Y/P" | tr '\n' ' ')"; /tmp/y16 pano "public.png=@$W/foto.png"; yap; se 'key code 53'; cmp "$Y/P/Resim 4.png" $W/foto.png && iyi "ekran resmi olduğu gibi" || kotu "ekran resmi"
+/tmp/y16 pano "public.utf8-plain-text=Alışveriş listesi: süt, ekmek
+yumurta" "public.tiff=@$W/foto.tiff"; yap; se 'key code 53'; esit "metin TXT olur" "$(cat "$Y/P/Alışveriş listesi: süt, ekmek.txt" "$Y/P/Alışveriş listesi süt, ekmek.txt" 2>/dev/null)" "Alışveriş listesi: süt, ekmek
+yumurta"; ls "$Y/P"; ls -A "$Y/P" | grep finderusta- && kotu "geçici dosya kaldı"
+A0=$(ls "$Y/P" | wc -l); /tmp/y16 pano "dosya=$Y/D/ust1.txt"; yap; esit "kopyalanan dosya Finder'ındır" "$(ls "$Y/P" | wc -l | tr -d ' ') $(cat "$Y/P/ust1.txt")" "$((A0+1)) 1"
+/tmp/y16 pano "public.utf8-plain-text=yeni ad"; finder_ac "$Y/P"; fi_ "select (POSIX file \"$Y/P/ust1.txt\" as alias)" >/dev/null; sleep .5; se 'key code 36'; sleep .8; se 'keystroke "v" using command down'; sleep .5; se 'key code 36'; sleep 1; [ -e "$Y/P/yeni ad.txt" ] && iyi "ad yazarken ⌘V metni yapıştırır" || kotu "ad yazarken: $(ls "$Y/P" | tr '\n' ' ')"
+/tmp/y16 pano "public.png=@$W/foto.png"; fi_ 'close every window' >/dev/null; fi_ activate; sleep .5; se 'keystroke "v" using command down'; sleep 3.5; resim 72-masa; se 'keystroke "Masa resmi"'; se 'key code 36'; sleep 1; cmp ~/Desktop/"Masa resmi.png" $W/foto.png && iyi "masaüstüne de, ad yazılır" || kotu "masaüstü: $(ls ~/Desktop | tr '\n' ' ')"; rm -f ~/Desktop/*.png; kill "$(cat /tmp/www.pid)"
+
+echo "-- kapanan pencere"; ct() { se 'keystroke "t" using {command down, shift down}'; sleep 1.8; }; fi_ 'close every window' >/dev/null; sleep 1
+finder_ac "$Y/D"; fi_ 'set bounds of front Finder window to {140, 160, 940, 660}' >/dev/null; sleep 1; fi_ "open (POSIX file \"$Y/P\" as alias)" >/dev/null; sleep 1.5; fi_ "set target of front Finder window to (POSIX file \"$Y/Ön\" as alias)" >/dev/null; sleep 1.2; se 'keystroke "w" using command down'; sleep 1.2; se 'keystroke "w" using command down'; sleep 1.2; esit "ikisi kapalı" "$(kac)" 0
+ct; esit "⇧⌘T son kapananı açar, son klasörüyle" "$(yer) $(kac)" "Ön 1"; ct; esit "bir daha: öncekini, aynı yerde" "$(yer) $(kac) $(fi_ 'get bounds of front Finder window')" "D 2 140, 160, 940, 660"; esit "sekme çubuğu açılmaz" "$(se 'count (tab groups of window 1 of process "Finder")')" 0
+
+echo "-- yeni klasör"; N="$Y/T"; mkdir -p "$N/Durağan"; for i in 1 2 3; do echo $i > "$N/t$i.txt"; done; finder_ac "$N"; tus 2; sec t1.txt t2.txt; nac; nyaz "Bodrum 2027"; sleep 1.5; resim 73-yeni; gun 1; se 'key code 36'; sleep 3; esit "⌘esc yeni klasör açar ve taşır" "$(ls "$N" | tr '\n' ' ')$(ls "$N/Bodrum 2027" | tr '\n' ' ')" "Bodrum 2027 Durağan t3.txt t1.txt t2.txt "; esit "ek pencere yok" "$(kac)" 1
+cz; esit "⌘Z dosyaları geri getirir" "$(ls "$N" | grep -c '^t')" 3; sec t3.txt; nac; nyaz durag; sleep 1.5; resim 74-var; gun 1 | grep -q '"'"$N/Durağan"' yeşil", "'"$N/durag"'' && iyi "yandaki klasör üstte, yeni en altta" || kotu "sıra: $(gun 1)"; se 'key code 53'; sleep .5
+fi_ 'set selection to {}' >/dev/null; se 'key code 53'; nac; nyaz "boyle bir sey yok"; gun 1 | grep -q '\[\]' && iyi "dosya seçili değilse yeni klasör yok" || kotu "seçimsiz: $(gun 1)"; se 'key code 53'; sleep .5
+echo m > ~/Desktop/m1.txt; fi_ 'close every window' >/dev/null; sleep 2; fi_ 'select file "m1.txt" of desktop' >/dev/null; sleep .5; nac; nyaz "Masa yeni"; sleep 1; se 'key code 36'; sleep 3; esit "masaüstünde klasör masaüstünde açılır" "$(ls ~/Desktop/"Masa yeni")" m1.txt; rm -rf ~/Desktop/"Masa yeni"
+
+echo "-- klasörü boşalt"; mkdir -p "$Y/B/K/x/y" "$Y/B/K/boş"; echo 1 > "$Y/B/K/a.txt"; echo 2 > "$Y/B/K/x/a.txt"; echo 3 > "$Y/B/K/x/y/şu.txt"; echo ust > "$Y/B/a.txt"; echo h > "$Y/B/K/.gizli"; cp -R "$Y/D/Prog.app" "$Y/B/K/"; oz16() { (cd "$Y/B" && find . -type f ! -name .DS_Store | sort | while read -r f; do echo "$f $(cat "$f")"; done); }; B0=$(oz16); echo "$B0"
+soru() { se "tell process \"UserNotificationCenter\" to click button \"$1\" of window 1"; sleep "${2:-4}"; }
+finder_ac "$Y/B"; tus 1; /tmp/y16 haber bosalt "$Y/B/K"; sleep 2; resim 75-soru; soru Vazgeç 1; esit "vazgeçince hiçbir şey değişmez" "$(oz16)" "$B0"
+/tmp/y16 haber bosalt "$Y/B/K"; sleep 2; soru Çıkar 6; oz16; ls -A "$Y/B" | tr '\n' ' '; esit "hepsi dışarıda, klasör gitti" "$([ -e "$Y/B/K" ] && echo var) $(cat "$Y/B/a.txt") $(cat "$Y/B/a 2.txt") $(cat "$Y/B/a 3.txt") $(cat "$Y/B/şu.txt") $(cat "$Y/B/.gizli")" " ust 1 2 3 h"; [ -d "$Y/B/Prog.app/Contents" ] && iyi "program bütün kaldı" || kotu "program"; resim 76-bosaldi; son 2
+fi_ activate; cz; cz; oz16; esit "iki ⌘Z klasörü ve dosyaları geri getirir" "$(find "$Y/B/K" -type f ! -name .DS_Store | wc -l | tr -d ' ') $(ls "$Y/B" | tr '\n' ' ')" "5 K a.txt "
+finder_ac "$Y/B"; tus 1; se 'key code 53'; fi_ "select (POSIX file \"$Y/B/K\" as alias)" >/dev/null; sleep .5; read -r X Z < <(osascript -e 'tell application "System Events" to tell process "Finder" to get position of (first group of list 1 of list 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1 whose value of attribute "AXIdentifier" is "K")' | tr -d ','); cat > /tmp/sag.swift <<'P'
+import AppKit
+let a = CommandLine.arguments, p = CGPoint(x: Double(a[1])! + 40, y: Double(a[2])! + 40)
+for t in [CGEventType.mouseMoved, .rightMouseDown, .rightMouseUp] { CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: t == .mouseMoved ? .left : .right)?.post(tap: .cghidEventTap); usleep(90000) }
+P
+xcrun swiftc /tmp/sag.swift -o /tmp/sag; echo "yer $X $Z"; /tmp/sag "$X" "$Z"; sleep 2; resim 77-menu; se 'keystroke "Klasörü"'; sleep .4; se 'key code 36'; sleep 2; esit "sağ tık menüsünden soru gelir" "$(se 'count windows of process "UserNotificationCenter"')" 1; soru Vazgeç 1
+/tmp/y16 haber bosalt "$HOME/Documents"; sleep 1.5; esit "Belgeler boşaltılamaz" "$(se 'count windows of process "UserNotificationCenter"' | grep -c '^[1-9]')" 0
+
+echo "-- kapat, aç"; pkill -x "$E"; sleep 1; for k in filmler gizli; do defaults write $ID $k -bool false; done; open "$U"; sleep 6; se 'keystroke "w" using command down'; finder_ac "$Y"; sleep 1; esit "kapatılan düğme gider" "$(/tmp/y16 dugmeler)" "Tüm dosyalar, En yeniler üstte"; pkill -x "$E"; sleep 1; for k in filmler gizli; do defaults write $ID $k -bool true; done; open "$U"; sleep 8; finder_ac "$Y"; sleep 1; /tmp/y16 dugmeler; esit "açınca geri gelir" "$(/tmp/y16 dugmeler | tr ',' '\n' | wc -l | tr -d ' ')" 4; resim 78-geri
+se "tell process \"$E\" to click menu bar item 1 of menu bar 1" >/dev/null; sleep 1.5; resim 79-liste; se 'key code 53'; sleep .5; son 12; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i "finder" && kotu "çökme raporu var"; fi_ 'close every window' >/dev/null; rm -rf "$Y" "$HOME/Library/Application Support/$E/Aramalar"
+}
+
 nereye_dene() {
 # Presses the stop button in Finder's progress window
 cat > /tmp/durdur.swift <<'P'
@@ -64,11 +154,7 @@ N="$HOME/N"; mkdir -p "$N" "$HOME/Movies/Videos" "$HOME/Documents/AI Videos" "$H
 disk() { hdiutil create -size $2 -fs ${3:-APFS} -volname "$1" -type SPARSE "/tmp/$1" >/dev/null; hdiutil attach "/tmp/$1.sparseimage" >/dev/null; }
 disk SSD 400g; disk Cubuk 2g; mkdir -p "/Volumes/Cubuk/Cubuk Vidalar"; mkdir -p "/Volumes/SSD/Uzak Videos" "/Volumes/Cubuk/Cubuk Videos"; sudo mdutil -i on / /Volumes/SSD /Volumes/Cubuk >/dev/null
 for i in $(seq 1 40); do [ -n "$(mdfind -onlyin /Volumes/SSD 'kMDItemFSName == "Uzak Videos"')" ] && [ -n "$(mdfind 'kMDItemFSName == "AI Videos"')" ] && break; sleep 2; done; mdfind 'kMDItemContentType == "public.folder" && kMDItemFSName == "*videos*"cd' | head -8
-gun() { grep "nereye" ~/Library/Logs/"$E.log" | tail -${1:-3} | cut -c1-600; }
-npan() { sure 9 osascript -e "tell application \"System Events\" to tell process \"$E\" to count (windows whose title is \"Nereye\")" 2>&1; }
 sec() { local l=; for f in "$@"; do l="$l,item \"$f\" of front Finder window"; done; fi_ "select {${l#,}}" >/dev/null; sleep .5; }
-nac() { se 'key code 53 using command down'; sleep 1.2; }
-nyaz() { se "keystroke \"$1\""; sleep 1.5; }
 mkdir -p "$N/etiketli"; fi_ "set label index of (POSIX file \"$N/etiketli\" as alias) to 2" >/dev/null; fi_ "set label index of (POSIX file \"$HOME/Documents/AI Videos\" as alias) to 2" >/dev/null; fi_ "set label index of (POSIX file \"$HOME/Movies/Videos\" as alias) to 5" >/dev/null
 finder_ac "$N"; tus 2; O=$(fi_ 'get id of front Finder window')
 sec h264.mkv vp9.webm n1.txt; nac; [ "$(npan)" = 1 ] || { echo "alan yok: $(npan)"; sudo sample $(pgrep -x "$E") 2 -file /dev/stdout 2>&1 | grep -A70 "main-thread" | cut -c1-200; }; esit "⌘esc alanı açar" "$(npan)" 1; [ "$(npan)" = 1 ] || { H=1; return; }; resim 41-bos; nyaz vid; for q in $(seq 1 20); do gun 1 | grep -q ": vid" && break; sleep .5; done; echo "ilk arama: $q yarım saniye"; resim 42-vid; gun 2; gun 1 | grep -q "Cubuk" && kotu "çubuk gösteriliyor" || iyi "küçük çubuk gösterilmez"
@@ -98,11 +184,11 @@ nyaz " dolu"; se 'key code 36'; sleep 1.5; esit "kırmızıya Enter taşımaz" "
 sec n6.txt; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 48-liste; se 'key code 53'; sleep .5; grep -vE 'nereye|görünüm|son klas' ~/Library/Logs/"$E.log" | tail -5; ls ~/Library/Logs/DiagnosticReports | grep -i finder
 fi_ 'close every window' >/dev/null; for v in SSD Dolu; do hdiutil detach -force /Volumes/$v >/dev/null; done; rm -rf "$N"
 }
-if [[ $AD == *"[nereye]"* ]]; then
+if [[ $AD == *"[nereye]"* || $AD == *"[1.6]"* ]]; then
   # No restart of Finder here: the Intel Macs don't get over it. That is why the folder sizes stay off.
   defaults write $ID ayrinti -bool true; defaults write $ID boyut -bool false
   tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1; finder_hazir; open "$U"; sleep 6
-  nereye_dene; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit
+  [[ $AD == *"[nereye]"* ]] && nereye_dene; [[ $AD == *"[1.6]"* ]] && yenilik_dene; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit
 fi
 defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults write $ID ayrinti -bool true; finder_yeni
 echo "== Finder tek başına (karşılaştırma)"
@@ -114,7 +200,7 @@ echo "== İlk açılış, izinler yokken"
 open "$U"; sleep 12; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
 pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$(pgrep -x CoreServicesUIAgent)" ] && { resim 2-uyari; ps -axo etime,command | grep "[C]oreServicesUIAgent"; killall CoreServicesUIAgent; }; ps -axo pid,lstart,command | grep "MacOS/Finder$" | head -3;  [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
-[[ $AD == *"["* ]] || nereye_dene
+[[ $AD == *"["* ]] || { yenilik_dene; nereye_dene; }
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
 if [[ $AD == *"[hiz]"* ]]; then

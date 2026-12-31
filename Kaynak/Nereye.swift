@@ -2,6 +2,7 @@ import AppKit
 import CoreServices
 import QuickLookThumbnailing
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// ⌘esc in Finder: a small field asks where the selected files should go. Two or three letters and Enter, and Finder moves them.
 /// Finder does the moving itself, see `Tasi`. So there is its progress and ⌘Z, and for equal names its own question.
@@ -123,7 +124,7 @@ final class Nereye {
     neler.removeAll { $0 == "/" || ($0 as NSString).deletingLastPathComponent == "/Volumes" }
     iz("nereye: \(neler)")
     let s = NereyeSecim(neler, son)
-    s.sec = { [weak self] y in self?.secildi(y, neler) }
+    s.sec = { [weak self] y in self?.secildi(y.yol, neler, yeni: y.yeni) }
     s.vazgec = { [weak self] in self?.kapat() }
     let p = NereyePaneli(s)
     panel = p
@@ -151,8 +152,12 @@ final class Nereye {
 
   // MARK: Moving
 
-  private func secildi(_ yol: String, _ neler: [String]) {
+  private func secildi(_ yol: String, _ neler: [String], yeni: Bool) {
     kapat()
+    if yeni {
+      do { try FileManager.default.createDirectory(atPath: yol, withIntermediateDirectories: false) } catch { gunluk("nereye: \(error.localizedDescription)"); return NSSound.beep() }
+      iz("nereye: yeni klasör \(yol)")
+    }
     guard FileManager.default.fileExists(atPath: yol) else { return NSSound.beep() }
     if neler.isEmpty {
       if betik.cagir("git", [.init(string: yol)]) != nil { ogren(yol) } else { NSSound.beep() }
@@ -163,6 +168,8 @@ final class Nereye {
     ogren(yol)
     DispatchQueue.global(qos: .userInitiated).async { [weak self] in
       let s = Tasi.kos(kalan, yol)
+      // Nothing came into the new folder, so it goes again. One with something in it can't go this way.
+      if yeni, s != .tamam { rmdir(yol) }
       DispatchQueue.main.async {
         switch s {
         case .tamam: iz("nereye: taşındı")
@@ -234,6 +241,8 @@ final class NereyeSecim: ObservableObject {
     let yol: String, ad: String, aciklama: String
     /// Is there room? Nothing while it isn't known yet.
     var sigar: Bool?, bos: Int64 = 0
+    /// Not there yet: it is made when it is chosen.
+    var yeni = false
     var id: String { yol }
   }
   @Published var yazi = "" { didSet { if yazi != oldValue { ara() } } }
@@ -245,7 +254,7 @@ final class NereyeSecim: ObservableObject {
   @Published private(set) var simgeler = [String: NSImage]()
   private var istenen = Set<String>()
   let neler: [String]
-  var sec: (String) -> Void = { _ in }, vazgec: () -> Void = {}
+  var sec: (Yer) -> Void = { _ in }, vazgec: () -> Void = {}
   private let son: [String: NereyeKurali.Son], ev = NSHomeDirectory(), kuyruk = DispatchQueue(label: "local.finderusta.nereye", qos: .userInitiated)
   private var sira = 0
   static let enCok = 5
@@ -295,7 +304,7 @@ final class NereyeSecim: ObservableObject {
     // Red: there is no room, so nothing is moved. Grey: not known yet.
     guard let s = yerler[i].sigar else { bekleyenOnay = true; return }
     guard s else { return NSSound.beep() }
-    sec(yerler[i].yol)
+    sec(yerler[i])
   }
 
   private var bulunan = (yazi: "", yollar: [String]())
@@ -320,12 +329,17 @@ final class NereyeSecim: ObservableObject {
     return r
   }()
 
+  private lazy var yandakiler: [String] = {
+    guard let y = NereyeKurali.ortakYer(neler), let l = try? FileManager.default.contentsOfDirectory(atPath: y) else { return [] }
+    return l.map { (y == "/" ? "" : y) + "/" + $0 }.filter { Tasi.bilgi($0)?.tur == S_IFDIR }
+  }()
+
   /// Shows the folders known already at once, and what macOS finds a moment later, below them. What is on the screen never changes its place under the finger.
   private func ara() {
     sira += 1
     (hazir, bekleyenOnay) = (gosterilen == yazi, gosterilen == yazi && bekleyenOnay)
     let no = sira, a = yazi, bos = a.trimmingCharacters(in: .whitespaces).isEmpty, son = son, neler = neler, boy = neler.isEmpty ? 0 : boy, ev = ev
-    let once = gosterilen == yazi ? yerler.map { $0.yol } : [], eski = bulunan
+    let once = gosterilen == yazi ? yerler.filter { !$0.yeni }.map { $0.yol } : [], eski = bulunan
     kuyruk.async { [weak self] in
       guard self?.sira == no else { return }
       let m = FileManager.default, simdi = Date().timeIntervalSince1970
@@ -345,7 +359,9 @@ final class NereyeSecim: ObservableObject {
         }
         return y
       }
-      let eldeki = (Array(son.keys) + bilinen + diskler).filter(olur)
+      // The folders beside the files, which macOS may not have in its index yet
+      let yer = NereyeKurali.ortakYer(neler), yanda = bos ? [] : self?.yandakiler ?? []
+      let eldeki = (Array(son.keys) + bilinen + diskler + yanda).filter(olur)
       var ilk = listele(once, [])
       if bos {
         // Without a word: what was used last, then the usual folders in their usual order
@@ -359,10 +375,14 @@ final class NereyeSecim: ObservableObject {
       let s = eski.yazi == a ? eski.yollar : NereyeSecim.spotlight(a)
       ilk = listele(NereyeKurali.sirala(s.filter(olur) + eldeki, a, son, simdi, enCok: 40), ilk)
       if !ilk.isEmpty { let l = ilk; DispatchQueue.main.async { self?.goster(no, a, l, false) } }
-      let hepsi = ilk.count == NereyeSecim.enCok ? ilk : listele(NereyeKurali.sirala((self?.ustler ?? []).filter(olur), a, son, simdi, enCok: 40), ilk)
+      var hepsi = ilk.count == NereyeSecim.enCok ? ilk : listele(NereyeKurali.sirala((self?.ustler ?? []).filter(olur), a, son, simdi, enCok: 40), ilk)
+      if let y = yer, let ad = NereyeKurali.yeniAd(a), Tasi.bilgi(y + "/" + ad) == nil, m.isWritableFile(atPath: y) {
+        hepsi.append(Yer(yol: y + "/" + ad, ad: "Yeni klasör: “\(m.displayName(atPath: y + "/" + ad))”", aciklama: m.displayName(atPath: y), sigar: true, yeni: true))
+      }
+      let l = hepsi
       DispatchQueue.main.async {
         if self?.yazi == a { self?.bulunan = (a, s) }
-        self?.goster(no, a, hepsi, true)
+        self?.goster(no, a, l, true)
       }
     }
   }
@@ -371,13 +391,15 @@ final class NereyeSecim: ObservableObject {
   private func goster(_ no: Int, _ a: String, _ l: [Yer], _ bitti: Bool) {
     guard sira == no, yazi == a else { return }
     let onceki = gosterilen == a && yerler.indices.contains(secili) ? yerler[secili].yol : nil
+    // The line for a new folder is only known at the end. Until then the one from before stays, it may be chosen already.
+    let l = !bitti && gosterilen == a ? l + yerler.filter { y in y.yeni && !l.contains { $0.yol == y.yol } } : l
     yerler = l
     secili = onceki.flatMap { y in l.firstIndex { $0.yol == y } } ?? 0
     (gosterilen, hazir) = (a, true)
     for y in l where istenen.insert(y.yol).inserted {
       // In the background, because macOS can take its time with icons.
       DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-        let r = NereyeSecim.simge(y.yol)
+        let r = y.yeni ? NereyeSecim.yeniSimge : NereyeSecim.simge(y.yol)
         DispatchQueue.main.async { self?.simgeler[y.yol] = r }
       }
     }
@@ -397,6 +419,8 @@ final class NereyeSecim: ObservableObject {
     }
     return r.sorted()
   }
+
+  private static let yeniSimge = NSWorkspace.shared.icon(for: .folder)
 
   private static func simge(_ yol: String) -> NSImage {
     let asil = NSWorkspace.shared.icon(forFile: yol), kenar = CGFloat(64), alan = NSRect(x: 0, y: 0, width: kenar, height: kenar)
@@ -521,7 +545,7 @@ private struct NereyeGorunumu: View {
         }
         .opacity(s.hazir ? 1 : 0.35)
       }
-      .frame(height: (Self.satir + 1) * CGFloat(NereyeSecim.enCok) + 3, alignment: .top)
+      .frame(height: (Self.satir + 1) * CGFloat(NereyeSecim.enCok + (s.neler.isEmpty ? 0 : 1)) + 3, alignment: .top)
       Divider()
       HStack {
         Button("Vazgeç") { s.vazgec() }

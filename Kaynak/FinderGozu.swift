@@ -55,6 +55,19 @@ enum Ekranda {
   static func cocuklar(_ e: AXUIElement) -> [AXUIElement] { al(e, kAXChildrenAttribute) as? [AXUIElement] ?? [] }
   static func icinde(_ e: AXUIElement, _ derin: Int) -> [AXUIElement] { derin < 0 ? [] : [e] + cocuklar(e).flatMap { icinde($0, derin - 1) } }
 
+  static var finderOnde: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Izci.finderKimligi }
+
+  /// Is the person writing, for instance a new name? Or is another window on top, such as Spotlight? Then the keys stay as they are.
+  static var yaziyor: Bool {
+    let s = AXUIElementCreateSystemWide()
+    AXUIElementSetMessagingTimeout(s, 0.3)
+    guard let v = al(s, kAXFocusedUIElementAttribute) else { return false }
+    let e = v as! AXUIElement
+    var pid: pid_t = 0
+    AXUIElementGetPid(e, &pid)
+    return pid != FinderGozu.pid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(yazi(e, kAXRoleAttribute))
+  }
+
   /// What of Finder is at this place, and what it lies in, from the inside out
   static func noktada(_ yer: CGPoint) -> [AXUIElement] {
     let s = AXUIElementCreateSystemWide()

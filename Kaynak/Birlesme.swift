@@ -58,7 +58,7 @@ struct Birlesme {
   }
 
   /// Straight from the system: FileManager respells the names as well.
-  private static func icindekiler(_ u: Yol) -> [Yol]? {
+  static func icindekiler(_ u: Yol) -> [Yol]? {
     guard let d = opendir(u.path) else { return nil }
     defer { closedir(d) }
     var r = [Yol]()
