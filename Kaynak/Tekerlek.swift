@@ -1,9 +1,11 @@
 import AppKit
+import IOKit
 
 /// Sistem olaylarına müdahale etmeden yalnızca tekerlek hareketini dinler.
 final class Tekerlek {
   var hata: ((String?) -> Void)?
-  private var monitor: Any?
+  // NSEvent izleyicisi Mission Control açıkken hiç olay almıyor (macOS 26'da ölçüldü), bu yüzden aşağı çevirmek işe yaramıyordu. Musluk alıyor.
+  private var musluk: CFMachPort?, kaynak: CFRunLoopSource?
   private let queue = DispatchQueue(label: "FinderUsta.Tekerlek", qos: .utility)
   private var generation = 0
   private var direction: Bool?
@@ -12,18 +14,41 @@ final class Tekerlek {
   private var nextEvent: NSEvent?
   private var opened = false
   private var lastLaunch = -1.0
-  var calisiyor: Bool { monitor != nil }
+  var calisiyor: Bool { musluk != nil }
+
+  /// Bazı farelerin yazılımı yumuşak kaydırmayı izleme dörtgeni gibi bildirir. Bağlı izleme dörtgeni yoksa o da tekerlektir.
+  private static var dortgenVar: Bool {
+    var i: io_iterator_t = 0
+    guard IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("AppleMultitouchDevice"), &i) == KERN_SUCCESS else { return false }
+    defer { IOObjectRelease(i) }
+    let ilk = IOIteratorNext(i)
+    if ilk != 0 { IOObjectRelease(ilk) }
+    return ilk != 0
+  }
+  private var dortgen = false
 
   func basla() {
-    guard monitor == nil else { return }
-    monitor = NSEvent.addGlobalMonitorForEvents(matching: .scrollWheel) { [weak self] event in
-      self?.handle(event)
+    guard musluk == nil else { return }
+    dortgen = Self.dortgenVar
+    let geri: CGEventTapCallBack = { _, tur, olay, ben in
+      if let ben = ben {
+        let t = Unmanaged<Tekerlek>.fromOpaque(ben).takeUnretainedValue()
+        if tur == .tapDisabledByTimeout, let m = t.musluk { CGEvent.tapEnable(tap: m, enable: true) }
+        else if tur == .scrollWheel, let e = NSEvent(cgEvent: olay) { t.handle(e) }
+      }
+      return Unmanaged.passUnretained(olay)
     }
+    // Yalnızca dinler, hiçbir olayı değiştirmez veya geciktirmez.
+    guard let m = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly, eventsOfInterest: 1 << CGEventType.scrollWheel.rawValue, callback: geri, userInfo: Unmanaged.passUnretained(self).toOpaque()) else { return }
+    musluk = m
+    kaynak = CFMachPortCreateRunLoopSource(nil, m, 0)
+    CFRunLoopAddSource(CFRunLoopGetMain(), kaynak, .commonModes)
   }
 
   func dur() {
-    if let m = monitor { NSEvent.removeMonitor(m) }
-    monitor = nil
+    if let k = kaynak { CFRunLoopRemoveSource(CFRunLoopGetMain(), k, .commonModes) }
+    if let m = musluk { CFMachPortInvalidate(m) }
+    (musluk, kaynak) = (nil, nil)
     generation += 1
     direction = nil
     pending = false
@@ -36,7 +61,7 @@ final class Tekerlek {
     // Hassas tekerlekler de piksel bildirir. İzleme dörtgeni hareketlerini ve ataleti atla.
     guard let up = TekerlekKurali.yon(x: event.scrollingDeltaX, y: event.scrollingDeltaY,
       ters: event.isDirectionInvertedFromDevice,
-      hareket: !event.phase.isEmpty || !event.momentumPhase.isEmpty,
+      hareket: (dortgen && !event.phase.isEmpty) || !event.momentumPhase.isEmpty,
       tus: !event.modifierFlags.intersection([.shift,.option,.command,.control]).isEmpty),
       let point = event.cgEvent?.location else {
       if event.scrollingDeltaY != 0 || event.scrollingDeltaX != 0 {
@@ -76,7 +101,7 @@ final class Tekerlek {
         if visible == false { self.opened = false }
         guard allowed, Izin.erisim, ProcessInfo.processInfo.systemUptime - now < delay + 0.6,
               let pos = CGEvent(source: nil)?.location,
-              hypot(point.x - pos.x, point.y - pos.y) < 3 else { return }
+              hypot(point.x - pos.x, point.y - pos.y) < 12 else { return }
         self.lastLaunch = ProcessInfo.processInfo.systemUptime
         let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.exposelauncher")
           ?? URL(fileURLWithPath: "/System/Applications/Mission Control.app")
@@ -98,7 +123,7 @@ final class Tekerlek {
   private static func overview() -> Bool? {
     guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.dock").first?.processIdentifier else { return nil }
     let dock = AXUIElementCreateApplication(pid)
-    AXUIElementSetMessagingTimeout(dock, 0.06)
+    AXUIElementSetMessagingTimeout(dock, 0.3)
     let items = Ekranda.cocuklar(dock)
     if items.contains(where: { Ekranda.yazi($0, kAXIdentifierAttribute) == "mc" }) { return true }
     return items.contains(where: { Ekranda.yazi($0, kAXRoleAttribute) == "AXList" }) ? false : nil
