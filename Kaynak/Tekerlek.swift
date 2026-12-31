@@ -126,7 +126,13 @@ final class Tekerlek {
     AXUIElementSetMessagingTimeout(dock, 0.3)
     let items = Ekranda.cocuklar(dock)
     if items.contains(where: { Ekranda.yazi($0, kAXIdentifierAttribute) == "mc" }) { return true }
-    return items.contains(where: { Ekranda.yazi($0, kAXRoleAttribute) == "AXList" }) ? false : nil
+    if items.contains(where: { Ekranda.yazi($0, kAXRoleAttribute) == "AXList" }) { return false }
+    return pencereden(pid) ? true : nil
+  }
+
+  /// Dock cevap vermiyorsa: Mission Control açıkken Dock'un 18. katmanda bir penceresi olur.
+  private static func pencereden(_ pid: pid_t) -> Bool {
+    (CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []).contains { $0[kCGWindowOwnerPID as String] as? Int32 == pid && $0[kCGWindowLayer as String] as? Int == 18 }
   }
 
   private static func desktop(_ point: CGPoint) -> Bool {
