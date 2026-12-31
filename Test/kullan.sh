@@ -279,6 +279,7 @@ fi
 [[ $AD == *"[gor]"* ]] && { grep boyut ~/Library/Logs/"$E.log" | cut -c1-300; exit; }
 if [[ $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Klasör boyutu"
+osascript -e 'tell application "System Events" to tell process "Finder" to get {title, subrole, value of attribute "AXIdentifier"} of every window'; pgrep -lx "$E"; defaults read $ID | grep -E "kes|boyut|etkin"; tail -5 ~/Library/Logs/"$E.log"
 fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 4; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
 finder_ac "$KENDI"; tus 2; sleep 4; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 7; resim 18-boyut-kendi
 osascript -e 'tell application "System Events" to tell process "Finder" to get {role, value} of every UI element of every UI element of row 2 of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1'
@@ -298,7 +299,7 @@ defaults delete com.apple.finder AppleLanguages; finder_yeni; fi_ activate
 fi
 
 if [[ $AD != *"[ara]"* && $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
-echo "== Çift tıkla, üst klasöre çık"
+echo "-- günlük"; tail -60 ~/Library/Logs/"$E.log" | grep -v "son klasör" | cut -c12-300; echo "== Çift tıkla, üst klasöre çık"
 ust() { finder_ac "$T/Resimler"; gorunum "$1"; }
 ust "icon view"; fare 850 520 1; esit "tek tık: kalır" "$(yer)" Resimler; fare 850 520 2; esit "simge görünümünde boş yere çift tık" "$(yer)" Deneme; resim 20-ust; fare 850 520 2; esit "bir daha: bir üst daha" "$(yer)" "$(basename "$HOME")"
 ust "list view"; fare 600 500 2; esit "listede" "$(yer)" Deneme; ust "list view"; fare 600 147 2; esit "liste başlığında değil" "$(yer)" Resimler
