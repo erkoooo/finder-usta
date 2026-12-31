@@ -99,7 +99,7 @@ for k in /k1 /k2 /k3 /k4 /k5 /k_de /k_tr ""; do fi_ "set target of front Finder 
 echo "== İlk açılış, izinler yokken"
 open "$U"; sleep 12; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
-pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
+pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$(pgrep -x CoreServicesUIAgent)" ] && { resim 2-uyari; echo "sistem uyarısı kapatıldı"; killall CoreServicesUIAgent; }; ps -axo pid,lstart,command | grep "MacOS/Finder$" | head -3;  [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
 [[ $AD == *"["* ]] || nereye_dene
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
