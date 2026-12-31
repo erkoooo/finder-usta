@@ -128,7 +128,7 @@ final class Dugmeler {
     let no = y.utf8.reduce(UInt64(5381)) { ($0 &* 33) ^ UInt64($1) }, k = klasor.appendingPathComponent(String(no, radix: 36), isDirectory: true)
     try FileManager.default.createDirectory(at: k, withIntermediateDirectories: true)
     let d: [String: Any] = ["CompatibleVersion": 1, "RawQuery": s,
-      "RawQueryDict": ["FinderFilesOnly": true, "RawQuery": s, "SearchScopes": [y], "UserFilesOnly": false],
+      "RawQueryDict": ["FinderFilesOnly": false, "RawQuery": s, "SearchScopes": [y], "UserFilesOnly": false],
       "SearchCriteria": ["FXScopeArrayOfPaths": [y], "CurrentFolderPath": [y]]]
     var u = k.appendingPathComponent(String(ad.prefix(120)) + ".savedSearch")
     try PropertyListSerialization.data(fromPropertyList: d, format: .xml, options: 0).write(to: u)

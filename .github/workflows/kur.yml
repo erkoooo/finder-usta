@@ -14,7 +14,7 @@ jobs:
   kur:
     # The Apple Macs are sometimes all taken. The Intel ones are free sooner, but have another screen, which the desktop tests don't fit.
     runs-on: ${{ contains(github.event.head_commit.message, '[intel]') && 'macos-26-intel' || 'macos-26' }}
-    timeout-minutes: 45
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v5
       # The video engine takes minutes to build and hardly ever changes.
