@@ -34,18 +34,8 @@ TN=0; taze() { TN=$((TN+1)); local k="$HOME/taze$TN"; mkdir -p "$k/a"; dd if=/de
 sw_vers -productVersion; hdiutil attach -readonly -nobrowse -mountpoint /tmp/fu cikti/*.dmg >/dev/null; ls /tmp/fu; ditto "/tmp/fu/$E.app" "$U"; hdiutil detach /tmp/fu >/dev/null
 klasorler "$HOME/Kiyas"; klasorler "$T"
 
-defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults write $ID ayrinti -bool true; finder_yeni
-echo "== Finder tek başına (karşılaştırma)"
-finder_ac "$HOME/Kiyas"; tus 1; gir Resimler; tus 2; cik; tus 1; gir Resimler; echo "Finder kendi başına Resimler'i böyle açıyor: $(bicim)"; cik
-
-for k in 1 2 3 4 5 _de _tr; do mkdir -p "$KENDI/k$k/dolu"; dd if=/dev/urandom of="$KENDI/k$k/dolu/x" bs=1m count=3 2>/dev/null; done; finder_ac "$KENDI"; fi_ 'set current view of front Finder window to list view' >/dev/null
-for k in /k1 /k2 /k3 /k4 /k5 /k_de /k_tr ""; do fi_ "set target of front Finder window to (POSIX file \"$KENDI$k\" as alias)" >/dev/null; sleep .8; fi_ 'set text size of list view options of front Finder window to 12' >/dev/null; sleep .5; done; sleep 3; fi_ 'close every window'; F1=$(pgrep -x Finder)
-echo "== İlk açılış, izinler yokken"
-open "$U"; sleep 12; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
-tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
-pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
+nereye_dene() {
 MB='menu bar item 1 of menu bar 2'; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 2-liste; se 'key code 53'; sleep .5
-if [[ $AD == *"[nereye]"* || $AD != *"["* ]]; then
 echo "== Nereye? (⌘esc)"
 N="$HOME/N"; mkdir -p "$N" "$HOME/Movies/Videos" "$HOME/Documents/AI Videos" "$HOME/Çalışma"; for i in 1 2 3 4 5 6 7 8 9; do echo $i > "$N/n$i.txt"; done; dd if=/dev/urandom of="$N/buyuk.bin" bs=1m count=900 2>/dev/null; dd if=/dev/urandom of="$N/dev.bin" bs=1m count=60 2>/dev/null; cp Test/video/h264.mkv Test/video/vp9.webm "$N/"
 disk() { hdiutil create -size $2 -fs ${3:-APFS} -volname "$1" -type SPARSE "/tmp/$1" >/dev/null; hdiutil attach "/tmp/$1.sparseimage" >/dev/null; }
@@ -80,8 +70,24 @@ finder_ac "$N"; mkfile -n 600g "$N/dev30.bin"; sleep 1; sec dev30.bin; for i in 
 nyaz " dolu"; se 'key code 36'; sleep 1.5; esit "kırmızıya Enter taşımaz" "$(npan) $(ls "$N" | grep -c dev30)" "1 1"; resim 47-kirmizi; se 'key code 53'; rm -f "$N/dev30.bin"
 sec n6.txt; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 48-liste; se 'key code 53'; sleep .5; grep -vE 'nereye|görünüm|son klas' ~/Library/Logs/"$E.log" | tail -5; ls ~/Library/Logs/DiagnosticReports | grep -i finder
 fi_ 'close every window' >/dev/null; for v in SSD Dolu; do hdiutil detach -force /Volumes/$v >/dev/null; done; rm -rf "$N"
-[[ $AD == *"[nereye]"* ]] && { [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit; }
+}
+if [[ $AD == *"[nereye]"* ]]; then
+  # No restart of Finder here: the Intel Macs don't get over it. That is why the folder sizes stay off.
+  defaults write $ID ayrinti -bool true; defaults write $ID boyut -bool false
+  tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1; finder_hazir; open "$U"; sleep 6
+  nereye_dene; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit
 fi
+defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults write $ID ayrinti -bool true; finder_yeni
+echo "== Finder tek başına (karşılaştırma)"
+finder_ac "$HOME/Kiyas"; tus 1; gir Resimler; tus 2; cik; tus 1; gir Resimler; echo "Finder kendi başına Resimler'i böyle açıyor: $(bicim)"; cik
+
+for k in 1 2 3 4 5 _de _tr; do mkdir -p "$KENDI/k$k/dolu"; dd if=/dev/urandom of="$KENDI/k$k/dolu/x" bs=1m count=3 2>/dev/null; done; finder_ac "$KENDI"; fi_ 'set current view of front Finder window to list view' >/dev/null
+for k in /k1 /k2 /k3 /k4 /k5 /k_de /k_tr ""; do fi_ "set target of front Finder window to (POSIX file \"$KENDI$k\" as alias)" >/dev/null; sleep .8; fi_ 'set text size of list view options of front Finder window to 12' >/dev/null; sleep .5; done; sleep 3; fi_ 'close every window'; F1=$(pgrep -x Finder)
+echo "== İlk açılış, izinler yokken"
+open "$U"; sleep 12; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
+tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
+pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
+[[ $AD == *"["* ]] || nereye_dene
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
 if [[ $AD == *"[hiz]"* ]]; then
