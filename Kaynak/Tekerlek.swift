@@ -19,7 +19,7 @@ final class Tekerlek {
   /// Bazı farelerin yazılımı yumuşak kaydırmayı izleme dörtgeni gibi bildirir. Bağlı izleme dörtgeni yoksa o da tekerlektir.
   private static var dortgenVar: Bool {
     var i: io_iterator_t = 0
-    guard IOServiceGetMatchingServices(kIOMasterPortDefault, IOServiceMatching("AppleMultitouchDevice"), &i) == KERN_SUCCESS else { return false }
+    guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("AppleMultitouchDevice"), &i) == KERN_SUCCESS else { return false }
     defer { IOObjectRelease(i) }
     let ilk = IOIteratorNext(i)
     if ilk != 0 { IOObjectRelease(ilk) }
