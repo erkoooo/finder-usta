@@ -90,8 +90,6 @@ pen() { f 'close every window'; f "open (POSIX file \"$1\" as alias)"; sleep 2; 
 f activate; pen $K; f 'set bounds of front Finder window to {100, 120, 1300, 800}'; sleep 1
 
 A_="FXSyncExtensionToolbarItemsAutomaticallyAdded"
-echo "== düğme geri"; defaults read com.apple.finder $A_; pluginkit -e ignore -i $ID.d2; sleep 3; echo "kapalı: $(/tmp/ax cubuk | grep Dugme | tr '\n' ' ')"; defaults read com.apple.finder $A_ | tr '\n' ' '
-defaults write com.apple.finder $A_ -array $ID.d1 $ID.d3; sleep 1; pluginkit -e use -i $ID.d2; sleep 5; echo "listeden silip açınca: $(/tmp/ax cubuk | grep Dugme | tr '\n' ' ')"; f 'make new Finder window'; sleep 2; echo "yeni pencerede: $(/tmp/ax cubuk | grep Dugme | tr '\n' ' ')"; defaults read com.apple.finder $A_ | tr '\n' ' '; defaults read com.apple.finder "NSToolbar Configuration Browser" | tr '\n' ' '
 echo "== hedef arama"; mdimport $K; sleep 14
 ara() { cat > "$D/$1.savedSearch" <<P
 <?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CompatibleVersion</key><integer>1</integer><key>RawQuery</key><string>$2</string><key>RawQueryDict</key><dict><key>FinderFilesOnly</key><$4/><key>RawQuery</key><string>$2</string><key>SearchScopes</key><array><string>$3</string></array><key>UserFilesOnly</key><$4/></dict><key>SearchCriteria</key><dict><key>FXScopeArrayOfPaths</key><array><string>$3</string></array><key>CurrentFolderPath</key><array><string>$3</string></array>$5</dict></dict></plist>
@@ -100,14 +98,20 @@ P
 RQ() { echo "<key>FXCriteriaSlices</key><array><dict><key>criteria</key><array><string>com_apple_RawQueryAttribute</string><integer>104</integer></array><key>displayValues</key><array><string>Raw Query</string><string>$1</string></array><key>rowType</key><integer>0</integer><key>subrows</key><array/></dict></array><key>FXScope</key><integer>1396920174</integer>"; }
 n=0; dene() { n=$((n+1)); q=$(echo "$1" | sed 's/&/\&amp;/g;s/"/\&quot;/g'); ara "duz$n" "$q" $K $2 "$3"; pen $K; f "set target of front Finder window to (POSIX file \"$D/duz$n.savedSearch\" as alias)" >/dev/null; f 'set current view of front Finder window to list view' >/dev/null; sleep 3; screencapture -x "$S/5-$n.png"; echo "$n mdfind $(mdfind -onlyin $K "$1" | wc -l) pencere $(/tmp/ax satir)  $1 $2"; }
 sed -i '' 's|^if ne == "menu"|if ne == "satir" { var s = 0; if let w = (al(f, kAXWindowsAttribute) as? [AXUIElement])?.first { gez(w, 0) { e, n in if y(e, kAXRoleAttribute) == "AXRow", y(e, kAXSubroleAttribute) == "AXOutlineRow" { s += 1 }; return n < 9 } }; print(s) }\n&|' $D/ax.swift; xcrun swiftc $D/ax.swift -o /tmp/ax 2>&1 | grep error
-dene 'kMDItemContentTypeTree == "public.movie"' true ""
-dene 'kMDItemContentTypeTree != "public.folder"' false ""
-dene 'kMDItemContentTypeTree == "public.item"' true ""
-dene 'kMDItemContentTypeTree == "public.data"' true ""
-dene '(kMDItemContentTypeTree == "public.item") && (kMDItemContentType != "public.folder")' true ""
-dene 'kMDItemContentTypeTree == "public.data" || kMDItemContentTypeTree == "com.apple.package"' true ""
-dene 'kMDItemFSSize >= 0' true ""
-dene '(kMDItemContentTypeTree == "public.data")' true "$(RQ '(kMDItemContentTypeTree == &quot;public.data&quot;)')"
-dene '(kMDItemContentType != "public.folder")' true "$(RQ '(kMDItemContentType != &quot;public.folder&quot;)')"
-echo "== boşluk: küçük resimler"; pen $K; f 'select item "ic" of front Finder window'; sleep 1; se 'keystroke " "'; sleep 6; screencapture -x "$S/a-klasor.png"; se 'key code 53'
-log show --last 1m --predicate 'process == "Bak" OR (process == "kernel" AND eventMessage CONTAINS "Bak(")' --style compact | grep -iE "deny|sandbox" | cut -c1-250 | sort -u -k6 | head -20
+
+Q='kMDItemContentTypeTree != "public.folder"'; q=$(echo "$Q" | sed 's/"/\&quot;/g'); say() { echo "$1: satır $(/tmp/ax satir | head -1) $(f 'get {id, name} of every Finder window') | $(f 'get count of items of front Finder window')"; screencapture -x "$S/$2.png"; }
+hz() { ara "Düz K" "$q" $K true ""; pen $K; f 'set bounds of front Finder window to {100, 120, 1300, 800}'; f 'set current view of front Finder window to list view'; sleep 1; }
+he() { f "set target of front Finder window to (POSIX file \"$D/Düz K.savedSearch\" as alias)" >/dev/null; sleep 2; }
+hz; say klasör 1a; open "$D/Düz K.savedSearch"; sleep 4; say "open" 1
+hz; he; sleep 8; say "uzun bekle" 2
+hz; he; se 'keystroke "[" using command down'; sleep 1; se 'keystroke "]" using command down'; sleep 3; say "geri ileri" 3
+hz; he; touch "$D/Düz K.savedSearch"; sleep 3; say touch 4
+hz; he; ara "Düz K" "$q" $K true ""; sleep 3; say "yeniden yaz" 5
+hz; f "set target of front Finder window to (file \"Düz K.savedSearch\" of (POSIX file \"$D\" as alias))"; sleep 3; say "file" 6
+hz; f "set target of front Finder window to (POSIX file \"$D\" as alias)"; f "select (POSIX file \"$D/Düz K.savedSearch\" as alias)"; sleep 0.3; se 'keystroke "o" using command down'; sleep 3; say "seç cmdO" 7; se 'keystroke "[" using command down'; sleep 1; say "seç cmdO geri" 7b
+hz; f "select (POSIX file \"$D/Düz K.savedSearch\" as alias)"; sleep 0.3; f 'get {id, name} of every Finder window'
+mkdir -p ~/Library/"Saved Searches"; hz; cp "$D/Düz K.savedSearch" ~/Library/"Saved Searches/"; f "set target of front Finder window to (POSIX file \"$HOME/Library/Saved Searches/Düz K.savedSearch\" as alias)" >/dev/null; sleep 4; say "Saved Searches" 8
+hz; he; f 'set current view of front Finder window to icon view'; sleep 2; f 'set current view of front Finder window to list view'; sleep 2; say "görünüm değiş" 9
+hz; he; f 'update front Finder window'; f "update (POSIX file \"$D/Düz K.savedSearch\" as alias)"; sleep 2; say "update" 10
+hz; ln -sf "$D/Düz K.savedSearch" "$K/ara"; open -a Finder "$D/Düz K.savedSearch"; sleep 3; say "open -a" 11; rm $K/ara
+defaults read com.apple.finder FinderSpawnTab; defaults write com.apple.finder FinderSpawnTab -bool false
