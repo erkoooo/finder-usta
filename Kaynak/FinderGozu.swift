@@ -61,11 +61,14 @@ enum Ekranda {
   static var yaziyor: Bool {
     let s = AXUIElementCreateSystemWide()
     AXUIElementSetMessagingTimeout(s, 0.3)
-    guard let v = al(s, kAXFocusedUIElementAttribute) else { return false }
+    let t = Date()
+    guard let v = al(s, kAXFocusedUIElementAttribute) else { iz("odak: yok, \(Int(Date().timeIntervalSince(t) * 1000)) ms"); return false }
     let e = v as! AXUIElement
     var pid: pid_t = 0
     AXUIElementGetPid(e, &pid)
-    return pid != FinderGozu.pid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(yazi(e, kAXRoleAttribute))
+    let rol = yazi(e, kAXRoleAttribute), r = pid != FinderGozu.pid || [kAXTextFieldRole, kAXTextAreaRole, kAXComboBoxRole].contains(rol)
+    iz("odak: \(pid) (Finder \(FinderGozu.pid ?? 0)) \(rol) \(yazi(e, kAXIdentifierAttribute)) \(yazi(e, kAXSubroleAttribute)) \(r), \(Int(Date().timeIntervalSince(t) * 1000)) ms")
+    return r
   }
 
   /// What of Finder is at this place, and what it lies in, from the inside out

@@ -320,6 +320,7 @@ tus() { se "keystroke \"$1\" using command down"; sleep 2; }
 liste() { (cd "$T" && find x1 x2 -name '[!.]*' | sort | tr '\n' ' '); }
 finder_ac "$T/x1"; gorunum "icon view"; sec "$T/x1/bir.txt"; resim 21-sec; tus x; git_ "$T/x2"; tus v; sleep 1; resim 22-tasi;  esit "⌘X ⌘V taşır" "$(liste)" "x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt "
 tus v; esit "ikinci ⌘V bir şey yapmaz" "$(liste)" "x1 x1/iki.txt x1/kl x1/kl/ic.txt x1/uc.txt x2 x2/bir.txt "
+if [[ $AD == *"[kes]"* ]]; then for i in $(seq 1 14); do echo $i > "$T/x1/s$i.txt"; sec "$T/x1/s$i.txt"; tus x; git_ "$T/x2"; tus v; [ -e "$T/x1/s$i.txt" ] && kotu "tur $i"; done; ps -axo etime,command | grep -i "usta\|mdimport\|osascript" | cut -c1-150; grep "kes:\|odak" ~/Library/Logs/"$E.log" | tail -60 | cut -c12-200; exit; fi
 sec "$T/x1/iki.txt"; tus c; git_ "$T/x2"; tus v; esit "⌘C ⌘V yine kopyalar" "$(ls "$T/x1/iki.txt" "$T/x2/iki.txt" | wc -l | tr -d ' ')" 2
 sec "$T/x1/uc.txt"; tus x; sec "$T/x1/iki.txt"; tus c; rm "$T/x2/iki.txt"; git_ "$T/x2"; tus v; esit "sonra başka şey kopyalanınca kopyalar" "$(ls "$T/x1/uc.txt" "$T/x1/iki.txt" "$T/x2/iki.txt" | wc -l | tr -d ' ')" 3
 sec "$T/x1/kl"; tus x; git_ "$T/x2"; tus v; esit "klasör de taşınır" "$(ls "$T/x2/kl"; ls "$T/x1" | tr '\n' ' ')" "ic.txt

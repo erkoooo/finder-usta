@@ -36,6 +36,8 @@ final class Boyut {
       if r == 3, !Boyut.acilan.contains(p.yol) { Boyut.acilan.append(p.yol) }
       if adim.no == 1, r == 0 { return 1.2 }
       if adim.no < 6, r == 3 { return 0.6 }
+      // Something is selected: then not now, but the next time the folder is entered.
+      if r == 1 { return nil }
       if adim.no < 5, r == 2 { return 1.2 }
     }
     tamam.insert(p.yol)

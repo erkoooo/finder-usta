@@ -64,7 +64,7 @@ final class Kes {
       kesildiMi()
       // Something else was copied since? Then it is an ordinary paste.
       let n = pano.changeCount
-      iz("kes: ⌘V \(n), kesik \(kesik ?? -1), taşındı \(tasindi ?? -1), yazıyor \(Ekranda.yaziyor)")
+      iz("kes: ⌘V \(n), kesik \(kesik ?? -1), taşındı \(tasindi ?? -1)")
       guard n == kesik || n == tasindi, !Ekranda.yaziyor else { return nil }
       // These files have moved already. There is nothing left to paste.
       if n == tasindi { return (0, []) }
