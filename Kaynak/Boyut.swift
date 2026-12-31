@@ -2,7 +2,7 @@ import AppKit
 
 /// Has Finder write the size of every folder in its lists. Finder counts itself, this only switches its own "Calculate all sizes" on.
 final class Boyut {
-  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0), ikinci: String?
+  private var tamam = Set<String>(), giris = (id: 0, yol: "", zaman: 0.0), adim = (yol: "", no: 0, son: -1)
   private static var suruyor = false
   /// Folders with list settings of their own where this app switched the sizes on
   private static var acilan: [String] {
@@ -20,18 +20,23 @@ final class Boyut {
     guard p.gorunum.bicim == "liste", !Boyut.suruyor else { return nil }
     if !acik {
       // Switched off again: put back what this app has changed.
-      if Boyut.acilan.contains(p.yol) { Boyut.acilan.removeAll { $0 == p.yol }; _ = finder.boyutlar(p.id, false) }
+      if Boyut.acilan.contains(p.yol) { Boyut.acilan.removeAll { $0 == p.yol }; _ = finder.boyutlar(p.id, false); DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { _ = finder.boyutlar(p.id, false, yenile: true) } }
       return nil
     }
     guard !tamam.contains(p.yol) else { return nil }
     if t - giris.zaman < 1 { return 1.1 - (t - giris.zaman) }
     if NSEvent.pressedMouseButtons != 0 { return 1 }
     if Boyut.gorunuyor() == false {
-      let r = finder.boyutlar(p.id, true, yenile: ikinci == p.yol)
-      iz("boyut \(p.yol): \(r ?? -1)")
-      // It is on, only Finder doesn't show it yet. One more look, then the folder is entered anew.
-      if r == 0, ikinci != p.yol { ikinci = p.yol; return 1.2 }
-      if let r = r, r > 0, ikinci != p.yol { Boyut.acilan.append(p.yol) }
+      // Finder needs a moment to keep the setting. Entered anew too soon, the folder has lost it again. So this goes step by step: switch on, enter anew, look whether it is still on.
+      if adim.yol != p.yol { adim = (p.yol, 0, -1) }
+      adim.no += 1
+      let r = finder.boyutlar(p.id, true, yenile: adim.son == 3 || (adim.son == 0 && adim.no == 2)) ?? -1
+      adim.son = r
+      iz("boyut \(p.yol): \(r)")
+      if r == 3, !Boyut.acilan.contains(p.yol) { Boyut.acilan.append(p.yol) }
+      if adim.no == 1, r == 0 { return 1.2 }
+      if adim.no < 6, r == 3 { return 0.6 }
+      if adim.no < 5, r == 2 { return 1.2 }
     }
     tamam.insert(p.yol)
     return nil

@@ -69,7 +69,7 @@ final class FinderBag {
     end timeout
   end pencereler
 
-  -- 0: was so already, 1: shows when the folder is entered again, 2: shows now
+  -- 0: was so already, 1: shows when the folder is entered again, 2: shows now, 3: was switched, but the folder has to be entered anew
   on boyutlar(n, olsun, yenile)
     with timeout of 5 seconds
       tell application id "com.apple.finder"
@@ -78,6 +78,7 @@ final class FinderBag {
           if not yenile then return 0
         else
           set calculates folder sizes of list view options of w to olsun
+          return 3
         end if
         if (count of (get selection)) > 0 then return 1
         try

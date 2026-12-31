@@ -283,12 +283,6 @@ echo "== Klasör boyutu"
 osascript -e 'tell application "System Events" to tell process "Finder" to get {title, subrole, value of attribute "AXIdentifier"} of every window'; pgrep -lx "$E"; defaults read $ID | grep -E "kes|boyut|etkin"; tail -5 ~/Library/Logs/"$E.log"
 fi_ activate; fi_ 'close every window'; mkdir -p "$HOME/Yepyeni"/{a,b}; dd if=/dev/urandom of="$HOME/Yepyeni/a/x" bs=1m count=3 2>/dev/null; finder_ac "$HOME/Yepyeni"; tus 2; sleep 4; esit "yeni klasörde iki boyut" "$(boylar Yepyeni)" 2; resim 17-boyut
 finder_ac "$KENDI"; tus 2; sleep 4; esit "kendi ayarı olan klasörde de" "$(boylar Kendi)" 7; resim 18-boyut-kendi
-if [ "$(boylar Kendi)" != 7 ]; then
-  o18() { echo "tanı $1: ayar $(fi_ 'get calculates folder sizes of list view options of front Finder window') boy $(boylar Kendi)"; }; gg() { fi_ 'set target of front Finder window to container of target of front Finder window' >/dev/null; sleep "$1"; fi_ "set target of front Finder window to (POSIX file \"$KENDI\" as alias)" >/dev/null; sleep 3; }
-  pkill -x -STOP "$E"; o18 "şimdi"; fi_ 'get view options of front Finder window' | cut -c1-200
-  fi_ 'set calculates folder sizes of list view options of front Finder window to true' >/dev/null; o18 "aç"; sleep 3; o18 "bekle"; gg .5; o18 "gir çık"
-  fi_ 'set calculates folder sizes of list view options of front Finder window to true' >/dev/null; sleep 1; fi_ 'set text size of list view options of front Finder window to 13' >/dev/null; sleep 1; o18 "yazı"; gg 1; o18 "gir çık 2"; pkill -x -CONT "$E"
-fi
 osascript -e 'tell application "System Events" to tell process "Finder" to get {role, value} of every UI element of every UI element of row 2 of outline 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1'
 for k in 1 2 3; do gir k$k 3.2; esit "k$k içinde boyut" "$(boylar k$k)" 1; esit "k$k liste" "$(bicim)" "list view"; cik; done; gir k3 .8; esit "ikinci girişte hemen" "$(boylar k3)" 1; cik
 gir k4 .8; se 'keystroke "a" using command down'; sleep 3; esit "bir şey seçiliyse seçim durur" "$(fi_ 'get count of (get selection)')" 1; cik; gir k4; esit "o klasör sonraki girişte" "$(boylar k4)" 1; cik; grep -c ' boyut /' ~/Library/Logs/"$E.log"
