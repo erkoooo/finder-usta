@@ -200,6 +200,7 @@ echo "== İlk açılış, izinler yokken"
 open "$U"; sleep 12; pgrep -x "$E" >/dev/null && iyi "çalışıyor" || kotu "çalışmıyor"; resim 1-izinsiz; pencere 1-pencere
 tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1
 pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$(pgrep -x CoreServicesUIAgent)" ] && { resim 2-uyari; ps -axo etime,command | grep "[C]oreServicesUIAgent"; killall CoreServicesUIAgent; }; ps -axo pid,lstart,command | grep "MacOS/Finder$" | head -3;  [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
+[[ $AD == *"[once]"* ]] && nereye_dene
 [[ $AD == *"["* ]] || { yenilik_dene; nereye_dene; }
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
@@ -310,6 +311,7 @@ W=$(kac); fare 512 650 2; esit "masaüstünde hiçbir şey" "$(yer) $(kac)" "$(y
 fi
 if [[ $AD != *"[uc]"* && $AD != *"[film]"* ]]; then
 echo "== Kes ve taşı"
+osascript -e 'tell application "System Events" to tell process "Finder" to get {title, subrole, value of attribute "AXIdentifier"} of every window'; fi_ 'get name of every window'
 mkdir -p "$T"/{x1/kl,x2}; echo bir > "$T/x1/bir.txt"; echo iki > "$T/x1/iki.txt"; echo uc > "$T/x1/uc.txt"; echo ic > "$T/x1/kl/ic.txt"
 sec() { git_ "$(dirname "$1")"; fi_ "select (POSIX file \"$1\" as alias)" >/dev/null; sleep .5; }
 tus() { se "keystroke \"$1\" using command down"; sleep 2; }

@@ -50,7 +50,8 @@ final class Boyut {
     guard let pid = FinderGozu.pid else { return nil }
     let f = AXUIElementCreateApplication(pid), al = Ekranda.al
     AXUIElementSetMessagingTimeout(f, 0.5)
-    guard let w = al(f, kAXFocusedWindowAttribute) ?? al(f, kAXMainWindowAttribute), let l = ara(w as! AXUIElement, "ListView") else { return nil }
+    // Not simply the window in focus: while Finder copies, that can be its progress window.
+    guard let w = (al(f, kAXWindowsAttribute) as? [AXUIElement])?.first(where: { Ekranda.yazi($0, kAXIdentifierAttribute) == "FinderWindow" }), let l = ara(w, "ListView") else { return nil }
     let satirlar = (al(l, kAXVisibleRowsAttribute) ?? al(l, kAXRowsAttribute)) as? [AXUIElement] ?? []
     var bos = false
     for r in satirlar.prefix(40) {
