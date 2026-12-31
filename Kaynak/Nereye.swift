@@ -4,7 +4,7 @@ import QuickLookThumbnailing
 import SwiftUI
 
 /// ⌘esc in Finder: a small field asks where the selected files should go. Two or three letters and Enter, and Finder moves them.
-/// Finder does the moving itself, by its own ⌥⌘V. So there is its progress, its sound, its question about equal names and ⌘Z.
+/// Finder does the moving itself, see `Tasi`. So there is its progress and ⌘Z, and for equal names its own question.
 final class Nereye {
   private static let metin = """
   on secili()
@@ -160,6 +160,29 @@ final class Nereye {
     }
     let kalan = neler.filter { ($0 as NSString).deletingLastPathComponent != yol && FileManager.default.fileExists(atPath: $0) }
     guard !kalan.isEmpty else { return NSSound.beep() }
+    ogren(yol)
+    DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+      let s = Tasi.kos(kalan, yol)
+      DispatchQueue.main.async {
+        switch s {
+        case .tamam: iz("nereye: taşındı")
+        case .pencere: self?.pencereyle(yol, kalan)
+        case .yarim(let n):
+          gunluk("nereye: yarım kaldı: \(n)")
+          let a = NSAlert()
+          a.messageText = "Taşıma tamamlanmadı"
+          a.informativeText = "Hiçbir dosya kaybolmadı. Hedefe tam ulaşmayan dosyaların aslı eski yerinde duruyor."
+          a.addButton(withTitle: "Tamam")
+          a.window.level = .floating
+          a.runModal()
+        }
+      }
+    }
+  }
+
+  /// Only if something of the same name is there: Finder asks its own question for that, and it does so only when pasting into a window.
+  private func pencereyle(_ yol: String, _ kalan: [String]) {
+    guard !tasiniyor, NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Izci.finderKimligi else { return NSSound.beep() }
     tasiniyor = true
     // The window that opens for a moment is nobody's last folder.
     izci.beklet(true)
@@ -194,7 +217,7 @@ final class Nereye {
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [self] in
       let gitti = neler.contains { !FileManager.default.fileExists(atPath: $0) }
       let ilerleme = FinderGozu.pid.map { (Ekranda.al(AXUIElementCreateApplication($0), kAXWindowsAttribute) as? [AXUIElement] ?? []).contains { Ekranda.yazi($0, kAXIdentifierAttribute) == "Progress" } } ?? false
-      if gitti || ilerleme { ogren(yol); return bitti(n, nil) }
+      if gitti || ilerleme { return bitti(n, nil) }
       deneme < 50 ? basladiMi(n, yol, neler, deneme + 1) : bitti(n, "Finder taşımaya başlamadı")
     }
   }

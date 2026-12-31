@@ -8,6 +8,7 @@ echo "== tekerlek"
 xcrun swiftc -parse-as-library Kaynak/TekerlekKurali.swift Test/tekerlek.swift -o cikti/ara/tekerlek
 cikti/ara/tekerlek
 echo "== nereye"; xcrun swiftc -O -parse-as-library Kaynak/NereyeKurali.swift Test/nereye.swift -o cikti/ara/nereye; cikti/ara/nereye
+echo "== tasi"; xcrun swiftc -O -parse-as-library Kaynak/Tasi.swift Kaynak/NereyeKurali.swift Test/tasi.swift -o cikti/ara/tasi; cikti/ara/tasi
 echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Kaynak/Yilan.swift Kaynak/Birlesme.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
 echo "== uygulama"
 for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos12.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
