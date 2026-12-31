@@ -34,16 +34,19 @@ enum NereyeKurali {
     return kaynak.isEmpty || kaynak.contains { ($0 as NSString).deletingLastPathComponent != hedef }
   }
 
-  static func sirala(_ yollar: [String], _ aranan: String, _ son: [String: Son], _ simdi: Double, enCok: Int) -> [String] {
+  /// The folders every home has, by the names Finder shows for them in Turkish and German
+  private static let adlar = ["Desktop": ["masaustu", "schreibtisch"], "Downloads": ["indirilenler"], "Documents": ["belgeler", "dokumente"], "Movies": ["filmler", "filme"], "Pictures": ["resimler", "bilder"], "Music": ["muzik", "musik"]]
+
+  static func sirala(_ yollar: [String], _ aranan: String, _ sonlar: [String: Son], _ simdi: Double, enCok: Int) -> [String] {
     let a = sade(aranan.trimmingCharacters(in: .whitespaces)), parca = a.split(separator: " ").map(String.init)
     var gorulen = Set<String>()
     let r: [(String, Int, Double, Int)] = yollar.compactMap { y in
       guard gorulen.insert(y).inserted else { return nil }
-      let ad = sade((y as NSString).lastPathComponent)
-      guard parca.allSatisfy({ ad.contains($0) }) else { return nil }
+      let son = (y as NSString).lastPathComponent, evde = y.hasPrefix("/Users/") && y.split(separator: "/").count == 3
+      guard let ad = ([sade(son)] + (evde ? adlar[son] ?? [] : [])).first(where: { ad in parca.allSatisfy { ad.contains($0) } }) else { return nil }
       let sozcuk = ad.split { !$0.isLetter && !$0.isNumber }
       let k = a.isEmpty ? 0 : ad == a ? 0 : ad.hasPrefix(a) ? 1 : sozcuk.contains { $0.hasPrefix(parca[0]) } ? 2 : 3
-      return (y, k, puan(son[y], simdi), y.split(separator: "/").count)
+      return (y, k, puan(sonlar[y], simdi), y.split(separator: "/").count)
     }
     return r.sorted {
       // A folder in use comes before every other one.

@@ -35,6 +35,8 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 - `Birlesme.swift`: İki klasörü birleştirir. Hiçbir dosyanın üstüne yazmaz, yer açması gereken dosya Çöp Sepeti'ne gider. Finder'ı tanımaz, tek başına denenir.
 - `Birlestir.swift`: Finder'ın "bu ad zaten var" sorusunu görür ve kendisi cevaplar. Hangi iki klasörün söz konusu olduğu kesin değilse soruya dokunmaz. Finder'ın kendi "Birleştir" düğmesine sadece aynı isimli dosya yoksa basar, çünkü Finder eski dosyanın üstüne sormadan yazar.
 - `Usb.swift`: Sadece Mac biçiminde olmayan disklerde (FAT, exFAT, NTFS) `.DS_Store` ve `._` dosyalarını siler. Silmeden önce içine bakar: adı benzeyen başka bir dosyaya dokunmaz.
+- `Nereye.swift`, `NereyeKurali.swift` (1.5): ⌘esc alanı. Seçili dosyaları Finder'ın kendi ⌥⌘V'siyle taşır: hedefin penceresi bir an açılır, doğru klasör olduğu denetlenir, yapıştırılır, pencere kapanır. Uygulama hiçbir dosyayı kendisi taşımaz veya silmez. Klasörleri Spotlight'tan ve disklerin üst klasörlerinden bulur. Liste yazılana ait değilse Enter bekler. Yeşil: yer var, kırmızı: yer yetmiyor. Küçük çıkarılabilir diskler gösterilmez.
+- `Tekerlek.swift`: Mission Control. NSEvent izleyicisi Mission Control açıkken olay almaz, bu yüzden CGEventTap ile dinler.
 - `YeniTxt.swift`, `Ek/Menu.swift`: Sağ tık menüsündeki satır uygulamanın içindeki küçük bir Finder ekinden gelir, dosyayı uygulama oluşturur.
 - `Motor/`: Video motoru. `kur.sh` FFmpeg'in sadece okuyan ve çözen parçalarını ve AV1 için dav1d'yi kurar, `film.c` bunları birkaç basit işleve indirir. FFmpeg LGPL 2.1, dav1d BSD lisanslıdır, kaynakları `kur.sh` içindeki adreslerdedir.
 - `Ek/Resim`: Finder'daki küçük resim. Film biraz ileriden bir kare verir, siyah kareyi atlar. `Ek/Film`: boşluk tuşundaki önizleme, oynatıcısı `Oynatici.swift`. `Ekler.swift` bunları macOS'a açar ve kapatır.
@@ -43,7 +45,7 @@ Her özelliğin kendi düğmesi ve en fazla iki cümlelik açıklaması olur (`K
 
 ## Kurma ve deneme
 
-Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri, `[film]` varsa sadece video denenir, `[hiz]` varsa Finder'ın yeni dosyaya ne kadar sürede yer verdiği ölçülür. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
+Commit adında `[masa]` varsa sadece masaüstü, `[yeni]` varsa sadece 1.2'nin özellikleri, `[ara]` varsa sadece klasör boyutu ve kes-taşı, `[uc]` varsa sadece 1.3'ün özellikleri, `[film]` varsa sadece video, `[nereye]` varsa sadece ⌘esc alanı denenir, `[hiz]` varsa Finder'ın yeni dosyaya ne kadar sürede yer verdiği ölçülür. `[intel]` Intel Mac'te kurar (orada Finder denemeleri güvenilir değil). Bunlar daha hızlıdır.
 
 `main` dalına kod gelince GitHub uygulamayı kurar (`kur.sh`), gerçek tuşlarla Finder'da dener (`Test/kullan.sh`) ve sonucu `sonuc` dalına koyar: DMG, günlük ve resimler.
 
