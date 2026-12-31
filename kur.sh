@@ -2,7 +2,7 @@
 # Builds "Finder Usta.app" for both kinds of Mac and packs it into a disk image. Runs in a fresh checkout.
 set -euo pipefail
 cd "$(dirname "$0")"
-V=1.5; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
+V=1.5.1; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
 mkdir -p cikti/ara; A="cikti/$E.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 echo "== tekerlek"
 xcrun swiftc -parse-as-library Kaynak/TekerlekKurali.swift Test/tekerlek.swift -o cikti/ara/tekerlek

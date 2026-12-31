@@ -15,7 +15,7 @@ struct Ozellik: Identifiable {
     ("Masaüstü", [
       .init(id: "yilan", ad: "Yılan düzeni", aciklama: "Masaüstüne gelen her şey disklerin hemen ardına oturur, yoldakiler birer adım kayar.", hazir: true)]),
     ("Dosyalar", [
-      .init(id: "nereye", ad: "Nereye? (⌘esc)", aciklama: "Dosyaları seç, ⌘esc’ye bas, klasörün adını yaz, Enter ile taşı. Kırmızı klasörün diskinde yer yetmiyor.", hazir: true),
+      .init(id: "nereye", ad: "Nereye? (⌘esc)", aciklama: "Dosyaları seç, ⌘esc’ye bas, klasörün adını yaz, Enter ile taşı. Yolu kırmızı yazılan klasörün diskinde yer yetmiyor.", hazir: true),
       .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır.", hazir: true),
       .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Ad sormadan boş bir TXT dosyası oluşturur. Aynı ad varsa sonuna 2, 3 diye numara ekler.", hazir: true),
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),

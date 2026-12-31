@@ -221,6 +221,9 @@ final class NereyeSecim: ObservableObject {
   @Published private(set) var secili = 0
   @Published private(set) var resimler = [NSImage?]()
   @Published private(set) var boy: Int64?
+  /// The icon of each folder as Finder shows it, in the colour of its tag
+  @Published private(set) var simgeler = [String: NSImage]()
+  private var istenen = Set<String>()
   let neler: [String]
   var sec: (String) -> Void = { _ in }, vazgec: () -> Void = {}
   private let son: [String: NereyeKurali.Son], ev = NSHomeDirectory(), kuyruk = DispatchQueue(label: "local.finderusta.nereye", qos: .userInitiated)
@@ -351,6 +354,13 @@ final class NereyeSecim: ObservableObject {
     yerler = l
     secili = onceki.flatMap { y in l.firstIndex { $0.yol == y } } ?? 0
     (gosterilen, hazir) = (a, true)
+    for y in l where istenen.insert(y.yol).inserted {
+      // In the background, because macOS can take its time with icons.
+      DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+        let r = NereyeSecim.simge(y.yol)
+        DispatchQueue.main.async { self?.simgeler[y.yol] = r }
+      }
+    }
     if bitti { iz("nereye yerler: \(a) -> \(l.map { "\($0.yol) \($0.sigar.map { $0 ? "yeşil" : "kırmızı" } ?? "?")" })") }
     if bekleyenOnay { bekleyenOnay = false; onayla() }
   }
@@ -366,6 +376,31 @@ final class NereyeSecim: ObservableObject {
       r.append(u.path)
     }
     return r.sorted()
+  }
+
+  private static func simge(_ yol: String) -> NSImage {
+    let asil = NSWorkspace.shared.icon(forFile: yol), kenar = CGFloat(64), alan = NSRect(x: 0, y: 0, width: kenar, height: kenar)
+    let d = try? URL(fileURLWithPath: yol).resourceValues(forKeys: [.labelColorKey, .labelNumberKey, .isVolumeKey])
+    let renk = d?.isVolume != true && (d?.labelNumber ?? 0) > 0 ? d?.labelColor?.usingColorSpace(.sRGB) : nil
+    guard let b = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(kenar), pixelsHigh: Int(kenar), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0), let c = NSGraphicsContext(bitmapImageRep: b) else { return asil }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = c
+    c.imageInterpolation = .high
+    asil.draw(in: alan)
+    if let r = renk {
+      // The shades of the folder stay, only its colour changes.
+      c.cgContext.setBlendMode(.sourceAtop)
+      c.cgContext.beginTransparencyLayer(auxiliaryInfo: nil)
+      asil.draw(in: alan)
+      c.cgContext.setBlendMode(.color)
+      c.cgContext.setFillColor(r.cgColor)
+      c.cgContext.fill(alan)
+      c.cgContext.endTransparencyLayer()
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    let i = NSImage(size: NSSize(width: kenar / 2, height: kenar / 2))
+    i.addRepresentation(b)
+    return i
   }
 
   /// Is this the disk of the files already? Then moving needs no room at all.
@@ -435,6 +470,8 @@ final class NereyePaneli: NSPanel {
 private struct NereyeGorunumu: View {
   @ObservedObject var s: NereyeSecim
   private static let satir: CGFloat = 46
+  /// The green of macOS is too pale for small letters on a light ground.
+  private static let yesil = Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .systemGreen : NSColor(srgbRed: 0.10, green: 0.52, blue: 0.22, alpha: 1) })
 
   var body: some View {
     VStack(spacing: 0) {
@@ -467,11 +504,11 @@ private struct NereyeGorunumu: View {
       .frame(height: (Self.satir + 1) * CGFloat(NereyeSecim.enCok) + 3, alignment: .top)
       Divider()
       HStack {
-        Dugme(ad: "Vazgeç", simge: "xmark") { s.vazgec() }
+        Button("Vazgeç") { s.vazgec() }
         Spacer()
         if let b = s.boy { Text(NereyeGorunumu.yaz(b)).font(.caption).foregroundColor(.secondary) }
         Spacer()
-        Dugme(ad: s.neler.isEmpty ? "Git" : "Taşı", simge: "return") { s.onayla() }
+        Button(s.neler.isEmpty ? "Git" : "Taşı") { s.onayla() }
           .disabled(!s.hazir || !s.yerler.indices.contains(s.secili) || s.yerler[s.secili].sigar == false)
       }
       .frame(height: 44)
@@ -484,34 +521,25 @@ private struct NereyeGorunumu: View {
   static func yaz(_ n: Int64) -> String { ByteCountFormatter.string(fromByteCount: n, countStyle: .file) }
 
   private func satir(_ i: Int, _ y: NereyeSecim.Yer) -> some View {
-    let renk: Color = y.sigar == false ? .red : y.sigar == nil ? .gray : .green
+    // Only the small line tells whether there is room, like a light: green or red. Everything else looks as in Finder.
+    let isik: Color = y.sigar == false ? .red : y.sigar == nil ? .secondary : Self.yesil
     return HStack(spacing: 11) {
-      Image(systemName: "folder.fill").font(.system(size: 21)).foregroundColor(renk).frame(width: 28)
+      Group {
+        if let r = s.simgeler[y.yol] { Image(nsImage: r).resizable().interpolation(.high) } else { Color.clear }
+      }
+      .frame(width: 30, height: 30)
       VStack(alignment: .leading, spacing: 1) {
         Text(y.ad).lineLimit(1)
-        Text(y.sigar == false ? "Yer yetmiyor, \(NereyeGorunumu.yaz(y.bos)) boş" : y.aciklama).font(.caption).foregroundColor(y.sigar == false ? .red : .secondary).lineLimit(1).truncationMode(.middle)
+        Text(y.sigar == false ? "Yer yetmiyor, \(NereyeGorunumu.yaz(y.bos)) boş" : y.aciklama).font(.system(size: 11)).foregroundColor(isik).lineLimit(1).truncationMode(.middle)
       }
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 10).frame(height: Self.satir)
-    .background(RoundedRectangle(cornerRadius: 9).fill(renk.opacity(i == s.secili ? 0.2 : 0)).padding(.vertical, 2))
+    .background(RoundedRectangle(cornerRadius: 9).fill(Color.primary.opacity(i == s.secili ? 0.09 : 0)).padding(.vertical, 2))
     .contentShape(Rectangle())
     .onTapGesture { s.onayla(y.yol) }
     .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     .padding(.horizontal, -8)
-  }
-}
-
-/// As the two at the bottom of the list under the helmet. Drawn here, because in a field that doesn't come to the front macOS makes them grey.
-private struct Dugme: View {
-  let ad: String, simge: String, yap: () -> Void
-  @Environment(\.isEnabled) private var olur
-  var body: some View {
-    Button(action: yap) {
-      Label(ad, systemImage: simge).foregroundColor(olur ? .green : .secondary).padding(.horizontal, 9).frame(height: 22)
-        .background(RoundedRectangle(cornerRadius: 7).fill((olur ? Color.green : .gray).opacity(0.12)))
-    }
-    .buttonStyle(.plain)
   }
 }
 

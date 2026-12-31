@@ -58,9 +58,10 @@ npan() { sure 9 osascript -e "tell application \"System Events\" to tell process
 sec() { local l=; for f in "$@"; do l="$l,item \"$f\" of front Finder window"; done; fi_ "select {${l#,}}" >/dev/null; sleep .5; }
 nac() { se 'key code 53 using command down'; sleep 1.2; }
 nyaz() { se "keystroke \"$1\""; sleep 1.5; }
+mkdir -p "$N/etiketli"; fi_ "set label index of (POSIX file \"$N/etiketli\" as alias) to 2" >/dev/null; fi_ "set label index of (POSIX file \"$HOME/Documents/AI Videos\" as alias) to 2" >/dev/null; fi_ "set label index of (POSIX file \"$HOME/Movies/Videos\" as alias) to 5" >/dev/null
 finder_ac "$N"; tus 2; O=$(fi_ 'get id of front Finder window')
 sec h264.mkv vp9.webm n1.txt; nac; [ "$(npan)" = 1 ] || { echo "alan yok: $(npan)"; sudo sample $(pgrep -x "$E") 2 -file /dev/stdout 2>&1 | grep -A70 "main-thread" | cut -c1-200; }; esit "⌘esc alanı açar" "$(npan)" 1; [ "$(npan)" = 1 ] || { H=1; return; }; resim 41-bos; nyaz vid; for q in $(seq 1 20); do gun 1 | grep -q ": vid" && break; sleep .5; done; echo "ilk arama: $q yarım saniye"; resim 42-vid; gun 2; gun 1 | grep -q "Uzak Videos" && iyi "SSD'deki klasör bulunur" || kotu "SSD'deki klasör yok"; gun 1 | grep -q "Cubuk" && kotu "çubuk gösteriliyor" || iyi "küçük çubuk gösterilmez"
-se 'key code 53'; sleep .5; esit "esc kapatır" "$(npan)" 0; esit "esc hiçbir şey taşımaz" "$(ls "$N" | wc -l | tr -d ' ')" 13
+se 'key code 53'; sleep .5; esit "esc kapatır" "$(npan)" 0; esit "esc hiçbir şey taşımaz" "$(ls "$N" | wc -l | tr -d ' ')" 14
 sec n1.txt n2.txt; nac; nyaz "AI vid"; se 'key code 36'; sleep 2; esit "aynı diskte taşır" "$(ls "$HOME/Documents/AI Videos" | tr '\n' ' ')" "n1.txt n2.txt "; ls "$N" | grep -qE 'n[12].txt' && kotu "eskisi kaldı" || iyi "eskisi gitti"
 esit "ek pencere kalmaz" "$(kac 2>/dev/null || fi_ 'count Finder windows')" 1; esit "aynı pencere önde" "$(fi_ 'get id of front Finder window')" "$O"; esit "aynı klasör" "$(yer)" N
 se 'keystroke "z" using command down'; sleep 2; esit "⌘Z geri getirir" "$(ls "$N" | grep -cE 'n[12].txt')" 2
