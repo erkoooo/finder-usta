@@ -25,6 +25,7 @@ P
 cat > $D/bak.swift <<'P'
 import Cocoa
 import Quartz
+import AVFoundation
 import QuickLookThumbnailing
 @objc(Bak) final class Bak: NSViewController, QLPreviewingController {
   override func loadView() { view = NSView() }
@@ -37,6 +38,13 @@ import QuickLookThumbnailing
     view.addSubview(t); var y = 0.0
     let hepsi = (fm.enumerator(at: u, includingPropertiesForKeys: nil)?.allObjects as? [URL]) ?? []
     let alt = NSTextField(wrappingLabelWithString: "alt \(hepsi.count) " + hepsi.map { $0.lastPathComponent }.joined(separator: ", ")); alt.frame = NSRect(x: 20, y: 200, width: 460, height: 90); view.addSubview(alt)
+    var z = 0.0
+    for x in hepsi where ["png", "mov"].contains(x.pathExtension) {
+      let iv = NSImageView(frame: NSRect(x: 10 + z, y: 80, width: 70, height: 60)); z += 75; view.addSubview(iv)
+      let g: CGImage?; var hata = ""
+      if x.pathExtension == "png" { g = CGImageSourceCreateWithURL(x as CFURL, nil).flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 140] as CFDictionary) } } else { do { g = try AVAssetImageGenerator(asset: AVURLAsset(url: x)).copyCGImage(at: .zero, actualTime: nil) } catch { g = nil; hata = "\((error as NSError).code)" } }
+      if let g = g { iv.image = NSImage(cgImage: g, size: .zero) } else { let f = NSTextField(labelWithString: "ben \(x.pathExtension) \(hata)"); f.frame = iv.frame; view.addSubview(f) }
+    }
     for x in hepsi where ["png", "mov", "mkv"].contains(x.pathExtension) {
       let iv = NSImageView(frame: NSRect(x: 10 + y, y: 10, width: 70, height: 60)); y += 75; view.addSubview(iv)
       QLThumbnailGenerator.shared.generateBestRepresentation(for: .init(fileAt: x, size: CGSize(width: 70, height: 60), scale: 2, representationTypes: .thumbnail)) { r, e in DispatchQueue.main.async { if let r = r { iv.image = r.nsImage } else { let f = NSTextField(labelWithString: "\(x.pathExtension) \((e as NSError?)?.code ?? 0)"); f.frame = iv.frame; self.view.addSubview(f) } } }
@@ -50,7 +58,7 @@ bilgi() { cat > "$1/Contents/Info.plist" <<P
 P
 }
 cat > $D/e.ent <<'P'
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.files.user-selected.read-only</key><true/></dict></plist>
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>com.apple.security.app-sandbox</key><true/><key>com.apple.security.files.user-selected.read-only</key><true/><key>com.apple.security.temporary-exception.mach-lookup.global-name</key><array><string>com.apple.quicklook.ThumbnailsAgent</string><string>com.apple.quicklook.thumbnailsagent</string><string>com.apple.quicklook</string></array></dict></plist>
 P
 mkdir -p $A/Contents/MacOS; xcrun swiftc $D/ana.swift -o $A/Contents/MacOS/Dn; bilgi $A Dn $ID APPL ""
 xcrun swiftc -parse-as-library -application-extension -module-name Dugme $D/dugme.swift -Xlinker -e -Xlinker _NSExtensionMain -o $D/dugme 2>&1 | grep error
@@ -80,29 +88,26 @@ sudo mdutil -i on / >/dev/null 2>&1; mkdir -p "$K/ic/çok derin/en dip"; echo x 
 for i in 1 2 3; do mkdir -p $K/ic/f$i; cp $K/resim1.png $K/ic/f$i/x$i.png; done
 pen() { f 'close every window'; f "open (POSIX file \"$1\" as alias)"; sleep 2; f activate; sleep 1; }
 f activate; pen $K; f 'set bounds of front Finder window to {100, 120, 1300, 800}'; sleep 1
-echo "== bas"; for n in 1 2 3; do /tmp/ax bas "Dugme $n"; sleep 1.5; done; cat /tmp/dn.log; screencapture -x "$S/1-bas.png"; se 'get {role, description} of every UI element of window 1 of process "Finder"' | cut -c1-300
-echo "== gerçek tık"; cat > $D/tik.swift <<'P'
-import AppKit
-let a = CommandLine.arguments, p = CGPoint(x: Double(a[1])!, y: Double(a[2])!)
-for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] { CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: .left)?.post(tap: .cghidEventTap); usleep(120000) }
-P
-xcrun swiftc $D/tik.swift -o /tmp/tik; Y=$(se 'get position of (first menu button of toolbar 1 of window 1 of process "Finder" whose description is "Dugme 2")'); echo "yer $Y"; X=${Y%,*}; X=$((${X// }+15)); Y=${Y#*, }; /tmp/tik $X $((Y+15)); sleep 1; screencapture -x "$S/2-tik.png"; cat /tmp/dn.log
-echo "== kapat / aç"; pluginkit -e ignore -i $ID.d2; sleep 3; /tmp/ax cubuk | grep -c Dugme; screencapture -x "$S/3-kapali.png"; pluginkit -e use -i $ID.d2; sleep 4; /tmp/ax cubuk | grep Dugme; screencapture -x "$S/4-acik.png"
-echo "== hedef arama"; mdimport $K; sleep 12; Q0='kMDItemContentTypeTree != "public.folder"'
-for q in "$Q0" 'kMDItemFSName == "*"' 'kMDItemContentTypeTree != "public.folder"cd &amp;&amp; kMDItemFSName == "*"' 'kMDItemContentType != "public.folder"' 'kMDItemFSSize &gt;= 0' '(kMDItemContentTypeTree == "public.item") &amp;&amp; (kMDItemContentType != "public.folder")'; do q2=$(echo "$q" | sed 's/&amp;/\&/g;s/&gt;/>/g'); echo "$q2 : $(mdfind -onlyin $K "$q2" | wc -l)"; done; find $K -type f | wc -l
+
+A_="FXSyncExtensionToolbarItemsAutomaticallyAdded"
+echo "== düğme geri"; defaults read com.apple.finder $A_; pluginkit -e ignore -i $ID.d2; sleep 3; echo "kapalı: $(/tmp/ax cubuk | grep Dugme | tr '\n' ' ')"; defaults read com.apple.finder $A_ | tr '\n' ' '
+defaults write com.apple.finder $A_ -array $ID.d1 $ID.d3; sleep 1; pluginkit -e use -i $ID.d2; sleep 5; echo "listeden silip açınca: $(/tmp/ax cubuk | grep Dugme | tr '\n' ' ')"; f 'make new Finder window'; sleep 2; echo "yeni pencerede: $(/tmp/ax cubuk | grep Dugme | tr '\n' ' ')"; defaults read com.apple.finder $A_ | tr '\n' ' '; defaults read com.apple.finder "NSToolbar Configuration Browser" | tr '\n' ' '
+echo "== hedef arama"; mdimport $K; sleep 14
 ara() { cat > "$D/$1.savedSearch" <<P
-<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CompatibleVersion</key><integer>1</integer><key>RawQuery</key><string>$2</string><key>RawQueryDict</key><dict><key>FinderFilesOnly</key><$4/><key>RawQuery</key><string>$2</string><key>SearchScopes</key><array><string>$3</string></array><key>UserFilesOnly</key><false/></dict><key>SearchCriteria</key><dict><key>FXScopeArrayOfPaths</key><array><string>$3</string></array><key>CurrentFolderPath</key><array><string>$3</string></array><key>RawQuery</key><string>$2</string></dict></dict></plist>
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict><key>CompatibleVersion</key><integer>1</integer><key>RawQuery</key><string>$2</string><key>RawQueryDict</key><dict><key>FinderFilesOnly</key><$4/><key>RawQuery</key><string>$2</string><key>SearchScopes</key><array><string>$3</string></array><key>UserFilesOnly</key><$4/></dict><key>SearchCriteria</key><dict><key>FXScopeArrayOfPaths</key><array><string>$3</string></array><key>CurrentFolderPath</key><array><string>$3</string></array>$5</dict></dict></plist>
 P
 }
-
-n=0; for q in 'kMDItemContentType != "public.folder"' '(kMDItemContentTypeTree != "public.folder"cd)' 'true' 'kMDItemFSName == "*"'; do n=$((n+1)); ara "duz$n" "$(echo "$q" | sed 's/"/\&quot;/g')" $K true; SetFile -a E "$D/duz$n.savedSearch"; done
-for n in 1 2 3 4; do pen $K; W=$(f 'get id of front Finder window'); f "set target of front Finder window to (POSIX file \"$D/duz$n.savedSearch\" as alias)"; sleep 4; echo "önce $W sonra $(f 'get {id, name} of every Finder window')"; f 'get POSIX path of (target of front Finder window as alias)'; screencapture -x "$S/5-hedef$n.png"; done
-f 'set current view of front Finder window to list view'; sleep 2; screencapture -x "$S/6-liste.png"; se 'keystroke "[" using command down'; sleep 2; f 'get {id, name} of every Finder window'; screencapture -x "$S/7-geri.png"
-echo "== sıra"; pen $K; sirala() { /tmp/ax menu | awk '/^    Sort By/{a=1;next} /^    [^ ]/{a=0} a' | grep "✓"; }
-for v in icon list; do f "set current view of front Finder window to $v view"; sleep 1.5; echo "$v önce: $(sirala)"; /tmp/ax menu | awk '/^    Sort By/{a=1;next} /^    [^ ]/{a=0} a'; se 'keystroke "4" using {command down, option down, control down}'; sleep 1.5; echo "sonra: $(sirala)"; screencapture -x "$S/8-$v.png"; se 'keystroke "4" using {command down, option down, control down}'; sleep 1; screencapture -x "$S/8-$v-2.png"; se 'keystroke "1" using {command down, option down, control down}'; sleep 1; echo "geri: $(sirala)"; done
-echo "== klasör yap, taşı, geri al"; H=~/H; mkdir -p $H; echo 1 > $H/a.txt; echo 2 > $H/b.txt; pen $H
-f "make new folder at (POSIX file \"$H\" as alias) with properties {name:\"Yeni ş\"}"; f "move {POSIX file \"$H/a.txt\" as alias, POSIX file \"$H/b.txt\" as alias} to (POSIX file \"$H/Yeni ş\" as alias)"; sleep 1; find $H; for i in 1 2; do se 'keystroke "z" using command down'; sleep 2; echo "z$i"; find $H; done
-echo "== boşalt, geri al"; mkdir -p $H/B/x/y $H/B/z; echo 1 > $H/B/1.txt; echo 2 > $H/B/x/2.txt; echo 3 > $H/B/x/y/3.txt; echo 4 > $H/B/z/4.txt; pen $H
-f "move {POSIX file \"$H/B/1.txt\" as alias, POSIX file \"$H/B/x/2.txt\" as alias, POSIX file \"$H/B/x/y/3.txt\" as alias, POSIX file \"$H/B/z/4.txt\" as alias} to (POSIX file \"$H\" as alias)"; f "delete (POSIX file \"$H/B\" as alias)"; sleep 1; find $H; for i in 1 2; do se 'keystroke "z" using command down'; sleep 2.5; echo "z$i"; find $H; done; screencapture -x "$S/9-geri.png"
-echo "== ad ver"; for y in $H ~/Desktop; do pen $y; [ $y = ~/Desktop ] && f 'close every window'; touch "$y/Yeni.txt"; f "select (POSIX file \"$y/Yeni.txt\" as alias)"; sleep 0.5; se 'key code 36'; sleep 1; se 'keystroke "deneme"'; se 'key code 36'; sleep 1; ls $y; done
+RQ() { echo "<key>FXCriteriaSlices</key><array><dict><key>criteria</key><array><string>com_apple_RawQueryAttribute</string><integer>104</integer></array><key>displayValues</key><array><string>Raw Query</string><string>$1</string></array><key>rowType</key><integer>0</integer><key>subrows</key><array/></dict></array><key>FXScope</key><integer>1396920174</integer>"; }
+n=0; dene() { n=$((n+1)); q=$(echo "$1" | sed 's/&/\&amp;/g;s/"/\&quot;/g'); ara "duz$n" "$q" $K $2 "$3"; pen $K; f "set target of front Finder window to (POSIX file \"$D/duz$n.savedSearch\" as alias)" >/dev/null; f 'set current view of front Finder window to list view' >/dev/null; sleep 3; screencapture -x "$S/5-$n.png"; echo "$n mdfind $(mdfind -onlyin $K "$1" | wc -l) pencere $(/tmp/ax satir)  $1 $2"; }
+sed -i '' 's|^if ne == "menu"|if ne == "satir" { var s = 0; if let w = (al(f, kAXWindowsAttribute) as? [AXUIElement])?.first { gez(w, 0) { e, n in if y(e, kAXRoleAttribute) == "AXRow", y(e, kAXSubroleAttribute) == "AXOutlineRow" { s += 1 }; return n < 9 } }; print(s) }\n&|' $D/ax.swift; xcrun swiftc $D/ax.swift -o /tmp/ax 2>&1 | grep error
+dene 'kMDItemContentTypeTree == "public.movie"' true ""
+dene 'kMDItemContentTypeTree != "public.folder"' false ""
+dene 'kMDItemContentTypeTree == "public.item"' true ""
+dene 'kMDItemContentTypeTree == "public.data"' true ""
+dene '(kMDItemContentTypeTree == "public.item") && (kMDItemContentType != "public.folder")' true ""
+dene 'kMDItemContentTypeTree == "public.data" || kMDItemContentTypeTree == "com.apple.package"' true ""
+dene 'kMDItemFSSize >= 0' true ""
+dene '(kMDItemContentTypeTree == "public.data")' true "$(RQ '(kMDItemContentTypeTree == &quot;public.data&quot;)')"
+dene '(kMDItemContentType != "public.folder")' true "$(RQ '(kMDItemContentType != &quot;public.folder&quot;)')"
 echo "== boşluk: küçük resimler"; pen $K; f 'select item "ic" of front Finder window'; sleep 1; se 'keystroke " "'; sleep 6; screencapture -x "$S/a-klasor.png"; se 'key code 53'
+log show --last 1m --predicate 'process == "Bak" OR (process == "kernel" AND eventMessage CONTAINS "Bak(")' --style compact | grep -iE "deny|sandbox" | cut -c1-250 | sort -u -k6 | head -20
