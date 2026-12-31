@@ -60,7 +60,7 @@ final class Nereye {
   private let betik = Betik(Nereye.metin), izci: Izci
   private var musluklar = [CFMachPort](), dongu: CFRunLoop?, uyari: NSObjectProtocol?, son = [String: NereyeKurali.Son]()
   private var panel: NereyePaneli?, tiklama: Any?
-  private var tasiniyor = false
+  private var tasiniyor = false, pano = 0
   private(set) var calisiyor = false
 
   init(_ izci: Izci) {
@@ -165,7 +165,9 @@ final class Nereye {
     izci.beklet(true)
     let p = NSPasteboard.general
     p.clearContents()
-    guard p.writeObjects(kalan.map { NSURL(fileURLWithPath: $0) }), let n = betik.cagir("ac", [.init(string: yol)])?.int32Value else { return bitti(nil, "pencere açılmadı") }
+    let yazildi = p.writeObjects(kalan.map { NSURL(fileURLWithPath: $0) })
+    pano = p.changeCount
+    guard yazildi, let n = betik.cagir("ac", [.init(string: yol)])?.int32Value else { return bitti(nil, "pencere açılmadı") }
     yapistir(n, yol, kalan, 0)
   }
 
@@ -179,6 +181,8 @@ final class Nereye {
       guard hazir, betik.cagir("yer", [.init(int32: n)])?.stringValue.map(Nereye.duz) == yol else {
         return deneme < 25 ? yapistir(n, yol, neler, deneme + 1) : bitti(n, "pencere öne gelmedi")
       }
+      // Something else was copied in this moment? Then that would be pasted.
+      guard NSPasteboard.general.changeCount == pano else { return bitti(n, "pano değişti") }
       let k = CGEventSource(stateID: .privateState)
       for basili in [true, false] { let t = CGEvent(keyboardEventSource: k, virtualKey: 9, keyDown: basili); t?.flags = [.maskCommand, .maskAlternate]; t?.post(tap: .cgSessionEventTap) }
       basladiMi(n, yol, neler, 0)
@@ -214,7 +218,7 @@ final class NereyeSecim: ObservableObject {
   }
   @Published var yazi = "" { didSet { if yazi != oldValue { ara() } } }
   @Published private(set) var yerler = [Yer]()
-  @Published var secili = 0
+  @Published private(set) var secili = 0
   @Published private(set) var resimler = [NSImage?]()
   @Published private(set) var boy: Int64?
   let neler: [String]
@@ -227,6 +231,7 @@ final class NereyeSecim: ObservableObject {
     (self.neler, self.son) = (neler, son)
     ara()
     guard !neler.isEmpty else { return }
+    // Nothing is known to fit before the size is known, except on the same disk.
     DispatchQueue.global(qos: .userInitiated).async { [weak self] in
       let b = neler.reduce(Int64(0)) { $0 + NereyeSecim.boyu($1) }
       DispatchQueue.main.async { self?.boy = b; self?.ara() }
@@ -253,71 +258,91 @@ final class NereyeSecim: ObservableObject {
     return t
   }
 
-  func gez(_ n: Int) { if !yerler.isEmpty { secili = min(max(0, secili + n), yerler.count - 1) } }
+  /// Does the list belong to what is written? Until then nothing may be chosen, or a quick Enter would take a folder of the word before.
+  @Published private(set) var hazir = false
+  private var bekleyenOnay = false
 
-  func onayla(_ i: Int? = nil) {
-    let i = i ?? secili
-    guard yerler.indices.contains(i) else { return NSSound.beep() }
+  func gez(_ n: Int) { if hazir, !yerler.isEmpty { secili = min(max(0, secili + n), yerler.count - 1) } }
+
+  func onayla(_ yol: String? = nil) {
+    // Enter came before the list: it counts as soon as the list is there.
+    guard hazir else { if yol == nil { bekleyenOnay = true }; return }
+    guard let i = yol.map({ y in yerler.firstIndex { $0.yol == y } }) ?? secili, yerler.indices.contains(i) else { return NSSound.beep() }
     secili = i
-    // Red: there is no room, so nothing is moved.
-    guard yerler[i].sigar != false else { return NSSound.beep() }
+    // Red: there is no room, so nothing is moved. Grey: not known yet.
+    guard let s = yerler[i].sigar else { bekleyenOnay = true; return }
+    guard s else { return NSSound.beep() }
     sec(yerler[i].yol)
   }
 
+  private var bulunan = (yazi: "", yollar: [String]())
+
+  /// Shows the folders known already at once, and what macOS finds a moment later, below them. What is on the screen never changes its place under the finger.
   private func ara() {
     sira += 1
-    let no = sira, a = yazi, son = son, neler = neler, boy = boy, ev = ev
+    (hazir, bekleyenOnay) = (gosterilen == yazi, gosterilen == yazi && bekleyenOnay)
+    let no = sira, a = yazi, bos = a.trimmingCharacters(in: .whitespaces).isEmpty, son = son, neler = neler, boy = neler.isEmpty ? 0 : boy, ev = ev
+    let once = gosterilen == yazi ? yerler.map { $0.yol } : [], eski = bulunan
     kuyruk.async { [weak self] in
       guard self?.sira == no else { return }
-      let m = FileManager.default
+      let m = FileManager.default, simdi = Date().timeIntervalSince1970
       let bilinen = [.desktopDirectory, .downloadsDirectory, .documentDirectory, .moviesDirectory, .picturesDirectory, .musicDirectory].compactMap { m.urls(for: $0, in: .userDomainMask).first?.path }
       let diskler = NereyeSecim.diskler()
-      var hepsi = Array(son.keys) + bilinen + diskler.keys
-      if a.trimmingCharacters(in: .whitespaces).count > 1 { hepsi += NereyeSecim.spotlight(a) }
-      let tamam = hepsi.filter { y in
+      let olur = { (y: String) -> Bool in
         guard NereyeKurali.uygun(y, ev: ev), NereyeKurali.olur(y, neler) else { return false }
         // Only disks that belong to the Mac. No sticks.
-        if y.hasPrefix("/Volumes/") { return diskler.keys.contains { y == $0 || y.hasPrefix($0 + "/") } }
-        return true
+        return !y.hasPrefix("/Volumes/") || diskler.contains { y == $0 || y.hasPrefix($0 + "/") }
       }
-      // Without a word: what was used last, then the usual folders in their usual order
-      let simdi = Date().timeIntervalSince1970
-      let r: [String]
-      if a.trimmingCharacters(in: .whitespaces).isEmpty {
-        let once = NereyeKurali.sirala(tamam.filter { son[$0] != nil }, "", son, simdi, enCok: 20)
-        r = once + (bilinen + diskler.keys.sorted()).filter { tamam.contains($0) && !once.contains($0) }
-      } else { r = NereyeKurali.sirala(tamam, a, son, simdi, enCok: 20) }
-      var y = [Yer]()
-      for yol in r where y.count < NereyeSecim.enCok {
-        var k: ObjCBool = false
-        guard m.fileExists(atPath: yol, isDirectory: &k), k.boolValue, m.isWritableFile(atPath: yol) else { continue }
-        y.append(NereyeSecim.yer(yol, neler, boy, ev))
+      let listele = { (yollar: [String], once: [Yer]) -> [Yer] in
+        var y = once
+        for yol in yollar where y.count < NereyeSecim.enCok && !y.contains(where: { $0.yol == yol }) {
+          var k: ObjCBool = false
+          guard m.fileExists(atPath: yol, isDirectory: &k), k.boolValue, m.isWritableFile(atPath: yol) else { continue }
+          y.append(NereyeSecim.yer(yol, neler, boy, ev))
+        }
+        return y
       }
-      let sonuc = y
+      let eldeki = (Array(son.keys) + bilinen + diskler).filter(olur)
+      var ilk = listele(once, [])
+      if bos {
+        // Without a word: what was used last, then the usual folders in their usual order
+        ilk = listele(NereyeKurali.sirala(eldeki.filter { son[$0] != nil }, "", son, simdi, enCok: 20) + (bilinen + diskler).filter(olur), ilk)
+        return DispatchQueue.main.async { self?.goster(no, a, ilk, true) }
+      }
+      ilk = listele(NereyeKurali.sirala(eldeki, a, son, simdi, enCok: 20), ilk)
+      // Without any, the list waits for macOS.
+      if !ilk.isEmpty { DispatchQueue.main.async { self?.goster(no, a, ilk, ilk.count == NereyeSecim.enCok) } }
+      let s = eski.yazi == a ? eski.yollar : NereyeSecim.spotlight(a)
+      let hepsi = listele(NereyeKurali.sirala(s.filter(olur) + eldeki, a, son, simdi, enCok: 40), ilk)
       DispatchQueue.main.async {
-        guard let self = self, self.sira == no else { return }
-        let eski = self.yerler.indices.contains(self.secili) ? self.yerler[self.secili].yol : nil
-        self.yerler = sonuc
-        // The same word, only the room is known now: the choice stays.
-        if a == self.gosterilen, let e = eski, let i = sonuc.firstIndex(where: { $0.yol == e }) { self.secili = i } else { self.secili = 0 }
-        self.gosterilen = a
-        iz("nereye yerler: \(a) -> \(sonuc.map { "\($0.yol) \($0.sigar.map { $0 ? "yeşil" : "kırmızı" } ?? "?")" })")
+        if self?.yazi == a { self?.bulunan = (a, s) }
+        self?.goster(no, a, hepsi, true)
       }
     }
   }
-  private var gosterilen = ""
+  private var gosterilen: String?
+
+  private func goster(_ no: Int, _ a: String, _ l: [Yer], _ bitti: Bool) {
+    guard sira == no, yazi == a else { return }
+    let onceki = gosterilen == a && yerler.indices.contains(secili) ? yerler[secili].yol : nil
+    yerler = l
+    secili = onceki.flatMap { y in l.firstIndex { $0.yol == y } } ?? 0
+    (gosterilen, hazir) = (a, true)
+    if bitti { iz("nereye yerler: \(a) -> \(l.map { "\($0.yol) \($0.sigar.map { $0 ? "yeşil" : "kırmızı" } ?? "?")" })") }
+    if bekleyenOnay { bekleyenOnay = false; onayla() }
+  }
 
   /// The disks under /Volumes that may be offered
-  private static func diskler() -> [String: Bool] {
+  private static func diskler() -> [String] {
     let k: Set<URLResourceKey> = [.volumeIsRemovableKey, .volumeIsReadOnlyKey, .volumeTotalCapacityKey, .volumeIsLocalKey]
-    var r = [String: Bool]()
+    var r = [String]()
     for u in FileManager.default.mountedVolumeURLs(includingResourceValuesForKeys: Array(k), options: [.skipHiddenVolumes]) ?? [] where u.path.hasPrefix("/Volumes/") {
       guard let d = try? u.resourceValues(forKeys: k), d.volumeIsReadOnly != true, d.volumeIsLocal != false else { continue }
       // Some cases for SSDs call themselves removable too, but no stick is that big.
       if d.volumeIsRemovable == true, d.volumeTotalCapacity ?? 0 < 240_000_000_000 { continue }
-      r[u.path] = true
+      r.append(u.path)
     }
-    return r
+    return r.sorted()
   }
 
   /// Is this the disk of the files already? Then moving needs no room at all.
@@ -359,7 +384,8 @@ final class NereyePaneli: NSPanel {
     (isOpaque, backgroundColor, hasShadow, level, hidesOnDeactivate) = (false, .clear, true, .floating, false)
     collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
     title = "Nereye"
-    let v = NSVisualEffectView(), h = NSHostingView(rootView: NereyeGorunumu(s: s))
+    // The same light ground as under the helmet. The bare material is a shade darker in a window of its own.
+    let v = NSVisualEffectView(), h = NSHostingView(rootView: NereyeGorunumu(s: s).background(Color(nsColor: .windowBackgroundColor).opacity(0.55)))
     (v.material, v.blendingMode, v.state) = (.popover, .behindWindow, .active)
     v.wantsLayer = true
     let r: CGFloat = 16
@@ -389,9 +415,8 @@ private struct NereyeGorunumu: View {
 
   var body: some View {
     VStack(spacing: 0) {
-      HStack(spacing: 10) {
-        Text(s.baslik).font(.system(size: 20, weight: .bold))
-        Spacer(minLength: 0)
+      ZStack(alignment: .trailing) {
+        Text(s.baslik).font(.system(size: 20, weight: .bold)).frame(maxWidth: .infinity)
         HStack(spacing: -9) {
           ForEach(Array(s.resimler.enumerated()), id: \.offset) { _, r in
             (r.map { Image(nsImage: $0) } ?? Image(systemName: "doc.fill")).resizable().scaledToFit().frame(width: 34, height: 26).clipShape(RoundedRectangle(cornerRadius: 4)).shadow(color: .black.opacity(0.25), radius: 1.5, y: 1)
@@ -407,20 +432,24 @@ private struct NereyeGorunumu: View {
       .frame(height: 44)
       Divider()
       ZStack(alignment: .top) {
-        if s.yerler.isEmpty { Text("Böyle bir klasör yok.").foregroundColor(.secondary).frame(height: Self.satir) }
+        if s.yerler.isEmpty, s.hazir { Text("Böyle bir klasör yok.").foregroundColor(.secondary).frame(height: Self.satir) }
         VStack(spacing: 0) {
-          ForEach(Array(s.yerler.enumerated()), id: \.element.id) { i, y in satir(i, y) }
+          ForEach(Array(s.yerler.enumerated()), id: \.element.id) { i, y in
+            satir(i, y)
+            if i < s.yerler.count - 1 { Divider() }
+          }
         }
+        .opacity(s.hazir ? 1 : 0.35)
       }
-      .frame(height: Self.satir * CGFloat(NereyeSecim.enCok) + 8, alignment: .center)
+      .frame(height: (Self.satir + 1) * CGFloat(NereyeSecim.enCok) + 3, alignment: .top)
       Divider()
       HStack {
-        Button("Vazgeç") { s.vazgec() }
+        Dugme(ad: "Vazgeç", simge: "xmark") { s.vazgec() }
         Spacer()
         if let b = s.boy { Text(NereyeGorunumu.yaz(b)).font(.caption).foregroundColor(.secondary) }
         Spacer()
-        Button(s.neler.isEmpty ? "Git" : "Taşı") { s.onayla() }
-          .disabled(!s.yerler.indices.contains(s.secili) || s.yerler[s.secili].sigar == false)
+        Dugme(ad: s.neler.isEmpty ? "Git" : "Taşı", simge: "return") { s.onayla() }
+          .disabled(!s.hazir || !s.yerler.indices.contains(s.secili) || s.yerler[s.secili].sigar == false)
       }
       .frame(height: 44)
     }
@@ -440,14 +469,26 @@ private struct NereyeGorunumu: View {
         Text(y.sigar == false ? "Yer yetmiyor, \(NereyeGorunumu.yaz(y.bos)) boş" : y.aciklama).font(.caption).foregroundColor(y.sigar == false ? .red : .secondary).lineLimit(1).truncationMode(.middle)
       }
       Spacer(minLength: 0)
-      if i == s.secili { Image(systemName: "return").foregroundColor(.secondary) }
     }
     .padding(.horizontal, 10).frame(height: Self.satir)
-    .background(RoundedRectangle(cornerRadius: 9).fill(renk.opacity(i == s.secili ? 0.2 : 0)))
+    .background(RoundedRectangle(cornerRadius: 9).fill(renk.opacity(i == s.secili ? 0.2 : 0)).padding(.vertical, 2))
     .contentShape(Rectangle())
-    .onTapGesture { s.onayla(i) }
+    .onTapGesture { s.onayla(y.yol) }
     .accessibilityElement(children: .combine).accessibilityAddTraits(.isButton)
     .padding(.horizontal, -8)
+  }
+}
+
+/// As the two at the bottom of the list under the helmet. Drawn here, because in a field that doesn't come to the front macOS makes them grey.
+private struct Dugme: View {
+  let ad: String, simge: String, yap: () -> Void
+  @Environment(\.isEnabled) private var olur
+  var body: some View {
+    Button(action: yap) {
+      Label(ad, systemImage: simge).foregroundColor(olur ? .green : .secondary).padding(.horizontal, 9).frame(height: 22)
+        .background(RoundedRectangle(cornerRadius: 7).fill((olur ? Color.green : .gray).opacity(0.12)))
+    }
+    .buttonStyle(.plain)
   }
 }
 
