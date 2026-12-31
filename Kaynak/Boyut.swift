@@ -98,7 +98,10 @@ final class Boyut {
       let a = NSWorkspace.OpenConfiguration()
       a.activates = false
       UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "finderAcildi")
-      if NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).isEmpty { NSWorkspace.shared.openApplication(at: u, configuration: a) }
+      // Opened too soon, macOS still takes the old one for running and says "Finder is not open anymore".
+      let calisan = { !NSRunningApplication.runningApplications(withBundleIdentifier: Izci.finderKimligi).isEmpty }
+      for _ in 0..<15 where !calisan() { usleep(100_000) }
+      if !calisan() { NSWorkspace.shared.openApplication(at: u, configuration: a) }
       DispatchQueue.main.async { geriAc(yollar, finder, 12) }
     }
   }
