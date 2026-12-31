@@ -1,0 +1,72 @@
++ set +x
+26.7.3
+20 |       if x.pathExtension == "png" { g = CGImageSourceCreateWithURL(x as CFURL, nil).flatMap { CGImageSourceCreateThumbnailAtIndex($0, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: 140] as CFDictionary) } } else { do { g = try AVAssetImageGenerator(asset: AVURLAsset(url: x)).copyCGImage(at: .zero, actualTime: nil) } catch { g = nil; hata = "\((error as NSError).code)" } }
++    local.dn.app.d3(1)	B7967370-A81F-4CDE-BD9E-B5E540F4BCA1	2026-12-31 16:22:17 +0000	/Applications/Dn.app/Contents/PlugIns/D3.appex
++    local.dn.app.d2(1)	8146CE0A-2C45-465A-9A3C-5AFED6377F9D	2026-12-31 16:22:17 +0000	/Applications/Dn.app/Contents/PlugIns/D2.appex
++    local.dn.app.d1(1)	7E17A2FC-C42B-4793-84BA-D9300A09DFDB	2026-12-31 16:22:16 +0000	/Applications/Dn.app/Contents/PlugIns/D1.appex
++    local.dn.app.bak(1)	DD776311-AD1F-45F3-AF01-DB0E79DFBBFF	2026-12-31 16:22:17 +0000	/Applications/Dn.app/Contents/PlugIns/Bak.appex
+== çubuk ayarı önce
+2026-12-31 16:23:01.843 defaults[4169:18000] 
+The domain/default pair of (com.apple.finder, NSToolbar Configuration Browser) does not exist
+
+100, 120, 1300, 800
+== hedef arama
+
+100, 120, 1300, 800
+list view
+klasör: satır 29 77, K | 6
+open: satır 22 82, 77, Düz K.savedSearch, K | 14
+
+100, 120, 1300, 800
+list view
+uzun bekle: satır 23 86, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+geri ileri: satır 23 91, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+touch: satır 23 98, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+yeniden yaz: satır 23 107, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+document file Düz K.savedSearch of folder dn of folder tmp of item private of startup disk
+file: satır 23 112, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+folder dn of folder tmp of item private of startup disk
+document file Düz K.savedSearch of folder dn of folder tmp of item private of startup disk
+seç cmdO: satır 22 117, Düz K.savedSearch | 14
+seç cmdO geri: satır 33 117, dn | 10
+
+100, 120, 1300, 800
+list view
+document file Düz K.savedSearch of folder dn of folder tmp of item private of startup disk
+125, 124, dn, K
+
+100, 120, 1300, 800
+list view
+Saved Searches: satır 23 126, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+icon view
+list view
+görünüm değiş: satır 23 131, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+29:55: execution error: Finder got an error: Finder window 1 doesn’t understand the “update” message. (-1708)
+update: satır 23 138, Düz K.savedSearch | 0
+
+100, 120, 1300, 800
+list view
+open -a: satır 22 144, 143, Düz K.savedSearch, K | 14
+2026-12-31 16:26:02.081 defaults[8568:32079] 
+The domain/default pair of (com.apple.finder, FinderSpawnTab) does not exist
