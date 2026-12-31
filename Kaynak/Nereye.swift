@@ -166,15 +166,12 @@ final class Nereye {
       DispatchQueue.main.async {
         switch s {
         case .tamam: iz("nereye: taşındı")
+        case .durduruldu: iz("nereye: durduruldu")
         case .pencere: self?.pencereyle(yol, kalan)
         case .yarim(let n):
           gunluk("nereye: yarım kaldı: \(n)")
-          let a = NSAlert()
-          a.messageText = "Taşıma tamamlanmadı"
-          a.informativeText = "Hiçbir dosya kaybolmadı. Hedefe tam ulaşmayan dosyaların aslı eski yerinde duruyor."
-          a.addButton(withTitle: "Tamam")
-          a.window.level = .floating
-          a.runModal()
+          // Shown by macOS, so nothing here waits for the click.
+          CFUserNotificationDisplayNotice(0, kCFUserNotificationNoteAlertLevel, nil, nil, nil, "Taşıma tamamlanmadı" as CFString, "Hiçbir dosya kaybolmadı. Hedefe tam ulaşmayan dosyaların aslı eski yerinde duruyor." as CFString, "Tamam" as CFString)
         }
       }
     }

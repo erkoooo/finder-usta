@@ -7,6 +7,8 @@ enum Tasi {
     case tamam
     /// Better left to Finder's own ⌥⌘V: something there has the same name, or this app may not look at the files.
     case pencere
+    /// Finder was stopped by hand. The originals are all still in their place.
+    case durduruldu
     /// Not everything arrived. All originals are still in their place.
     case yarim(String)
   }
@@ -128,9 +130,13 @@ enum Tasi {
     do { cevap = try e.sendEvent(options: [.waitForReply, .canInteract], timeout: 7 * 86400) } catch { return .yarim("\(error)") }
     if let n = cevap.paramDescriptor(forKeyword: AEKeyword(keyErrorNumber))?.int32Value, n != 0 { return .yarim("Finder \(n)") }
     // Stopped by hand, Finder still says that all went well. So its word counts for nothing here.
-    if let y = neler.first(where: { bilgi(klasor + "/" + ($0 as NSString).lastPathComponent) == nil }) { return .yarim(y) }
+    if neler.contains(where: { bilgi(klasor + "/" + ($0 as NSString).lastPathComponent) == nil }) { return .durduruldu }
     if uzak.isEmpty { return .tamam }
-    if let y = eksik(uzak, klasor) { return .yarim(y) }
+    if let y = eksik(uzak, klasor) {
+      let kok = uzak.map { ($0[0].yol as NSString).deletingLastPathComponent }.first { y.hasPrefix($0) } ?? ""
+      let asil = bilgi(y), h = bilgi(klasor + y.dropFirst(kok.count))
+      return h == nil || h!.boy < (asil?.boy ?? 0) ? .durduruldu : .yarim(y)
+    }
     // Really on the disk, not only on its way there
     let d = open(klasor, O_RDONLY)
     guard d >= 0 else { return .yarim(klasor) }
