@@ -113,7 +113,8 @@ final class Durum: ObservableObject {
     dugmeler.acik = acik.intersection(Dugmeler.hepsi)
     cevir(tus && finder && !dugmeler.acik.isEmpty, dugmeler.calisiyor, dugmeler.basla, dugmeler.dur)
     let ek = { (id: String, ac: () -> Void, kapat: () -> Void) in
-      let olsun = etkin && self.acik.contains(id)
+      // A button stays where the person has put it while the app is only paused.
+      let olsun = (Ekler.dugmeler[id] == nil ? etkin : self.etkin) && self.acik.contains(id)
       if self.ekAcik[id] != olsun { self.ekAcik[id] = olsun; if olsun { ac() } else { kapat() } }
     }
     for (id, adlar) in [("video", Ekler.video), ("bosalt", Ekler.bosalt), ("onklasor", Ekler.klasor), ("onzip", Ekler.zip)] { ek(id, { Ekler.ac(adlar) }, { Ekler.kapat(adlar) }) }

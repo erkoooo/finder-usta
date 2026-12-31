@@ -35,10 +35,11 @@ final class Yapistir {
     guard let s = p.string(forType: .string), !s.isEmpty else { return true }
     return PanoKurali.sadeceAdres(s)
   }
+  /// Looks only at the kinds, not at what is in it: macOS may ask the person for that, and a key can't wait for the answer.
   private static func varMi(_ p: NSPasteboard) -> Bool {
     let t = Set((p.types ?? []).map { $0.rawValue })
     if !t.isDisjoint(with: ["public.file-url", "NSFilenamesPboardType", "com.apple.finder.node"]) { return false }
-    return resimMi(p) || !(p.string(forType: .string) ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    return !t.isDisjoint(with: turler) || t.contains("public.utf8-plain-text")
   }
 
   private func yap() {
@@ -47,7 +48,7 @@ final class Yapistir {
     guard Yapistir.varMi(p), let y = betik.cagir("yer", [])?.stringValue, access(y, W_OK) == 0 else { return NSSound.beep() }
     let klasor = URL(fileURLWithPath: y, isDirectory: true)
     guard Yapistir.resimMi(p) else {
-      guard let s = p.string(forType: .string) else { return NSSound.beep() }
+      guard let s = p.string(forType: .string), s.contains(where: { !$0.isWhitespace }) else { return NSSound.beep() }
       kuyruk.async { self.yaz(Data(s.utf8), PanoKurali.ad(s) ?? "Metin", "txt", klasor) }
       return
     }
