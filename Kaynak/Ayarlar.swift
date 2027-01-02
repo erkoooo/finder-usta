@@ -26,6 +26,7 @@ struct Ozellik: Identifiable {
       .init(id: "kes", ad: "Kes ve taşı", aciklama: "⌘X dosyayı keser, ⌘V bulunduğun klasöre taşır.", hazir: true),
       .init(id: "yapistir", ad: "Resim ve metin yapıştır (⌘V)", aciklama: "Kopyalanan resmi, asıl biçimi ve boyutuyla, dosya olarak klasöre koyar. Metin TXT olur.", hazir: true),
       .init(id: "kapanan", ad: "Kapanan pencereyi geri aç (⇧⌘T)", aciklama: "Son kapattığın Finder penceresini açar, bir daha basınca ondan öncekini.", hazir: true),
+      .init(id: "medya", ad: "Sağ tıkla medya bilgisi", aciklama: "Video ve ses dosyalarının codec, çözünürlük, bit hızı gibi bütün teknik bilgilerini gösterir.", hazir: true),
       .init(id: "bosalt", ad: "Sağ tıkla klasörü boşalt", aciklama: "Klasörün ve alt klasörlerinin içindeki bütün dosyaları, klasörün durduğu yere çıkarır. Önce sorar, iki kez ⌘Z geri alır.", hazir: true),
       .init(id: "txt", ad: "Sağ tıkla yeni TXT", aciklama: "Ad sormadan boş bir TXT dosyası oluşturur. Aynı ad varsa sonuna 2, 3 diye numara ekler.", hazir: true),
       .init(id: "ust", ad: "Çift tıkla, üst klasöre çık", aciklama: "Penceredeki boş bir yere çift tıklayınca üst klasöre geçer.", hazir: true),
@@ -58,13 +59,13 @@ final class Durum: ObservableObject {
   @Published private(set) var missionHata: String?
   let izci: Izci
   private let masaustu = Masaustu(), kes = Kes(), ust = Ust(), txt = YeniTxt(), birlestir = Birlestir(), usb = Usb()
-  private let yapistir = Yapistir(), bosalt = Bosalt(), dugmeler = Dugmeler()
+  private let yapistir = Yapistir(), bosalt = Bosalt(), medya = Medya(), dugmeler = Dugmeler()
   private lazy var nereye = Nereye(izci)
   private lazy var kapanan = SonKapanan(izci)
   private var saat: Timer?, ilk = true, ekAcik = [String: Bool]()
 
   init() {
-    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true, "nereye": true, "yapistir": true, "kapanan": true, "bosalt": true, "onklasor": true, "onzip": true, "duz": true, "filmler": true, "yeniler": true, "gizli": true])
+    d.register(defaults: ["etkin": true, "gorunum": true, "yilan": true, "son": true, "boyut": true, "kes": true, "ust": true, "txt": true, "birlestir": true, "usb": true, "video": true, "nereye": true, "yapistir": true, "kapanan": true, "bosalt": true, "medya": true, "onklasor": true, "onzip": true, "duz": true, "filmler": true, "yeniler": true, "gizli": true])
     etkin = d.bool(forKey: "etkin")
     acik = Set(Ozellik.bolumler.flatMap { $0.1 }.filter { $0.hazir && UserDefaults.standard.bool(forKey: $0.id) }.map { $0.id })
     let klasor = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Finder Usta")
@@ -109,6 +110,7 @@ final class Durum: ObservableObject {
     if ilk, !acik.contains("txt") { Ekler.kapat(Ekler.menu) }
     cevir(tus && finder && acik.contains("yapistir"), yapistir.calisiyor, yapistir.basla, yapistir.dur)
     cevir(tus && finder && acik.contains("kapanan"), kapanan.calisiyor, kapanan.basla, kapanan.dur)
+    cevir(etkin && acik.contains("medya"), medya.calisiyor, medya.basla, medya.dur)
     cevir(etkin && finder && acik.contains("bosalt"), bosalt.calisiyor, bosalt.basla, bosalt.dur)
     dugmeler.acik = acik.intersection(Dugmeler.hepsi)
     cevir(tus && finder && !dugmeler.acik.isEmpty, dugmeler.calisiyor, dugmeler.basla, dugmeler.dur)
@@ -117,7 +119,7 @@ final class Durum: ObservableObject {
       let olsun = (Ekler.dugmeler[id] == nil ? etkin : self.etkin) && self.acik.contains(id)
       if self.ekAcik[id] != olsun { self.ekAcik[id] = olsun; if olsun { ac() } else { kapat() } }
     }
-    for (id, adlar) in [("video", Ekler.video), ("bosalt", Ekler.bosalt), ("onklasor", Ekler.klasor), ("onzip", Ekler.zip)] { ek(id, { Ekler.ac(adlar) }, { Ekler.kapat(adlar) }) }
+    for (id, adlar) in [("video", Ekler.video), ("bosalt", Ekler.bosalt), ("medya", ["FinderUstaMedya"]), ("onklasor", Ekler.klasor), ("onzip", Ekler.zip)] { ek(id, { Ekler.ac(adlar) }, { Ekler.kapat(adlar) }) }
     // In this order they stand in the toolbar.
     for id in Dugmeler.hepsi { if let ad = Ekler.dugmeler[id] { ek(id, { Ekler.dugmeAc(ad) }, { Ekler.kapat([ad]) }) } }
     ilk = false

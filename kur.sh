@@ -2,7 +2,7 @@
 # Builds "Finder Usta.app" for both kinds of Mac and packs it into a disk image. Runs in a fresh checkout.
 set -euo pipefail
 cd "$(dirname "$0")"
-V=1.6; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
+V=1.7; NO="${GITHUB_RUN_NUMBER:-1}"; ID=local.finderusta.app; E="Finder Usta"
 mkdir -p cikti/ara; A="cikti/$E.app"; mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources"
 echo "== tekerlek"
 xcrun swiftc -parse-as-library Kaynak/TekerlekKurali.swift Test/tekerlek.swift -o cikti/ara/tekerlek
@@ -11,12 +11,18 @@ echo "== nereye"; xcrun swiftc -O -parse-as-library Kaynak/NereyeKurali.swift Te
 echo "== tasi"; xcrun swiftc -O -parse-as-library Kaynak/Tasi.swift Kaynak/NereyeKurali.swift Test/tasimaKurali.swift -o cikti/ara/tasi; cikti/ara/tasi
 echo "== kurallar"; xcrun swiftc -O -parse-as-library Kaynak/Takip.swift Kaynak/Yilan.swift Kaynak/Birlesme.swift Test/kurallar.swift -o cikti/ara/kurallar; cikti/ara/kurallar
 echo "== yeniler"; xcrun swiftc -O -parse-as-library Kaynak/Birlesme.swift Kaynak/BosaltmaPlani.swift Kaynak/PanoKurali.swift Kaynak/KapananDefteri.swift Kaynak/NereyeKurali.swift Ek/Bak/ZipOku.swift Test/yeniler.swift -o cikti/ara/yeniler; cikti/ara/yeniler
-echo "== uygulama"
-for m in arm64 x86_64; do xcrun swiftc -O -target $m-apple-macos12.0 -module-name FinderUsta Kaynak/*.swift -o cikti/ara/$m; done
-lipo -create cikti/ara/arm64 cikti/ara/x86_64 -output "$A/Contents/MacOS/$E"
 # What Finder starts itself are programs of their own inside the app: the entry in its menu, the pictures and the preview of films.
 MOTOR="${MOTOR:-$PWD/kitaplik}"
 for m in arm64 x86_64; do [ -f "$MOTOR/$m/lib/libavcodec.a" ] || { echo "== motor $m"; Motor/kur.sh "$MOTOR/$m" $m | tail -3; }; done
+echo "== uygulama"
+for m in arm64 x86_64; do
+  for c in film bilgi; do xcrun clang -O2 -arch $m -mmacosx-version-min=12.0 -Wall -c Motor/$c.c -I"$MOTOR/$m/include" -o cikti/ara/$c-$m.o; done
+  b=(-import-objc-header Motor/bilgi.h cikti/ara/bilgi-$m.o)
+  for l in avformat avcodec swresample swscale avutil dav1d; do b+=("$MOTOR/$m/lib/lib$l.a"); done
+  for l in VideoToolbox CoreMedia CoreVideo CoreFoundation Security; do b+=(-framework $l); done
+  xcrun swiftc -O -target $m-apple-macos12.0 -module-name FinderUsta Kaynak/*.swift "${b[@]}" -Xlinker -dead_strip -o cikti/ara/$m
+done
+lipo -create cikti/ara/arm64 cikti/ara/x86_64 -output "$A/Contents/MacOS/$E"
 ek() { # name, "film" if it needs the video engine, source files
   local n=$1 f=$2 m l b; shift 2; mkdir -p "$A/Contents/PlugIns/$n.appex/Contents/MacOS"
   for m in arm64 x86_64; do
@@ -35,6 +41,7 @@ ek FinderUstaMenu - Ek/Menu.swift
 ek FinderUstaResim film Ek/Resim/Resim.swift
 ek FinderUstaFilm film Ek/Film/Film.swift Ek/Film/Oynatici.swift
 ek FinderUstaBosalt - Ek/Bosalt.swift
+ek FinderUstaMedya - Ek/Medya.swift
 ek FinderUstaKlasor film Ek/Bak/Klasor.swift Ek/Bak/Gorunum.swift
 ek FinderUstaZip - Ek/Bak/Zip.swift Ek/Bak/ZipOku.swift Ek/Bak/Gorunum.swift
 DUGMELER="Duz Filmler Yeniler Gizli"; ek FinderUstaDuz - Ek/Dugme.swift
@@ -61,9 +68,9 @@ cat > "$A/Contents/Info.plist" <<P
 <key>CFBundleIconName</key><string>FinderUsta</string><key>CFBundleIconFile</key><string>FinderUsta</string><key>LSMinimumSystemVersion</key><string>12.0</string><key>LSUIElement</key><true/><key>NSHighResolutionCapable</key><true/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsArbitraryLoads</key><true/></dict>
 <key>NSAppleEventsUsageDescription</key><string>Finder Usta klasörlerinin görünümünü okur ve geri getirir.</string>
-<key>NSRemovableVolumesUsageDescription</key><string>USB’deki gizli Mac dosyalarını silmek ve klasörleri birleştirmek için.</string><key>NSNetworkVolumesUsageDescription</key><string>Aynı isimli klasörleri birleştirmek için.</string>
+<key>NSRemovableVolumesUsageDescription</key><string>USB’deki gizli Mac dosyalarını silmek ve klasörleri birleştirmek için.</string><key>NSNetworkVolumesUsageDescription</key><string>Klasörleri birleştirmek ve medya bilgisini göstermek için.</string>
 <key>UTImportedTypeDeclarations</key><array>$(tur org.matroska.mkv "Matroska video" mkv video/x-matroska)$(tur org.webmproject.webm "WebM video" webm video/webm)$(tur com.adobe.flash.video "Flash video" flv video/x-flv)</array>
-<key>NSDesktopFolderUsageDescription</key><string>Aynı isimli klasörleri birleştirmek için.</string><key>NSDocumentsFolderUsageDescription</key><string>Aynı isimli klasörleri birleştirmek için.</string><key>NSDownloadsFolderUsageDescription</key><string>Aynı isimli klasörleri birleştirmek için.</string>
+<key>NSDesktopFolderUsageDescription</key><string>Klasörleri birleştirmek ve medya bilgisini göstermek için.</string><key>NSDocumentsFolderUsageDescription</key><string>Klasörleri birleştirmek ve medya bilgisini göstermek için.</string><key>NSDownloadsFolderUsageDescription</key><string>Klasörleri birleştirmek ve medya bilgisini göstermek için.</string>
 </dict></plist>
 P
 ekbilgi() { # name, id, extension point, attributes, the class if it isn't called like the program
@@ -79,6 +86,7 @@ P
 }
 ekbilgi FinderUstaMenu menu com.apple.FinderSync ""
 ekbilgi FinderUstaBosalt bosalt com.apple.FinderSync ""
+ekbilgi FinderUstaMedya medya com.apple.FinderSync ""
 for d in $DUGMELER; do ekbilgi FinderUsta$d $(echo $d | tr A-Z a-z) com.apple.FinderSync "" FinderUstaDugme; done
 ekbilgi FinderUstaKlasor klasor com.apple.quicklook.preview "<key>QLSupportedContentTypes</key><array><string>public.folder</string></array><key>QLSupportsSearchableItems</key><false/>"
 ekbilgi FinderUstaZip zip com.apple.quicklook.preview "<key>QLSupportedContentTypes</key><array><string>public.zip-archive</string><string>com.pkware.zip-archive</string></array><key>QLSupportsSearchableItems</key><false/>"
@@ -91,7 +99,7 @@ cat > cikti/ara/ek.entitlements <<P
 P
 plutil -lint "$A/Contents/Info.plist" "$A"/Contents/PlugIns/*/Contents/Info.plist
 # Without a paid Apple account macOS would forget the permissions with every new version. The fixed rule ties them to the name instead.
-for x in menu:Menu resim:Resim film:Film bosalt:Bosalt klasor:Klasor zip:Zip duz:Duz filmler:Filmler yeniler:Yeniler gizli:Gizli; do codesign --force --sign - --identifier $ID.${x%:*} --entitlements cikti/ara/ek.entitlements -r="designated => identifier \"$ID.${x%:*}\"" "$A/Contents/PlugIns/FinderUsta${x#*:}.appex"; done
+for x in menu:Menu resim:Resim film:Film bosalt:Bosalt medya:Medya klasor:Klasor zip:Zip duz:Duz filmler:Filmler yeniler:Yeniler gizli:Gizli; do codesign --force --sign - --identifier $ID.${x%:*} --entitlements cikti/ara/ek.entitlements -r="designated => identifier \"$ID.${x%:*}\"" "$A/Contents/PlugIns/FinderUsta${x#*:}.appex"; done
 codesign --force --sign - --identifier $ID -r="designated => identifier \"$ID\"" "$A"
 codesign --verify --strict "$A"; codesign -d -r- "$A" 2>&1 | tail -1; lipo -archs "$A/Contents/MacOS/$E"
 echo "== paket"

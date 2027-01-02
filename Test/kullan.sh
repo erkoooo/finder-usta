@@ -40,6 +40,21 @@ npan() { sure 9 osascript -e "tell application \"System Events\" to tell process
 nac() { se 'key code 53 using command down'; sleep 1.2; }
 nyaz() { se "keystroke \"$1\""; sleep 1.5; }
 
+medya_dene() {
+echo "== Medya"; M="$HOME/M"; mkdir -p "$M"; cp Test/video/h264.mkv "$M/film.mkv"; cp Test/video/xvid.avi Test/video/vp9.webm "$M/"; cp /System/Library/Sounds/Ping.aiff "$M/ses.aiff"; afconvert -f m4af -d aac "$M/ses.aiff" "$M/ses.m4a"; cp "$(find /System/Library -name '*.mov' -size -4000k 2>/dev/null | head -1)" "$M/apple.mov"; echo x > "$M/bozuk.mp4"
+cat > /tmp/mh.swift <<'P'
+import AppKit
+let a = CommandLine.arguments
+if a[1] == "haber" { DistributedNotificationCenter.default().postNotificationName(.init("local.finderusta.app.medya"), object: a[2], userInfo: nil, deliverImmediately: true); usleep(300000) } else {
+  let p = CGPoint(x: Double(a[1])!, y: Double(a[2])!)
+  for t in [CGEventType.mouseMoved, .rightMouseDown, .rightMouseUp] { CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: p, mouseButton: t == .mouseMoved ? .left : .right)?.post(tap: .cghidEventTap); usleep(90000) } }
+P
+xcrun swiftc /tmp/mh.swift -o /tmp/mh; pen16() { se "count windows of process \"$E\""; }; yaz16() { se "get value of every static text of entire contents of window 1 of process \"$E\"" | cut -c1-900; }
+finder_ac "$M"; for f in film.mkv xvid.avi vp9.webm ses.aiff ses.m4a apple.mov bozuk.mp4; do /tmp/mh haber "$M/$f"; sleep 1.5; resim "90-${f%.*}"; done; grep "medya:" ~/Library/Logs/"$E.log" | tail -7
+esit "bilgiler okunur" "$(grep -c 'medya: Genel' ~/Library/Logs/"$E.log")" 6; esit "tek pencere" "$(pen16)" 1; se 'key code 53'; sleep .6; esit "esc kapatır" "$(pen16)" 0
+fi_ "select (POSIX file \"$M/film.mkv\" as alias)" >/dev/null; sleep .5; read -r X Z < <(osascript -e 'tell application "System Events" to tell process "Finder" to get position of (first group of list 1 of list 1 of scroll area 1 of splitter group 1 of splitter group 1 of window 1 whose value of attribute "AXIdentifier" starts with "film")' | tr -d ','); /tmp/mh $((X+40)) $((Z+40)); sleep 2; resim 91-menu; se 'keystroke "Medya"'; sleep .4; se 'key code 36'; sleep 2; esit "sağ tıkla açılır" "$(pen16)" 1; resim 92-sag; se 'keystroke "w" using command down'; sleep .6; esit "⌘W kapatır" "$(pen16)" 0; fi_ 'close every window' >/dev/null; rm -rf "$M"
+}
+
 yenilik_dene() {
 echo "== 1.6"; sec() { local l=; for f in "$@"; do l="$l,item \"$f\" of front Finder window"; done; fi_ "select {${l#,}}" >/dev/null; sleep .5; }
 cat > /tmp/ara16.swift <<'P'
@@ -184,11 +199,11 @@ nyaz " dolu"; se 'key code 36'; sleep 1.5; esit "kırmızıya Enter taşımaz" "
 sec n6.txt; se "tell process \"$E\" to click $MB" >/dev/null; sleep 1.5; resim 48-liste; se 'key code 53'; sleep .5; grep -vE 'nereye|görünüm|son klas' ~/Library/Logs/"$E.log" | tail -5; ls ~/Library/Logs/DiagnosticReports | grep -i finder
 fi_ 'close every window' >/dev/null; for v in SSD Dolu; do hdiutil detach -force /Volumes/$v >/dev/null; done; rm -rf "$N"
 }
-if [[ $AD == *"[nereye]"* || $AD == *"[1.6]"* ]]; then
+if [[ $AD == *"[nereye]"* || $AD == *"[1.6]"* || $AD == *"[medya]"* ]]; then
   # No restart of Finder here: the Intel Macs don't get over it. That is why the folder sizes stay off.
   defaults write $ID ayrinti -bool true; defaults write $ID boyut -bool false
   tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for k in RemovableVolumes DesktopFolder DocumentsFolder DownloadsFolder; do tcc kTCCServiceSystemPolicy$k; done; sudo pkill tccd; sleep 1; finder_hazir; open "$U"; sleep 6
-  [[ $AD == *"[nereye]"* ]] && nereye_dene; [[ $AD == *"[1.6]"* ]] && yenilik_dene; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit
+  [[ $AD == *"[nereye]"* ]] && nereye_dene; [[ $AD == *"[1.6]"* ]] && yenilik_dene; [[ $AD == *"[medya]"* ]] && medya_dene; [ $H = 0 ] && echo "SONUÇ: hepsi iyi" || echo "SONUÇ: hata var"; exit
 fi
 defaults write com.apple.finder ShowHardDrivesOnDesktop -bool true; defaults write $ID ayrinti -bool true; finder_yeni
 echo "== Finder tek başına (karşılaştırma)"
@@ -202,7 +217,7 @@ tcc kTCCServiceAccessibility; tcc kTCCServiceAppleEvents 0 com.apple.finder; for
 pkill -x "$E"; sleep 1; finder_hazir; fi_ "open (POSIX file \"$T/Yazilar\" as alias)" >/dev/null; sleep 1; open "$U"; sleep 8; finder_hazir; F2=$(pgrep -x Finder); [ -n "$(pgrep -x CoreServicesUIAgent)" ] && { resim 2-uyari; ps -axo etime,command | grep "[C]oreServicesUIAgent"; killall CoreServicesUIAgent; }; ps -axo pid,lstart,command | grep "MacOS/Finder$" | head -3;  [ -n "$F2" ] && [ "$F1" != "$F2" ] && iyi "Finder bir kere yeniden açıldı" || kotu "Finder: $F1 $F2"; esit "genel boyut ayarı" "$(defaults read com.apple.finder StandardViewSettings | grep -c 'calculateAllSizes = 1')" 2; esit "açık pencere geri geldi" "$(yer)" Yazilar; resim 2-izinli; pencere 2-pencere
 [[ $AD == *"[once16]"* ]] && yenilik_dene
 [[ $AD == *"[once]"* ]] && nereye_dene
-[[ $AD == *"["* ]] || { yenilik_dene; nereye_dene; }
+[[ $AD == *"["* ]] || { medya_dene; yenilik_dene; nereye_dene; }
 
 # How long Finder needs until a new file on the desktop has its place: with the videos, without them, and without the app
 if [[ $AD == *"[hiz]"* ]]; then

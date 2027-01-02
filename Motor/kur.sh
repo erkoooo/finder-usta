@@ -36,7 +36,7 @@ ninja -C davk install >/dev/null
 mkdir -p ffk; cd ffk
 PKG_CONFIG_LIBDIR="$O/lib/pkgconfig" ../ffmpeg/configure --prefix="$O" --pkg-config=pkg-config --pkg-config-flags=--static --disable-everything --disable-autodetect --disable-programs --disable-doc --disable-network --disable-avdevice --disable-avfilter --enable-static --disable-shared --enable-pic --enable-libdav1d "${EK[@]}" \
   --enable-protocol=file \
-  --enable-demuxer=matroska,flv,live_flv,avi,asf,mov,ogg,mpegts,mpegps \
+  --enable-demuxer=matroska,flv,live_flv,avi,asf,mov,ogg,mpegts,mpegps,mp3,wav,w64,aiff,flac,aac,ac3,eac3,dts,dtshd,truehd,caf,ape,wv,amr,au \
   --enable-parser=h264,hevc,vp8,vp9,av1,mpeg4video,mpegvideo,h263,vc1,aac,aac_latm,ac3,mpegaudio,opus,vorbis,flac,dca,mlp,mjpeg \
   --enable-bsf=extract_extradata,vp9_superframe_split,aac_adtstoasc \
   --enable-decoder=h264,hevc,vp8,vp9,av1,libdav1d,mpeg4,msmpeg4v1,msmpeg4v2,msmpeg4v3,mpeg1video,mpeg2video,h263,h263i,flv,vp6,vp6a,vp6f,flashsv,flashsv2,wmv1,wmv2,wmv3,wmv3image,vc1,vc1image,mjpeg,theora,prores,dvvideo,cinepak,indeo3,indeo4,indeo5,huffyuv,ffvhuff,ffv1,rawvideo,svq1,svq3,msvideo1,msrle,mss1,mss2,png \
